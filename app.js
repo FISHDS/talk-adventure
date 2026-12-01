@@ -2,6 +2,7 @@ import { makePraise, makeRound, matchWord, startCapture } from './core.js';
 import { createGame } from './game.js';
 import { openStore } from './storage.js';
 import { buildZip } from './zip.js';
+import { findGameWord, gameKey, gameVisual, gameWords, parseName, pinyinScreen, sayText } from './pinyin.js';
 
 const THEMES = globalThis.TALK_THEMES;
 const app = document.querySelector('#app');
@@ -33,6 +34,12 @@ const praise = makePraise();
 const readName = () => { try { return localStorage.getItem('kid-name') || ''; } catch (_) { return ''; } };
 let kidName = readName();
 const who = () => kidName || '小朋友';
+// 練寫名字用的全名＋注音，也只存在這台平板
+const readFullName = () => { try { return JSON.parse(localStorage.getItem('kid-fullname') || 'null') || { name: '', zhuyin: '' }; } catch (_) { return { name: '', zhuyin: '' }; } };
+let fullName = readFullName();
+const nameChars = () => parseName(fullName.name, fullName.zhuyin);
+let pinyinPage = 0;
+let gameSource = null; // null = 說話遊戲；數字 = 拼音小卡第幾個主題的說句子遊戲
 
 function showMessage(text) {
   message.textContent = text;
@@ -86,6 +93,7 @@ function renderHome() {
     <div><div class="eyebrow">說話小冒險</div><h1>${escapeHtml(who())}，今天一起說說話！</h1>
     <p class="lead">聽一聽、說一說，每一句都很棒。</p></div></section>
     <div class="spacer"></div><button class="primary full" data-action="start">🎤 跟我說</button>
+    <div class="spacer"></div><button class="secondary full py-entry" data-action="pinyin">🔤 拼音小卡</button>
     <h2 class="center" style="margin:28px 0 16px">今天想去哪裡？</h2>
     <div class="themes">${Object.entries(THEMES).map(([key, item]) => `<button class="theme ${theme === key ? 'selected' : ''}" data-action="theme" data-theme="${key}">
     <img src="${image(key, 'mascot')}" alt=""><strong>${escapeHtml(item.name)}</strong></button>`).join('')}</div>
@@ -97,12 +105,13 @@ function renderGame() {
   if (!state) { screen = 'home'; renderHome(); return; }
   if (state.phase === 'done') {
     app.innerHTML = `<section class="card center"><img style="width:180px" src="${image(theme, 'mascot')}" alt=""><h1>今天說了好多話！</h1>
-      <p class="response">謝謝你陪我玩！</p><div class="actions"><button class="primary" data-action="start">再玩一次</button><button class="secondary" data-action="home">回首頁</button></div></section>`;
+      <p class="response">謝謝你陪我玩！</p><div class="actions"><button class="primary" data-action="${gameSource == null ? 'start' : 'py-start'}">再玩一次</button><button class="secondary" data-action="home">回首頁</button></div></section>`;
     return;
   }
   const word = THEMES[theme].words[state.wordIndex];
   const progress = `${state.index + 1} / 5`;
-  const visual = word ? `<img src="${card(theme, state.wordIndex)}" alt="${escapeHtml(state.target)}">${zhuyinLabel(state.target)}` : '';
+  const visual = gameSource != null ? gameVisual(gameSource, state.wordIndex)
+    : word ? `<img src="${card(theme, state.wordIndex)}" alt="${escapeHtml(state.target)}">${zhuyinLabel(state.target)}` : '';
   let prompt = '先聽我說…';
   let action = '';
   if (state.phase === 'ready') { prompt = '換你說囉！'; action = '<button class="mic" data-action="record" aria-label="按下開始說話">🎤</button>'; }
@@ -111,7 +120,7 @@ function renderGame() {
   if (state.phase === 'saving') prompt = '正在收藏你的聲音…';
   if (state.phase === 'retry') { prompt = '我聽到你的聲音了！'; action = `<div class="actions"><button class="primary" data-action="retry">我們再一起說一次</button></div>`; }
   if (state.phase === 'praise') { prompt = '你真棒！'; action = '<div class="actions"><button class="primary" data-action="next">下一張圖 ▶</button></div>'; }
-  app.innerHTML = `<div class="row between"><button class="secondary small" data-action="home">← 回首頁</button><span class="step">${progress}</span></div>
+  app.innerHTML = `<div class="row between"><button class="secondary small" data-action="home">${gameSource == null ? '← 回首頁' : '← 回拼音小卡'}</button><span class="step">${progress}</span></div>
     <div class="spacer"></div><section class="card game-card">${visual}<div class="prompt">${prompt}</div>${action}</section>`;
 }
 
@@ -120,6 +129,7 @@ function render() {
   releaseUrls();
   if (screen === 'home') renderHome();
   else if (screen === 'game') renderGame();
+  else if (screen === 'pinyin') app.innerHTML = pinyinScreen(pinyinPage, nameChars());
   else renderParent(renderToken).catch(error => showMessage(error.message));
 }
 
@@ -136,6 +146,11 @@ async function renderParent(token) {
   renderParentShell(`<section class="card"><h2>孩子的小名</h2>
     <p>只存在這台平板，遊戲會用這個名字叫他。</p>
     <div class="fields"><label>小名<input id="kid-name" maxlength="12" autocomplete="off" value="${escapeHtml(kidName)}"></label><button data-action="save-name">儲存小名</button></div></section>
+    <div class="spacer"></div><section class="card"><h2>練寫名字（拼音小卡用）</h2>
+    <p>輸入孩子的全名和每個字的注音（用空白分開），只存在這台平板，不會放到網站上。</p>
+    <div class="fields"><label>全名<input id="full-name" maxlength="4" autocomplete="off" value="${escapeHtml(fullName.name)}"></label>
+      <label>注音（例：ㄨㄤˊ ㄒㄧㄠˇ ㄇㄧㄥˊ）<input id="full-zhuyin" maxlength="24" autocomplete="off" value="${escapeHtml(fullName.zhuyin)}"></label></div>
+    <div class="spacer"></div><button data-action="save-fullname">儲存名字</button></section>
     <div class="spacer"></div><section class="card"><h2>把資料帶給老師或治療師</h2>
     <p>下載的壓縮檔含說話紀錄、孩子的錄音與家長示範錄音。檔案只在這台裝置製作，不會上傳。</p>
     <button class="primary full" data-action="export">下載錄音＋紀錄</button>
@@ -220,9 +235,10 @@ async function exportData() {
 async function action(button) {
   const type = button.dataset.action;
   if (type === 'theme') { theme = button.dataset.theme; localStorage.setItem('talk-theme', theme); render(); return; }
-  if (type === 'home') { game?.cancel(); screen = 'home'; render(); return; }
+  if (type === 'home') { game?.cancel(); screen = screen === 'game' && gameSource != null ? 'pinyin' : 'home'; render(); return; }
   if (type === 'start') {
     game?.cancel();
+    gameSource = null;
     screen = 'game';
     game = createGame({ theme, words: THEMES[theme].words, indexes: makeRound(THEMES[theme]), speak,
       capture: () => startCapture(window, showMessage), save: (record, audio) => store.saveAttempt(record, audio),
@@ -234,6 +250,34 @@ async function action(button) {
   if (type === 'stop') return game.stop();
   if (type === 'retry') return game.retry();
   if (type === 'next') return game.next();
+  if (type === 'pinyin') { game?.cancel(); screen = 'pinyin'; render(); return; }
+  if (type === 'py-say') {
+    button.classList?.remove('pop'); void button.offsetWidth; button.classList?.add('pop');
+    speakText(sayText(pinyinPage, Number(button.dataset.i), nameChars()));
+    return;
+  }
+  if (type === 'py-start') {
+    game?.cancel();
+    gameSource = pinyinPage;
+    screen = 'game';
+    const words = gameWords(pinyinPage);
+    // 示範時念整句（例：小貓喵喵叫），其他提示照原本的說話遊戲
+    const sayModel = (text, info) => info?.word ? speakText(words.find(w => w[0] === info.word)[2]) : speak(text, info);
+    game = createGame({ theme: gameKey(pinyinPage), words, indexes: makeRound({ words }), speak: sayModel,
+      capture: () => startCapture(window, showMessage), save: (record, audio) => store.saveAttempt(record, audio),
+      praise, onChange: render });
+    await game.next();
+    return;
+  }
+  if (type === 'pinyin-page') { pinyinPage = Number(button.dataset.page) || 0; render(); return; }
+  if (type === 'save-fullname') {
+    const name = (document.querySelector('#full-name')?.value || '').trim();
+    const zhuyin = (document.querySelector('#full-zhuyin')?.value || '').trim();
+    if (name && !parseName(name, zhuyin)) { showMessage('注音的字數要跟名字一樣，用空白分開，例如：ㄨㄤˊ ㄒㄧㄠˇ ㄇㄧㄥˊ'); return; }
+    fullName = { name, zhuyin };
+    try { localStorage.setItem('kid-fullname', JSON.stringify(fullName)); } catch (_) { /* 無法儲存時只在這次使用 */ }
+    showMessage(name ? '名字已儲存，可到拼音小卡的「我的名字」練習' : '已清除名字'); return;
+  }
   if (type === 'tab') { parentTab = button.dataset.tab; render(); return; }
   if (type === 'demo-start') {
     demoCapture = await startCapture(window, showMessage, { transcribe: false });
@@ -258,7 +302,8 @@ async function action(button) {
   if (type === 'fix') {
     const fixed = cardNode.querySelector('.fixed').value.trim();
     const record = (await store.listRecords()).find(item => item.id === id);
-    const result = fixed ? matchWord(fixed, THEMES[record.theme].words.find(word => word[0] === record.target)) : null;
+    const entry = THEMES[record.theme]?.words.find(word => word[0] === record.target) || findGameWord(record.theme, record.target);
+    const result = fixed && entry ? matchWord(fixed, entry) : null;
     await store.updateRecord(id, { fixed: fixed || null, hit: result == null ? null : result ? 1 : 0 });
     showMessage('文字已修正'); render();
   }

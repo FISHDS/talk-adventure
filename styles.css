@@ -32,3 +32,25 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(32px,5vw,52px);line-height:1.15}h2{fo
 .zy-big span{white-space:nowrap}
 .hz-small{font-size:18px;color:#8a8f9c;letter-spacing:.3em;margin-top:2px}
 
+
+/* ===== 拼音小卡（pinyin.js）：平板畫面 ===== */
+.py-entry{font-size:24px}
+.cz{display:inline-flex;align-items:center}.zy{display:inline-flex;align-items:center;margin-left:.08em}
+.zy-sy{display:flex;flex-direction:column;align-items:center;line-height:1.02}.zy-tn{width:1em;text-align:left;line-height:1}.zy-light{line-height:.8}
+.py-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.py-tab{flex:1 1 auto;background:var(--cream);color:var(--ink);box-shadow:0 4px 0 var(--shadow)}.py-tab.active{background:var(--coral);color:#fff}
+.py-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.py-card{background:var(--cream);border:4px solid var(--c);border-radius:24px;padding:14px 16px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.py-top{display:flex;align-items:center;justify-content:center;gap:18px}
+.py-pic{font-family:"Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:64px;line-height:1}
+.py-big .ch{font-size:clamp(64px,10vw,96px);font-weight:700;line-height:1;font-family:"BiauKai","DFKai-SB","Kaiti TC",serif}.py-big .zy{font-size:clamp(18px,2.6vw,24px);font-weight:700;color:#1d4e89}
+.py-eq{font-size:clamp(24px,3.6vw,32px);font-weight:800;white-space:nowrap}.eq-op{color:#9aa3ad;font-size:.75em;margin:0 .15em}.eq-ans{color:var(--c)}
+.py-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
+.py-tone{font-size:16px;font-weight:800;color:#fff;background:var(--c);border-radius:12px;padding:2px 10px}
+.py-word{font-size:clamp(26px,4vw,34px);font-weight:700}.py-word .zy{font-size:.42em;color:#1d4e89}
+.py-name{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.py-name-card .ch{font-size:clamp(80px,14vw,130px)}
+@media(max-width:600px){.py-grid{grid-template-columns:1fr}.py-name{grid-template-columns:1fr}}
+button.py-card{color:var(--ink);background:var(--cream);min-height:0;font-weight:inherit;width:100%;touch-action:manipulation;box-shadow:0 5px 0 var(--c)}
+button.py-card:active{transform:translateY(3px);box-shadow:0 2px 0 var(--c)}
+.py-card.pop{animation:py-pop .45s ease}@keyframes py-pop{30%{transform:scale(1.06) rotate(-2deg)}60%{transform:scale(.97) rotate(1deg)}}
+.py-start{margin-bottom:6px}.py-hint{text-align:center;font-size:20px;font-weight:800;margin:10px 0 14px}
+.py-game{display:flex;flex-direction:column;align-items:center;gap:8px}.py-game-pic{font-size:min(150px,34vw)}.py-game .py-big .ch{font-size:clamp(90px,16vw,140px)}
