@@ -10,6 +10,12 @@ const soundNames = 'ㄅ ㄆ ㄇ ㄈ ㄉ ㄊ ㄋ ㄌ ㄍ ㄎ ㄏ ㄐ ㄑ ㄒ ㄓ 
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const image = (theme, name) => `img/${theme}/${name}.webp`;
 const card = (theme, i) => image(theme, `c${String(i + 1).padStart(2, '0')}`);
+// 注音是主角（他會拼注音），國字小小的放下面（docs/注音規則.md §4）
+const zhuyinLabel = word => {
+  const zy = (globalThis.TALK_ZHUYIN || {})[word];
+  if (!zy) return `<div class="word">${escapeHtml(word)}</div>`;
+  return `<div class="zy-big">${zy.split(' ').map(s => `<span>${escapeHtml(s)}</span>`).join('')}</div><div class="hz-small">${escapeHtml(word)}</div>`;
+};
 const toneOptions = selected => `<option value="">選擇注音</option>${soundNames.map(sound => `<option value="${sound}" ${selected === sound ? 'selected' : ''}>${sound}</option>`).join('')}`;
 let store;
 let screen = 'home';
@@ -96,7 +102,7 @@ function renderGame() {
   }
   const word = THEMES[theme].words[state.wordIndex];
   const progress = `${state.index + 1} / 5`;
-  const visual = word ? `<img src="${card(theme, state.wordIndex)}" alt="${escapeHtml(state.target)}"><div class="word">${escapeHtml(state.target)}</div>` : '';
+  const visual = word ? `<img src="${card(theme, state.wordIndex)}" alt="${escapeHtml(state.target)}">${zhuyinLabel(state.target)}` : '';
   let prompt = '先聽我說…';
   let action = '';
   if (state.phase === 'ready') { prompt = '換你說囉！'; action = '<button class="mic" data-action="record" aria-label="按下開始說話">🎤</button>'; }

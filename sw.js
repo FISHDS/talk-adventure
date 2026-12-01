@@ -1,13 +1,14 @@
-const CACHE = 'talk-adventure-v3-1';
+const CACHE = 'talk-adventure-v3-2';
 const themes = ['space', 'zoo', 'sweets', 'transport'];
 const images = themes.flatMap(theme => [
   ...Array.from({ length: 15 }, (_, i) => `img/${theme}/c${String(i + 1).padStart(2, '0')}.webp`),
   `img/${theme}/mascot.webp`, `img/${theme}/bg.webp`, `img/${theme}/scene.webp`
 ]);
 const ASSETS = ['.', 'index.html', 'styles.css', 'app.js', 'core.js', 'game.js', 'storage.js', 'zip.js',
-  'data/talk_data.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', ...images];
+  'data/talk_data.js', 'data/zhuyin.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', ...images];
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // cache:'reload' 繞過瀏覽器暫存，確保更新版本時抓到的是最新檔案
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(url => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
