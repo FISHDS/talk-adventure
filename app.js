@@ -1,0 +1,290 @@
+import { makePraise, makeRound, matchWord, startCapture } from './core.js';
+import { createGame } from './game.js';
+import { openStore } from './storage.js';
+import { buildZip } from './zip.js';
+
+const THEMES = globalThis.TALK_THEMES;
+const app = document.querySelector('#app');
+const message = document.querySelector('#message');
+const soundNames = 'ㄅ ㄆ ㄇ ㄈ ㄉ ㄊ ㄋ ㄌ ㄍ ㄎ ㄏ ㄐ ㄑ ㄒ ㄓ ㄔ ㄕ ㄖ ㄗ ㄘ ㄙ ㄧ ㄨ ㄩ ㄚ ㄛ ㄜ ㄝ ㄞ ㄟ ㄠ ㄡ ㄢ ㄣ ㄤ ㄥ ㄦ'.split(' ');
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+const image = (theme, name) => `img/${theme}/${name}.webp`;
+const card = (theme, i) => image(theme, `c${String(i + 1).padStart(2, '0')}`);
+const toneOptions = selected => `<option value="">選擇注音</option>${soundNames.map(sound => `<option value="${sound}" ${selected === sound ? 'selected' : ''}>${sound}</option>`).join('')}`;
+let store;
+let screen = 'home';
+let theme = localStorage.getItem('talk-theme') in THEMES ? localStorage.getItem('talk-theme') : 'space';
+let parentTab = 'records';
+let demoTheme = theme;
+let demoIndex = 0;
+let demoCapture = null;
+let demoFinishing = false;
+let game = null;
+let renderToken = 0;
+let urls = [];
+const praise = makePraise();
+// 小名只存在這台平板，公開的程式裡不寫孩子的名字
+const readName = () => { try { return localStorage.getItem('kid-name') || ''; } catch (_) { return ''; } };
+let kidName = readName();
+const who = () => kidName || '小朋友';
+
+function showMessage(text) {
+  message.textContent = text;
+  clearTimeout(showMessage.timer);
+  showMessage.timer = setTimeout(() => { message.textContent = ''; }, 6000);
+}
+
+function releaseUrls() { for (const url of urls) URL.revokeObjectURL(url); urls = []; }
+function audioUrl(blob) { const url = URL.createObjectURL(blob); urls.push(url); return url; }
+
+function speakText(text) {
+  if (!('speechSynthesis' in window)) return Promise.resolve();
+  return new Promise(resolve => {
+    let finished = false;
+    const finish = () => { if (finished) return; finished = true; clearTimeout(timer); resolve(); };
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'zh-TW';
+    utterance.rate = .86;
+    utterance.onend = finish;
+    utterance.onerror = finish;
+    const timer = setTimeout(finish, 6000);
+    speechSynthesis.cancel();
+    speechSynthesis.speak(utterance);
+  });
+}
+
+async function playBlob(blob) {
+  const url = URL.createObjectURL(blob);
+  const player = new Audio(url);
+  try {
+    await new Promise((resolve, reject) => {
+      player.onended = resolve;
+      player.onerror = reject;
+      player.play().catch(reject);
+    });
+  } finally { URL.revokeObjectURL(url); }
+}
+
+async function speak(text, info) {
+  if (info?.word) {
+    const demo = await store.getDemo(info.theme, info.word);
+    if (demo) { try { await playBlob(demo); return; } catch (_) { /* 改用電腦語音 */ } }
+  }
+  await speakText(text);
+}
+
+function renderHome() {
+  const current = THEMES[theme];
+  app.innerHTML = `<section class="card hero">
+    <img src="${image(theme, 'mascot')}" alt="${escapeHtml(current.name)}的吉祥物">
+    <div><div class="eyebrow">說話小冒險</div><h1>${escapeHtml(who())}，今天一起說說話！</h1>
+    <p class="lead">聽一聽、說一說，每一句都很棒。</p></div></section>
+    <div class="spacer"></div><button class="primary full" data-action="start">🎤 跟我說</button>
+    <h2 class="center" style="margin:28px 0 16px">今天想去哪裡？</h2>
+    <div class="themes">${Object.entries(THEMES).map(([key, item]) => `<button class="theme ${theme === key ? 'selected' : ''}" data-action="theme" data-theme="${key}">
+    <img src="${image(key, 'mascot')}" alt=""><strong>${escapeHtml(item.name)}</strong></button>`).join('')}</div>
+    <button class="parent-link" id="parent-entry" aria-label="長按兩秒開啟家長區">家長區（長按 2 秒）</button>`;
+}
+
+function renderGame() {
+  const state = game?.state;
+  if (!state) { screen = 'home'; renderHome(); return; }
+  if (state.phase === 'done') {
+    app.innerHTML = `<section class="card center"><img style="width:180px" src="${image(theme, 'mascot')}" alt=""><h1>今天說了好多話！</h1>
+      <p class="response">謝謝你陪我玩！</p><div class="actions"><button class="primary" data-action="start">再玩一次</button><button class="secondary" data-action="home">回首頁</button></div></section>`;
+    return;
+  }
+  const word = THEMES[theme].words[state.wordIndex];
+  const progress = `${state.index + 1} / 5`;
+  const visual = word ? `<img src="${card(theme, state.wordIndex)}" alt="${escapeHtml(state.target)}"><div class="word">${escapeHtml(state.target)}</div>` : '';
+  let prompt = '先聽我說…';
+  let action = '';
+  if (state.phase === 'ready') { prompt = '換你說囉！'; action = '<button class="mic" data-action="record" aria-label="按下開始說話">🎤</button>'; }
+  if (state.phase === 'starting') prompt = '正在打開麥克風…';
+  if (state.phase === 'recording') { prompt = '我在聽你說…'; action = '<button class="mic recording" data-action="stop" aria-label="說完了">■</button><p class="muted">說完按一下；安靜一會兒也會自己停</p>'; }
+  if (state.phase === 'saving') prompt = '正在收藏你的聲音…';
+  if (state.phase === 'retry') { prompt = '我聽到你的聲音了！'; action = `<div class="actions"><button class="primary" data-action="retry">我們再一起說一次</button></div>`; }
+  if (state.phase === 'praise') { prompt = '你真棒！'; action = '<div class="actions"><button class="primary" data-action="next">下一張圖 ▶</button></div>'; }
+  app.innerHTML = `<div class="row between"><button class="secondary small" data-action="home">← 回首頁</button><span class="step">${progress}</span></div>
+    <div class="spacer"></div><section class="card game-card">${visual}<div class="prompt">${prompt}</div>${action}</section>`;
+}
+
+function render() {
+  renderToken++;
+  releaseUrls();
+  if (screen === 'home') renderHome();
+  else if (screen === 'game') renderGame();
+  else renderParent(renderToken).catch(error => showMessage(error.message));
+}
+
+function renderParentShell(content) {
+  app.innerHTML = `<div class="row between"><h1>家長區</h1><button class="secondary" data-action="home">回遊戲</button></div>
+    <nav class="tabs" aria-label="家長區功能">${[['records','說話紀錄'],['demos','示範錄音'],['data','匯出與刪除']]
+      .map(([key, label]) => `<button class="${parentTab === key ? 'active' : ''}" data-action="tab" data-tab="${key}">${label}</button>`).join('')}</nav>
+    ${content}`;
+}
+
+async function renderParent(token) {
+  if (parentTab === 'records') return renderRecords(token);
+  if (parentTab === 'demos') return renderDemos(token);
+  renderParentShell(`<section class="card"><h2>孩子的小名</h2>
+    <p>只存在這台平板，遊戲會用這個名字叫他。</p>
+    <div class="fields"><label>小名<input id="kid-name" maxlength="12" autocomplete="off" value="${escapeHtml(kidName)}"></label><button data-action="save-name">儲存小名</button></div></section>
+    <div class="spacer"></div><section class="card"><h2>把資料帶給老師或治療師</h2>
+    <p>下載的壓縮檔含說話紀錄、孩子的錄音與家長示範錄音。檔案只在這台裝置製作，不會上傳。</p>
+    <button class="primary full" data-action="export">下載錄音＋紀錄</button>
+    <div class="spacer"></div><p class="notice">錄音保存在這台裝置的瀏覽器。語音轉文字可能把聲音送到瀏覽器的語音服務；離線時辨識可能失效，錄音仍可保存。若清除瀏覽器網站資料，錄音可能消失，請定期下載備份。</p>
+    <h2>刪除全部錄音</h2><p>會刪除孩子與家長的全部聲音；文字紀錄保留。</p>
+    <label class="confirm">請輸入「刪除」<input id="delete-confirm" autocomplete="off"></label>
+    <div class="spacer"></div><button class="danger full" data-action="delete-all">刪除全部錄音</button></section>`);
+}
+
+async function renderRecords(token) {
+  const records = await store.listRecords();
+  const cards = await Promise.all(records.map(async record => {
+    const demo = await store.getDemo(record.theme, record.target);
+    const audio = await store.getAudio(record.audioId);
+    return { record, demo, audio };
+  }));
+  if (token !== renderToken || screen !== 'parent' || parentTab !== 'records') return;
+  renderParentShell(`<p class="notice">「一樣／疑似不一樣」只根據轉出的文字，不能判斷發音。請以錄音為準；不清楚的音可標記給老師或治療師參考。</p>
+    <div class="record-list">${cards.length ? cards.map(({ record: r, demo, audio }) => `<article class="record" data-id="${r.id}">
+      <header><div><span class="label">${new Date(r.t).toLocaleString('zh-TW')} · 第 ${r.try || 1} 次</span><div class="word">${escapeHtml(r.target)}</div></div>
+        <strong>${r.hit === 1 ? '文字相同' : r.hit === 0 ? '文字疑似不同' : '待家長確認'}</strong></header>
+      <div class="players"><div><strong>示範</strong>${demo ? `<audio controls preload="none" src="${audioUrl(demo)}"></audio>` : '<p class="muted">尚無家長示範，可聽電腦語音</p>'}</div>
+        <div><strong>${escapeHtml(who())}的錄音</strong>${audio ? `<audio controls preload="none" src="${audioUrl(audio)}"></audio>` : '<p class="muted">錄音已刪除</p>'}</div></div>
+      <p>系統聽到：${escapeHtml(r.heard || '（沒有轉出文字）')}${r.fixed ? `　家長修正：${escapeHtml(r.fixed)}` : ''}</p>
+      <div class="fields"><label>修正成他實際說的話<input class="fixed" maxlength="80" value="${escapeHtml(r.fixed || r.heard || '')}"></label>
+        <button data-action="fix">儲存文字修正</button></div>
+      <div class="fields"><label>原本想說的音<select class="sound-from">${toneOptions(r.unclear?.from)}</select></label>
+        <label>聽起來像的音<select class="sound-to">${toneOptions(r.unclear?.to)}</select></label></div>
+      <div class="row"><button class="secondary" data-action="mark">${r.unclear ? '更新不清楚的音' : '標記確認說得不清楚'}</button>
+        ${r.unclear ? '<button class="secondary" data-action="unmark">取消標記</button>' : ''}
+        ${audio ? '<button class="danger" data-action="delete-one">刪除這段錄音</button>' : ''}</div></article>`).join('') : '<section class="card"><p>還沒有說話紀錄。玩一次「跟我說」就會出現在這裡。</p></section>'}</div>`);
+}
+
+async function renderDemos(token) {
+  const words = THEMES[demoTheme].words;
+  const word = words[demoIndex][0];
+  const blob = await store.getDemo(demoTheme, word);
+  if (token !== renderToken || screen !== 'parent' || parentTab !== 'demos') return;
+  renderParentShell(`<section class="card center"><h2>家長先說一遍</h2><p>選一個詞，錄下您的聲音。遊戲會優先播放這段示範。</p>
+    <div class="fields"><label>主題<select class="selector" id="demo-theme">${Object.entries(THEMES).map(([key, item]) => `<option value="${key}" ${key === demoTheme ? 'selected' : ''}>${escapeHtml(item.name)}</option>`).join('')}</select></label>
+      <label>詞語<select class="selector" id="demo-word">${words.map(([label], i) => `<option value="${i}" ${i === demoIndex ? 'selected' : ''}>${escapeHtml(label)}</option>`).join('')}</select></label></div>
+    <div class="spacer"></div><img style="width:min(260px,65vw)" src="${card(demoTheme, demoIndex)}" alt=""><div class="word">${escapeHtml(word)}</div>
+    <div class="actions">${demoCapture ? '<button class="danger" data-action="demo-stop">■ 錄好了</button>' : '<button class="primary" data-action="demo-start">🎤 錄示範聲音</button>'}</div>
+    ${blob ? `<div class="players" style="display:block;max-width:340px;margin:auto"><div><strong>目前的示範</strong><audio controls src="${audioUrl(blob)}"></audio></div></div>` : '<p class="muted">目前會播放電腦語音</p>'}</section>`);
+}
+
+async function finishDemo() {
+  if (!demoCapture || demoFinishing) return;
+  demoFinishing = true;
+  const current = demoCapture;
+  demoCapture = null;
+  try {
+    current.stop();
+    const { audio } = await current.done;
+    if (audio.size) await store.saveDemo(demoTheme, THEMES[demoTheme].words[demoIndex][0], audio);
+    showMessage('示範聲音已保存');
+  } catch (error) { showMessage(error.message); }
+  finally { demoFinishing = false; render(); }
+}
+
+async function exportData() {
+  const records = await store.listRecords();
+  const audio = await store.listAudio();
+  const files = [{ name: '說話紀錄.json', data: new Blob([JSON.stringify({ createdAt: new Date().toISOString(), records }, null, 2)], { type: 'application/json' }) }];
+  for (const item of audio) {
+    const ext = item.blob.type.includes('mp4') ? 'm4a' : 'webm';
+    const folder = item.id.startsWith('d:') ? '家長示範' : '孩子錄音';
+    files.push({ name: `${folder}/${item.id.replaceAll(':', '_')}.${ext}`, data: item.blob });
+  }
+  const zip = await buildZip(files);
+  const url = URL.createObjectURL(zip);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `說話紀錄_${new Date().toISOString().slice(0, 10)}.zip`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  showMessage(`已打包 ${records.length} 筆紀錄、${audio.length} 段聲音`);
+}
+
+async function action(button) {
+  const type = button.dataset.action;
+  if (type === 'theme') { theme = button.dataset.theme; localStorage.setItem('talk-theme', theme); render(); return; }
+  if (type === 'home') { game?.cancel(); screen = 'home'; render(); return; }
+  if (type === 'start') {
+    game?.cancel();
+    screen = 'game';
+    game = createGame({ theme, words: THEMES[theme].words, indexes: makeRound(THEMES[theme]), speak,
+      capture: () => startCapture(window, showMessage), save: (record, audio) => store.saveAttempt(record, audio),
+      praise, onChange: render });
+    await game.next();
+    return;
+  }
+  if (type === 'record') return game.record();
+  if (type === 'stop') return game.stop();
+  if (type === 'retry') return game.retry();
+  if (type === 'next') return game.next();
+  if (type === 'tab') { parentTab = button.dataset.tab; render(); return; }
+  if (type === 'demo-start') {
+    demoCapture = await startCapture(window, showMessage, { transcribe: false });
+    demoCapture.done.then(() => finishDemo()).catch(error => showMessage(error.message));
+    render(); return;
+  }
+  if (type === 'demo-stop') return finishDemo();
+  if (type === 'export') return exportData();
+  if (type === 'save-name') {
+    kidName = (document.querySelector('#kid-name')?.value || '').trim().slice(0, 12);
+    try { localStorage.setItem('kid-name', kidName); } catch (_) { /* 無法儲存時只在這次使用 */ }
+    showMessage(kidName ? `已儲存小名：${kidName}` : '已清除小名'); return;
+  }
+  if (type === 'delete-all') {
+    if (document.querySelector('#delete-confirm')?.value !== '刪除') { showMessage('請先在欄位輸入「刪除」'); return; }
+    await store.deleteAllAudio(); showMessage('全部錄音已刪除，文字紀錄保留'); render(); return;
+  }
+  const cardNode = button.closest('.record');
+  if (!cardNode) return;
+  const id = cardNode.dataset.id;
+  if (type === 'delete-one') { await store.deleteRecording(id); showMessage('這段錄音已刪除'); render(); }
+  if (type === 'fix') {
+    const fixed = cardNode.querySelector('.fixed').value.trim();
+    const record = (await store.listRecords()).find(item => item.id === id);
+    const result = fixed ? matchWord(fixed, THEMES[record.theme].words.find(word => word[0] === record.target)) : null;
+    await store.updateRecord(id, { fixed: fixed || null, hit: result == null ? null : result ? 1 : 0 });
+    showMessage('文字已修正'); render();
+  }
+  if (type === 'mark') {
+    const from = cardNode.querySelector('.sound-from').value;
+    const to = cardNode.querySelector('.sound-to').value;
+    if (!from || !to) { showMessage('請先選擇兩個音'); return; }
+    await store.updateRecord(id, { unclear: { from, to } }); showMessage('已標記，供老師或治療師參考'); render();
+  }
+  if (type === 'unmark') { await store.updateRecord(id, { unclear: null }); showMessage('已取消標記'); render(); }
+}
+
+app.addEventListener('click', event => {
+  const button = event.target.closest('[data-action]');
+  if (button) Promise.resolve(action(button)).catch(error => showMessage(error.message));
+});
+app.addEventListener('change', event => {
+  if (event.target.id === 'demo-theme') { demoTheme = event.target.value; demoIndex = 0; render(); }
+  if (event.target.id === 'demo-word') { demoIndex = Number(event.target.value); render(); }
+});
+let holdTimer = null;
+app.addEventListener('pointerdown', event => {
+  if (event.target.id !== 'parent-entry') return;
+  holdTimer = setTimeout(() => { screen = 'parent'; parentTab = 'records'; render(); }, 2000);
+});
+for (const name of ['pointerup','pointercancel','pointerleave']) app.addEventListener(name, () => { clearTimeout(holdTimer); holdTimer = null; });
+app.addEventListener('contextmenu', event => { if (event.target.id === 'parent-entry') event.preventDefault(); });
+
+try {
+  store = await openStore();
+  render();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+} catch (error) {
+  app.innerHTML = `<section class="card"><h1>暫時無法開始</h1><p>${escapeHtml(error.message)}</p><p>請用 Chrome 的 localhost 或安全連線開啟，並確認瀏覽器允許儲存網站資料。</p></section>`;
+}

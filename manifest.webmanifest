@@ -1,0 +1,14 @@
+{
+  "name": "說話小冒險",
+  "short_name": "說話小冒險",
+  "description": "離線練習說話，錄音只留在自己的平板。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8c84c",
+  "theme_color": "#f8c84c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

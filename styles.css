@@ -1,0 +1,28 @@
+:root{--sun:#f8c84c;--cream:#fffaf0;--ink:#253454;--muted:#53647b;--sea:#275d83;--coral:#d85145;--line:#dfd4b9;--shadow:#d8a42e}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--sun);color:var(--ink)}
+body{font:19px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;min-height:64px;border-radius:20px;padding:12px 20px;font-weight:800;background:var(--sea);color:#fff}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--coral);outline-offset:3px}
+.shell{max-width:980px;margin:auto;padding:20px max(16px,4vw) 48px}
+.card{background:var(--cream);padding:clamp(18px,4vw,32px);border-radius:30px;box-shadow:0 7px 0 var(--shadow)}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(32px,5vw,52px);line-height:1.15}h2{font-size:clamp(27px,4vw,38px)}h3{font-size:23px}
+.lead{font-size:clamp(20px,3vw,26px);font-weight:700}.muted{color:var(--muted);font-size:16px}.eyebrow{font-size:17px;font-weight:900;color:var(--sea);letter-spacing:.07em}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.between{justify-content:space-between}.center{text-align:center}.spacer{height:20px}
+.primary{background:var(--coral);font-size:26px}.secondary{background:#e9edf1;color:var(--ink)}.danger{background:#a32732}.full{width:100%}.small{font-size:17px}
+.hero{display:grid;grid-template-columns:minmax(0,200px) 1fr;gap:22px;align-items:center}.hero img{width:100%;aspect-ratio:1;object-fit:contain}
+.themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.theme{background:var(--cream);color:var(--ink);display:flex;align-items:center;gap:12px;text-align:left;box-shadow:0 5px 0 var(--shadow)}.theme.selected{outline:5px solid var(--sea)}.theme img{width:74px;height:74px;object-fit:contain}.theme strong{font-size:22px}
+.parent-link{margin:30px auto 0;display:block;background:transparent;color:var(--ink);font-size:16px;touch-action:none;user-select:none}
+.game-card{text-align:center;min-height:390px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}.game-card img{width:min(300px,72vw);height:min(300px,72vw);object-fit:contain}.word{font-size:clamp(38px,7vw,65px);font-weight:900}.prompt{font-size:clamp(23px,4vw,34px);font-weight:800}.step{font-size:18px;color:var(--muted);font-weight:700}
+.mic{width:min(230px,60vw);height:min(230px,60vw);border-radius:50%;font-size:75px;background:var(--coral);box-shadow:0 8px 0 #a53331}.mic.recording{background:#bb2731;animation:pulse 1.4s infinite}@keyframes pulse{50%{transform:scale(1.04)}}
+.actions{display:grid;gap:14px;max-width:500px;margin:22px auto}.response{font-size:28px;font-weight:900;line-height:1.4}
+.tabs{display:flex;gap:10px;overflow:auto;margin:20px 0}.tabs button{flex:1;white-space:nowrap}.tabs .active{background:var(--coral)}
+.record-list{display:grid;gap:18px}.record{background:var(--cream);border-radius:22px;padding:20px;box-shadow:0 4px 0 var(--shadow)}
+.record header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.record .word{font-size:28px}.record .label{font-size:15px;color:var(--muted)}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}.players>div{background:#f0eee8;padding:10px;border-radius:16px;min-width:0}.players audio{display:block;width:100%;height:64px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}.fields label{font-weight:700}.fields input,.fields select,.confirm input,.selector{display:block;width:100%;min-height:64px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);padding:10px;margin-top:6px}
+.record .row{margin-top:12px}.record .row button{flex:1}.notice{padding:14px;background:#edf5f8;border-left:5px solid var(--sea);border-radius:12px;color:var(--ink)}
+.message{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:16px;padding:9px 16px;max-width:min(90vw,600px);min-height:0;z-index:3}.message:empty{display:none}
+@media(max-width:600px){.hero{grid-template-columns:110px 1fr}.themes{grid-template-columns:1fr}.players{grid-template-columns:1fr}.fields{grid-template-columns:1fr}.tabs button{padding:10px}.record .row button{flex-basis:100%}}
