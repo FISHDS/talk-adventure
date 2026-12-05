@@ -123,7 +123,7 @@ const TH={
   dinner:['你今天在市集看到什麼？','你喜歡紅燈籠還是橘子？','收到紅包時可以說什麼？','你想跟阿公說什麼祝福？','年糕吃起來是什麼感覺？','逛市集時要怎麼排隊？']}
 };
 
-// 只放圖已畫齊的主題
+// 只放圖已畫齊的主題（由 tools/sync_standalone.py 產生）
 const READY = ["space", "zoo", "sweets", "transport", "home", "market", "body", "kitchen", "hospital", "park", "restaurant", "school", "birthday", "weather", "nightmarket", "clothes", "store", "beach", "bath", "library", "barber", "metro", "newyear"];
 Object.keys(TH).forEach(k => { if (!READY.includes(k)) delete TH[k]; });
 globalThis.TALK_THEMES = TH;
