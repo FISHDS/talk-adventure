@@ -1,5 +1,5 @@
-const CACHE = 'talk-adventure-v3-26';
-const themes = ['space', 'zoo', 'sweets', 'transport', 'home', 'market', 'body', 'kitchen', 'hospital', 'park', 'restaurant', 'school', 'birthday', 'weather', 'nightmarket', 'clothes', 'store', 'beach', 'bath', 'library', 'barber', 'metro', 'newyear', 'restroom', 'laundry', 'breakfast'];
+const CACHE = 'talk-adventure-v3-27';
+const themes = ['space', 'zoo', 'sweets', 'transport', 'home', 'market', 'body', 'kitchen', 'hospital', 'park', 'restaurant', 'school', 'birthday', 'weather', 'nightmarket', 'clothes', 'store', 'beach', 'bath', 'library', 'barber', 'metro', 'newyear', 'restroom', 'laundry', 'breakfast', 'camping'];
 const images = themes.flatMap(theme => [
   ...Array.from({ length: 15 }, (_, i) => `img/${theme}/c${String(i + 1).padStart(2, '0')}.webp`),
   `img/${theme}/mascot.webp`, `img/${theme}/bg.webp`, `img/${theme}/scene.webp`
