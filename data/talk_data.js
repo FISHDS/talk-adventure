@@ -184,6 +184,6 @@ const TH={
 };
 
 // 只放圖已畫齊的主題（由 tools/sync_standalone.py 產生）
-const READY = ["space", "zoo", "sweets", "transport", "home", "market", "body", "kitchen", "hospital", "park", "restaurant", "school", "birthday", "weather", "nightmarket", "clothes", "store", "beach", "bath", "library", "barber", "metro", "newyear", "restroom", "laundry", "breakfast", "camping", "bedtime", "backpack", "insects", "dentist", "after_school", "tidy_room", "dishes", "fire"];
+const READY = ["space", "zoo", "sweets", "transport", "home", "market", "body", "kitchen", "hospital", "park", "restaurant", "school", "birthday", "weather", "nightmarket", "clothes", "store", "beach", "bath", "library", "barber", "metro", "farm", "newyear", "restroom", "laundry", "breakfast", "camping", "bedtime", "backpack", "insects", "dentist", "after_school", "tidy_room", "dishes", "fire"];
 Object.keys(TH).forEach(k => { if (!READY.includes(k)) delete TH[k]; });
 globalThis.TALK_THEMES = TH;
