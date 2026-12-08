@@ -241,7 +241,14 @@ async function exportData() {
 
 async function action(button) {
   const type = button.dataset.action;
-  if (type === 'theme') { theme = button.dataset.theme; localStorage.setItem('talk-theme', theme); render(); return; }
+  if (type === 'theme') {
+    theme = button.dataset.theme; localStorage.setItem('talk-theme', theme); render();
+    // 主題很多、選的地方在下面：捲回最上面讓孩子看到新吉祥物，並念開場白
+    window.scrollTo?.({ top: 0, behavior: 'smooth' });
+    document.querySelector('.hero img')?.classList?.add('pop');
+    speakText(THEMES[theme].greet);
+    return;
+  }
   if (type === 'home') { game?.cancel(); screen = screen === 'game' && gameSource != null ? 'pinyin' : 'home'; render(); return; }
   if (type === 'start') {
     game?.cancel();
