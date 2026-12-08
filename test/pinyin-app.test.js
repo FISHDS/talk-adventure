@@ -40,6 +40,7 @@ test('拼音小卡：點卡片會念，說句子遊戲錄音後出現在家長�
   assert.ok(spoken.some(text => /。$/.test(text)), '示範時念整句');
   click('record');
   await waitFor(() => app.innerHTML.includes('data-action="stop"'));
+  await new Promise(resolve => setTimeout(resolve, 600)); // 模擬孩子說了一會兒（新規則：不到半秒就按停算沒出聲）
   click('stop');
   await waitFor(() => app.innerHTML.includes('data-action="next"'));
   click('home');

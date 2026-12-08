@@ -46,6 +46,8 @@ export async function startCapture(env = window, onStatus = () => {}, { transcri
   let maxTimer = null;
   let stopped = false;
   let recognitionEnded = false;
+  let heardSound = false;
+  const startedAt = Date.now();
   const clear = (stopRecognition = true) => {
     env.clearTimeout(maxTimer);
     if (silenceTimer != null) env.clearInterval(silenceTimer);
@@ -69,7 +71,9 @@ export async function startCapture(env = window, onStatus = () => {}, { transcri
         try { recognition.stop(); } catch (_) { finish(); }
       });
     }
-    resolveDone({ audio: new Blob(chunks, { type: recorder.mimeType || mime || 'audio/webm' }), heard: heard.trim() });
+    // spoke：有沒有偵測到聲音（裝置不能偵測時是 null）；ms：錄了多久
+    resolveDone({ audio: new Blob(chunks, { type: recorder.mimeType || mime || 'audio/webm' }), heard: heard.trim(),
+      spoke: context ? heardSound : null, ms: Date.now() - startedAt });
   };
   const stop = () => {
     if (stopped) return;
@@ -110,7 +114,10 @@ export async function startCapture(env = window, onStatus = () => {}, { transcri
           analyser.getByteTimeDomainData(wave);
           let power = 0;
           for (const value of wave) power += ((value - 128) / 128) ** 2;
-          const loud = Math.sqrt(power / wave.length) > .025;
+          const level = Math.sqrt(power / wave.length);
+          const loud = level > .025;
+          // 判斷「有沒有出聲」用比較低的門檻：怕生的孩子常常講得很小聲，不能被當成沒說
+          if (level > .012) heardSound = true;
           const now = Date.now();
           if (loud) { spoke = true; quietSince = 0; }
           else if (spoke) {

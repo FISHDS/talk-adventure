@@ -114,12 +114,14 @@ function renderGame() {
     : word ? `<img src="${card(theme, state.wordIndex)}" alt="${escapeHtml(state.target)}">${zhuyinLabel(state.target)}` : '';
   let prompt = '先聽我說…';
   let action = '';
-  if (state.phase === 'ready') { prompt = '換你說囉！'; action = '<button class="mic" data-action="record" aria-label="按下開始說話">🎤</button>'; }
+  if (state.phase === 'hush') prompt = '我還沒聽到你的聲音耶…';
+  if (state.phase === 'skip') prompt = '沒關係，我們看下一張！';
+  if (state.phase === 'ready') { prompt = state.quiet ? '大聲說給我聽～' : '換你說囉！'; action = '<button class="mic" data-action="record" aria-label="按下開始說話">🎤</button>'; }
   if (state.phase === 'starting') prompt = '正在打開麥克風…';
   if (state.phase === 'recording') { prompt = '我在聽你說…'; action = '<button class="mic recording" data-action="stop" aria-label="說完了">■</button><p class="muted">說完按一下；安靜一會兒也會自己停</p>'; }
   if (state.phase === 'saving') prompt = '正在收藏你的聲音…';
   if (state.phase === 'retry') { prompt = '我聽到你的聲音了！'; action = `<div class="actions"><button class="primary" data-action="retry">我們再一起說一次</button></div>`; }
-  if (state.phase === 'praise') { prompt = '你真棒！'; action = '<div class="actions"><button class="primary" data-action="next">下一張圖 ▶</button></div>'; }
+  if (state.phase === 'praise') { prompt = state.result === 'hit' ? '你說出來了！' : '我聽到你的聲音了！'; action = '<div class="actions"><button class="primary" data-action="next">下一張圖 ▶</button></div>'; }
   app.innerHTML = `<div class="row between"><button class="secondary small" data-action="home">${gameSource == null ? '← 回首頁' : '← 回拼音小卡'}</button><span class="step">${progress}</span></div>
     <div class="spacer"></div><section class="card game-card">${visual}<div class="prompt">${prompt}</div>${action}</section>`;
 }

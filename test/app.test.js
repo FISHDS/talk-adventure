@@ -31,6 +31,7 @@ test('遊戲畫面錄音後，家長區列出兩個並排播放器與刪除按�
   await waitFor(() => app.innerHTML.includes('data-action="record"'));
   click('record');
   await waitFor(() => app.innerHTML.includes('data-action="stop"'));
+  await new Promise(resolve => setTimeout(resolve, 600)); // 模擬孩子說了一會兒（新規則：不到半秒就按停算沒出聲）
   click('stop');
   await waitFor(() => app.innerHTML.includes('data-action="next"'));
   click('home');

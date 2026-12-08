@@ -23,7 +23,7 @@ test('一題先示範再錄音；疑似不同時只重試一次，孩子只聽�
   await game.stop();
   assert.equal(saved[1].try, 2);
   assert.equal(game.state.phase, 'praise');
-  assert.ok(spoken.includes('好棒喔！'));
+  assert.ok(spoken.some(text => text.includes('火箭') && text.includes('好棒喔！'))); // 第二次說對了：講出詞再稱讚
   assert.ok(spoken.every(text => !text.includes('錯') && !text.includes('不對')));
 });
 
