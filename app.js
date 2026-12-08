@@ -126,7 +126,12 @@ function renderGame() {
     <div class="spacer"></div><section class="card game-card">${visual}<div class="prompt">${prompt}</div>${action}</section>`;
 }
 
+// 網站有新版時自動換：在首頁就馬上重新整理；正在玩或在家長區時先等，回到首頁才換，不打斷孩子
+let updateReady = false;
+const reloadIfSafe = () => { if (updateReady && screen === 'home') { location.reload(); return true; } return false; };
+
 function render() {
+  if (reloadIfSafe()) return;
   renderToken++;
   releaseUrls();
   if (screen === 'home') renderHome();
@@ -337,7 +342,16 @@ app.addEventListener('contextmenu', event => { if (event.target.id === 'parent-e
 try {
   store = await openStore();
   render();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) {
+    // 第一次打開網站時沒有舊版，不需要重新整理
+    const hadOldVersion = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadOldVersion) return;
+      updateReady = true;
+      reloadIfSafe();
+    });
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
 } catch (error) {
   app.innerHTML = `<section class="card"><h1>暫時無法開始</h1><p>${escapeHtml(error.message)}</p><p>請用 Chrome 的 localhost 或安全連線開啟，並確認瀏覽器允許儲存網站資料。</p></section>`;
 }
