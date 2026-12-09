@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { ADVENTURES } from '../adventure_data.js';
+import * as adventureData from '../adventure_data.js';
+const { ADVENTURES } = adventureData;
 
 test('三關各有三次有意義的選擇，句子與圖片符合孩子使用規則', () => {
   assert.deepEqual(ADVENTURES.map(item => item.id), ['find_bottle', 'borrow_toy', 'pack_bag']);
@@ -23,4 +24,50 @@ test('三關各有三次有意義的選擇，句子與圖片符合孩子使用�
       }
     }
   }
+});
+
+test('整理書包前兩步讓角色把所選物品搬進書包，物品會留在場景', () => {
+  const mission = ADVENTURES.find(item => item.id === 'pack_bag');
+  assert.ok(mission.stage?.background);
+  assert.ok(mission.stage?.destination);
+  for (const step of mission.steps.slice(0, 2)) {
+    for (const choice of step.choices) {
+      assert.equal(choice.effect?.kind, 'carry', choice.phrase);
+      assert.equal(choice.effect?.sprite, choice.image, choice.phrase);
+      assert.equal(choice.effect?.keep, true, choice.phrase);
+      assert.ok(choice.effect?.from?.x >= 0 && choice.effect?.from?.x <= 100, choice.phrase);
+      assert.ok(choice.effect?.to?.x >= 0 && choice.effect?.to?.x <= 100, choice.phrase);
+      assert.ok(choice.effect.from.x !== choice.effect.to.x, choice.phrase);
+    }
+  }
+});
+
+test('三關每個選擇都會造成可見動作，不靠靜態圖片冒充完成', () => {
+  for (const mission of ADVENTURES) {
+    assert.ok(mission.stage, mission.id);
+    assert.ok(existsSync(resolve(import.meta.dirname, '..', mission.stage.background)), mission.id);
+    assert.ok(existsSync(resolve(import.meta.dirname, '..', mission.stage.destination)), mission.id);
+    for (const step of mission.steps) for (const choice of step.choices) {
+      assert.ok(choice.effect, `${mission.id} ${choice.phrase}`);
+      assert.ok(['carry', 'reveal', 'inspect', 'close', 'leave'].includes(choice.effect.kind), choice.phrase);
+      assert.ok(choice.effect.sprite || choice.effect.destination || choice.effect.actorFinal, choice.phrase);
+      if (choice.effect.sprite && !choice.effect.sprite.startsWith('$')) {
+        assert.ok(existsSync(resolve(import.meta.dirname, '..', choice.effect.sprite)), choice.phrase);
+      }
+    }
+  }
+  const friends = ADVENTURES.find(item => item.id === 'borrow_toy');
+  assert.equal(typeof adventureData.resolveAdventureEffect, 'function');
+  const chosenBlocks = { choices: [1], completedEffects: [{ key: 'toy', sprite: friends.steps[0].choices[1].image, to: { x: 73, y: 66 } }] };
+  const effect = adventureData.resolveAdventureEffect(friends, chosenBlocks, friends.steps[1].choices[0].effect);
+  assert.equal(effect.sprite, friends.steps[0].choices[1].image);
+  assert.deepEqual(effect.from, { x: 73, y: 66 });
+});
+
+test('說門旁就讓水壺出現在門旁，說書包就出現在打開的書包', () => {
+  const mission = ADVENTURES.find(item => item.id === 'find_bottle');
+  const [door, bag] = mission.steps[1].choices.map(choice => choice.effect);
+  assert.ok(door.to.x < 40);
+  assert.ok(bag.to.x > 65);
+  assert.ok(bag.destination.includes('backpack_open'));
 });

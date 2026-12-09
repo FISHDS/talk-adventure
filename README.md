@@ -12,7 +12,7 @@
    ```
 
 2. 用 Chrome 開啟 `http://localhost:8000/`。
-3. 按「生活冒險」可選「找水壺」「借玩具」「整理書包」。每關有三次圖片選擇；選好後按麥克風說給角色聽，說話後故事才會推進。沒有收到聲音時會留在原步驟再試一次；語音辨識結果不會用來判孩子對錯。
+3. 按「生活冒險」可選「找水壺」「借玩具」「整理書包」。每關有三次圖片選擇；選好後按麥克風說給角色聽，角色才會搬動物品、找出水壺或交接玩具，完成的結果留在場景中。沒有收到聲音時會留在原步驟再試一次；語音辨識結果不會用來判孩子對錯。
 4. 原本的「跟我說」仍可選主題玩五張圖卡。每題先播放示範，再按大麥克風說話；說完按停止，或等最多 8 秒。
 5. 在首頁長按「家長區」2 秒，可以回聽錄音、修正文字、標記不清楚的音、錄示範與下載資料。
 
@@ -25,12 +25,16 @@
 ```powershell
 npm test
 node --check app.js
+node --check adventure.js
+node --check adventure_data.js
+node --check adventure_scene.js
 node --check core.js
 node --check game.js
 node --check storage.js
 node --check zip.js
 node --check sw.js
 python ../tools/check_adventures.py
+npm run test:browser
 ```
 
 測試用 Node.js 內建工具與自製的錄音、語音辨識、IndexedDB 模擬，不需要安裝套件，也不會連到網路。

@@ -1,15 +1,29 @@
 // 生活冒險的流程獨立於「跟我說」，讓每個選擇真的改變角色的回應。
-export function createAdventure({ mission, speak, capture, save, onChange }) {
-  const state = { phase: 'intro', step: 0, selected: null, choices: [], micUnavailable: false, quietRetry: false };
+import { resolveAdventureEffect } from './adventure_data.js';
+
+export function createAdventure({ mission, speak, capture, save, act = async () => {}, onChange }) {
+  const state = { phase: 'intro', step: 0, selected: null, choices: [], completedEffects: [], micUnavailable: false, quietRetry: false };
   let activeCapture = null;
   let stopPromise = null;
+  let cancelled = false;
   const changed = () => onChange({ ...state });
 
   async function reply() {
+    if (cancelled) return;
+    const choice = mission.steps[state.step].choices[state.selected];
+    if (choice.effect) {
+      const effect = resolveAdventureEffect(mission, state, choice.effect);
+      state.phase = 'acting';
+      changed();
+      await act(effect);
+      if (cancelled) return;
+      if (effect.key) state.completedEffects = state.completedEffects.filter(item => item.key !== effect.key);
+      state.completedEffects.push(effect);
+    }
     state.choices[state.step] = state.selected;
     state.phase = 'result';
     changed();
-    await speak(mission.steps[state.step].choices[state.selected].reply);
+    await speak(choice.reply);
   }
 
   const game = {
@@ -98,6 +112,7 @@ export function createAdventure({ mission, speak, capture, save, onChange }) {
       await speak(mission.steps[state.step].prompt);
     },
     cancel() {
+      cancelled = true;
       activeCapture?.stop();
       activeCapture = null;
       state.phase = 'done';

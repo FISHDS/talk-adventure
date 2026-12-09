@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createAdventure } from '../adventure.js';
+import { ADVENTURES } from '../adventure_data.js';
 
 const mission = {
   id: 'find_bottle', title: '找水壺', theme: 'after_school',
@@ -74,4 +75,59 @@ test('麥克風被拒絕或沒偵測到聲音時不能跳關，重新說話後�
   assert.equal(saved.length, 1);
   await game.next();
   assert.equal(game.state.step, 1);
+});
+
+test('錄到聲音才演出動作；動作完成後成果留在場景，才讓孩子往下走', async () => {
+  let finishAction;
+  const shown = [];
+  const acts = [];
+  const effect = { kind: 'put', prop: '水壺', destination: '書包' };
+  const actionMission = { ...mission, steps: [{ ...mission.steps[0], choices: [
+    { ...mission.steps[0].choices[0], effect }
+  ] }, ...mission.steps.slice(1)] };
+  const game = createAdventure({ mission: actionMission, speak: async () => {},
+    capture: async () => ({ stop() {}, done: Promise.resolve({ audio: new Blob(['聲音']), heard: '', spoke: true, ms: 1000 }) }),
+    save: async () => {}, act: async value => { acts.push(value); await new Promise(resolve => { finishAction = resolve; }); },
+    onChange: state => shown.push(state.phase) });
+  await game.start();
+  await game.choose(0);
+  assert.equal(acts.length, 0);
+  await game.next();
+  assert.equal(game.state.step, 0);
+  await game.record();
+  const stopping = game.stop();
+  for (let i = 0; i < 10 && !finishAction; i++) await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(game.state.phase, 'acting');
+  assert.deepEqual(acts, [effect]);
+  await game.next();
+  assert.equal(game.state.step, 0);
+  assert.deepEqual(game.state.completedEffects, []);
+  finishAction();
+  await stopping;
+  assert.equal(game.state.phase, 'result');
+  assert.deepEqual(game.state.completedEffects, [effect]);
+  assert.ok(shown.includes('acting'));
+  await game.next();
+  assert.equal(game.state.step, 1);
+  assert.deepEqual(game.state.completedEffects, [effect]);
+});
+
+test('借玩具會沿用孩子選的玩具，交接後只留下最新位置', async () => {
+  const mission = ADVENTURES.find(item => item.id === 'borrow_toy');
+  const acts = [];
+  const game = createAdventure({ mission, speak: async () => {},
+    capture: async () => ({ stop() {}, done: Promise.resolve({ audio: new Blob(['聲音']), heard: '', spoke: true, ms: 1000 }) }),
+    save: async () => {}, act: async effect => acts.push(effect), onChange() {} });
+  await game.start();
+  await game.choose(1);
+  await game.record();
+  await game.stop();
+  await game.next();
+  await game.choose(0);
+  await game.record();
+  await game.stop();
+  assert.equal(acts[1].sprite, mission.steps[0].choices[1].image);
+  assert.deepEqual(acts[1].from, acts[0].to);
+  assert.equal(game.state.completedEffects.length, 1);
+  assert.deepEqual(game.state.completedEffects[0].to, mission.steps[1].choices[0].effect.to);
 });

@@ -66,27 +66,32 @@ try {
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.text);
     return result.result.value;
   };
+  await command('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
   const previewDir = process.env.ADVENTURE_PREVIEW_DIR;
   const screenshot = async name => {
     if (!previewDir) return;
+    await wait(450);
     await mkdir(previewDir, { recursive: true });
     const { data } = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
     await writeFile(join(previewDir, `${name}.png`), Buffer.from(data, 'base64'));
   };
-  const recordAdventure = async () => {
+  const recordAdventure = async (onActing = async () => {}) => {
     await until(() => evaluate("document.querySelector('[data-action=adventure-record]') != null"));
     assert.equal(await evaluate("document.querySelector('[data-action=adventure-tap]') != null"), false, '不能靠圖片跳過說話');
     await evaluate("document.querySelector('[data-action=adventure-record]').click()");
     await until(() => evaluate("document.querySelector('[data-action=adventure-stop]') != null"));
     await wait(1100);
     await evaluate("document.querySelector('[data-action=adventure-stop]')?.click()");
+    await until(() => evaluate("document.querySelector('.adventure-acting') != null"));
+    await onActing();
     await until(() => evaluate("document.querySelector('[data-action=adventure-next]') != null"));
   };
-  const finishMissionBySpeaking = async () => {
-    for (let step = 0; step < 3; step++) {
+  const finishMissionBySpeaking = async (fromStep = 0, onResult = async () => {}, choiceForStep = () => 0, onActing = async () => {}) => {
+    for (let step = fromStep; step < 3; step++) {
       await until(() => evaluate("document.querySelector('[data-action=adventure-choose]') != null"));
-      await evaluate("document.querySelector('[data-action=adventure-choose]').click()");
-      await recordAdventure();
+      await evaluate(`document.querySelector('[data-action=adventure-choose][data-choice="${choiceForStep(step)}"]').click()`);
+      await recordAdventure(() => onActing(step));
+      await onResult(step);
       await evaluate("document.querySelector('[data-action=adventure-next]').click()");
     }
     await until(() => evaluate("document.querySelector('.adventure-finish') != null"));
@@ -128,6 +133,10 @@ try {
     await until(() => evaluate("document.querySelector('[data-action=adventure-choose]') != null"));
     await evaluate("document.querySelector('[data-action=adventure-choose]').click()");
     await recordAdventure();
+    if (step === 1) {
+      assert.equal(await evaluate("document.querySelectorAll('.action-placed').length"), 1, '找到的水壺要留在場景');
+      await screenshot('05c_水壺出現');
+    }
   }
   await evaluate("document.querySelector('[data-action=adventure-next]').click()");
   await until(() => evaluate("document.querySelector('.adventure-finish') != null"));
@@ -137,13 +146,53 @@ try {
   await evaluate("document.querySelector('[data-mission=borrow_toy]').click()");
   await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
   await screenshot('06_借玩具');
-  await finishMissionBySpeaking();
+  await finishMissionBySpeaking(0, async step => {
+    assert.equal(await evaluate("document.querySelectorAll('.action-placed').length"), 1, '玩具要跟著交接並留在場景');
+    if (step === 0) await screenshot('06a_玩具送到朋友');
+    if (step === 1) await screenshot('06b_朋友借玩具');
+  });
   await evaluate("document.querySelector('[data-action=adventures]').click()");
   await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 3"));
   await evaluate("document.querySelector('[data-mission=pack_bag]').click()");
   await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
   await screenshot('07_整理書包');
-  await finishMissionBySpeaking();
+  await evaluate("document.querySelector('[data-action=adventure-choose]').click()");
+  await until(() => evaluate("document.querySelector('.action-prop') != null"));
+  const actorStart = await evaluate("document.querySelector('.action-actor').getBoundingClientRect().left");
+  await evaluate("document.querySelector('[data-action=adventure-record]').click()");
+  await until(() => evaluate("document.querySelector('[data-action=adventure-stop]') != null"));
+  await wait(1100);
+  await evaluate("document.querySelector('[data-action=adventure-stop]')?.click()");
+  try { await until(() => evaluate("document.querySelector('.adventure-acting') != null")); }
+  catch (error) {
+    console.error('動作階段診斷：', await evaluate("({ text: document.querySelector('.adventure-panel')?.innerText?.slice(0, 250), acting: !!document.querySelector('.adventure-acting'), next: !!document.querySelector('[data-action=adventure-next]'), record: !!document.querySelector('[data-action=adventure-record]'), actor: !!document.querySelector('.action-actor') })"));
+    throw error;
+  }
+  await wait(300);
+  const actorMoving = await evaluate("document.querySelector('.action-actor').getBoundingClientRect().left");
+  assert.ok(actorMoving > actorStart + 15, '角色要真的走向物品');
+  await screenshot('07a_角色搬物品');
+  await until(() => evaluate("document.querySelector('[data-action=adventure-next]') != null"));
+  assert.equal(await evaluate("document.querySelectorAll('.action-placed').length"), 1, '物品放進書包後要留在場景');
+  await screenshot('07b_物品留在書包');
+  await evaluate("document.querySelector('[data-action=adventure-next]').click()");
+  await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
+  assert.equal(await evaluate("document.querySelectorAll('.action-placed').length"), 1, '進入下一步時物品仍要留著');
+  await finishMissionBySpeaking(1, async step => {
+    if (step === 1) {
+      assert.equal(await evaluate("document.querySelectorAll('.action-placed').length"), 2, '兩樣物品都要放進書包');
+      await screenshot('07c_雨傘放入書包');
+    }
+    if (step === 2) {
+      assert.equal(await evaluate("document.querySelectorAll('.action-placed').length"), 0, '書包關上後物品要收在裡面');
+      await screenshot('07d_書包整理完成');
+    }
+  }, step => step === 1 ? 1 : 0, async step => {
+    if (step !== 1) return;
+    assert.ok(await evaluate("document.querySelector('.action-prop')?.src.endsWith('/img/backpack/c08.webp')"), '選雨傘就要搬雨傘');
+    await wait(850);
+    await screenshot('07c_角色搬雨傘');
+  });
   await evaluate("document.querySelector('[data-action=adventures]').click()");
   await evaluate("document.querySelector('[data-action=home]').click()");
   await until(() => evaluate("document.querySelector('[data-action=start]') != null"));
@@ -176,13 +225,21 @@ try {
   await evaluate(`document.querySelector('.record[data-id="${deleteId}"] [data-action=delete-one]').click()`);
   await until(() => evaluate(`document.querySelector('.record[data-id="${deleteId}"] [data-action=delete-one]') == null`));
   assert.equal(await evaluate(`document.querySelector('.record[data-id="${deleteId}"] audio') == null`), true);
-  await until(() => evaluate(`(async () => {
+  try { await until(() => evaluate(`(async () => {
     const keys = await caches.keys();
     const name = keys.find(key => key === ${JSON.stringify(cacheName)});
     if (!name) return false;
     const cache = await caches.open(name);
-    return !!(await cache.match('adventure.js')) && !!(await cache.match('adventure_data.js'));
-  })()`), 20000);
+    return !!(await cache.match('adventure.js')) && !!(await cache.match('adventure_data.js'))
+      && !!(await cache.match('adventure_scene.js'))
+      && !!(await cache.match('img/adventure_actions/backpack_bg.webp'))
+      && !!(await cache.match('img/adventure_actions/backpack_open.webp'))
+      && !!(await cache.match('img/adventure_actions/turtle_friend.webp'));
+  })()`), 20000); }
+  catch (error) {
+    console.error('離線快取診斷：', await evaluate("(async () => ({ keys:await caches.keys(), controller:!!navigator.serviceWorker.controller, registrations:(await navigator.serviceWorker.getRegistrations()).map(r=>({installing:r.installing?.state, waiting:r.waiting?.state, active:r.active?.state})) }))()"));
+    throw error;
+  }
   await until(() => evaluate('navigator.serviceWorker.controller != null'), 10000);
   await command('Network.enable');
   await command('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });

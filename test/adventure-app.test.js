@@ -26,7 +26,7 @@ test('首頁可進入三關生活冒險，選路後只能靠說話推進', async
   await until(() => app.innerHTML.includes('找水壺') && app.innerHTML.includes('借玩具') && app.innerHTML.includes('整理書包'));
   click({ action: 'adventure-start', mission: 'find_bottle' });
   await until(() => app.innerHTML.includes('先去哪裡找'));
-  assert.ok(app.innerHTML.includes('img/after_school/scene.webp'));
+  assert.ok(app.innerHTML.includes('img/after_school/bg.webp'));
   assert.ok(app.innerHTML.includes('ㄒㄧㄢ'), '問題先顯示大注音');
   click({ action: 'adventure-choose', choice: '1' });
   await until(() => app.innerHTML.includes('ㄑㄧㄥˇ'));
@@ -37,4 +37,13 @@ test('首頁可進入三關生活冒險，選路後只能靠說話推進', async
   assert.equal(app.innerHTML.includes('小松鼠來幫忙'), false);
   click({ action: 'adventure-next' });
   assert.equal(app.innerHTML.includes('水壺躲在哪裡'), false);
+  click({ action: 'adventures' });
+  click({ action: 'adventure-start', mission: 'pack_bag' });
+  await until(() => app.innerHTML.includes('先放什麼'));
+  assert.ok(app.innerHTML.includes('action-stage'), '書包關要用分層場景');
+  assert.ok(app.innerHTML.includes('action-actor'), '角色要能移動');
+  assert.ok(app.innerHTML.includes('action-destination'), '書包要留在場景');
+  click({ action: 'adventure-choose', choice: '0' });
+  await until(() => app.innerHTML.includes('action-prop'));
+  assert.ok(app.innerHTML.includes('img/backpack/c02.webp'), '課本應獨立出現在場景中');
 });

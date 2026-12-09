@@ -5,6 +5,7 @@ import { buildZip } from './zip.js';
 import { THEME_PAGE, findGameWord, gameKey, gameVisual, gameWords, parseName, pinyinScreen, sayText, themePage } from './pinyin.js';
 import { createAdventure } from './adventure.js';
 import { ADVENTURES } from './adventure_data.js';
+import { adventureStageHtml, playAdventureAction } from './adventure_scene.js';
 
 const THEMES = globalThis.TALK_THEMES;
 const app = document.querySelector('#app');
@@ -126,7 +127,7 @@ function renderAdventure() {
   const choice = state.selected == null ? null : step?.choices[state.selected];
   const bubble = state.phase === 'choose'
     ? `<div class="adventure-bubble question-bubble"><span aria-hidden="true">💬</span><div>${adventureZhuyin(step.zhuyin)}<span class="hz-small">${escapeHtml(step.prompt)}</span></div></div>`
-    : state.phase === 'result'
+    : ['result', 'acting'].includes(state.phase)
       ? `<div class="adventure-bubble result-bubble"><span aria-hidden="true">✨</span><div>${adventureZhuyin(choice.zhuyin)}<span class="hz-small">${escapeHtml(choice.phrase)}</span></div></div>`
       : `<div class="adventure-bubble"><span aria-hidden="true">💬</span><strong>${escapeHtml(done ? activeMission.end : step?.prompt || '')}</strong></div>`;
   let play = '';
@@ -145,10 +146,11 @@ function renderAdventure() {
       ${state.quietRetry ? '<p class="adventure-help">隊友還在等你說，試著再說一次～</p>' : ''}</div>`;
   } else if (state.phase === 'result') {
     play = `<div class="adventure-result"><div class="result-spark" aria-hidden="true">✦ ✧ ✦</div><p>${escapeHtml(choice.reply)}</p><button class="primary" data-action="adventure-next">${state.step === activeMission.steps.length - 1 ? '完成任務 ✨' : '繼續冒險 →'}</button></div>`;
+  } else if (state.phase === 'acting') {
+    play = '<div class="adventure-acting" role="status">隊友正在照你說的做…</div>';
   }
-  const stageItem = state.phase === 'result' ? `<img class="adventure-stage-item" src="${choice.image}" alt="">` : '';
   app.innerHTML = `<div class="row between adventure-top"><button class="secondary small" data-action="adventures">← 換關卡</button><span class="adventure-step">${done ? '任務完成' : `任務 ${state.step + 1} / ${activeMission.steps.length}`}</span></div>
-    <div class="adventure-stage"><img class="adventure-scene" src="${activeMission.scene}" alt="${escapeHtml(activeMission.title)}場景"><div class="adventure-stage-title"><small>${escapeHtml(activeMission.kind)}</small><strong>${escapeHtml(activeMission.title)}</strong></div>${stageItem}</div>
+    ${adventureStageHtml(activeMission, state, escapeHtml)}
     <section class="adventure-panel">${bubble}${play}</section>`;
 }
 
@@ -301,7 +303,7 @@ async function action(button) {
     activeMission = type === 'adventure-replay' ? activeMission : ADVENTURES.find(item => item.id === button.dataset.mission);
     if (!activeMission) return;
     screen = 'adventure';
-    adventure = createAdventure({ mission: activeMission, speak: speakText,
+    adventure = createAdventure({ mission: activeMission, speak: speakText, act: playAdventureAction,
       capture: () => startCapture(window, showMessage), save: (record, audio) => store.saveAttempt(record, audio), onChange: render });
     render();
     await adventure.start();
