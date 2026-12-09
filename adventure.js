@@ -1,6 +1,6 @@
 // 生活冒險的流程獨立於「跟我說」，讓每個選擇真的改變角色的回應。
 export function createAdventure({ mission, speak, capture, save, onChange }) {
-  const state = { phase: 'intro', step: 0, selected: null, choices: [], micUnavailable: false };
+  const state = { phase: 'intro', step: 0, selected: null, choices: [], micUnavailable: false, quietRetry: false };
   let activeCapture = null;
   let stopPromise = null;
   const changed = () => onChange({ ...state });
@@ -25,6 +25,7 @@ export function createAdventure({ mission, speak, capture, save, onChange }) {
       if (state.phase !== 'choose' || !mission.steps[state.step].choices[index]) return;
       state.selected = index;
       state.micUnavailable = false;
+      state.quietRetry = false;
       state.phase = 'speak';
       changed();
       await speak(mission.steps[state.step].choices[index].phrase);
@@ -36,6 +37,8 @@ export function createAdventure({ mission, speak, capture, save, onChange }) {
       try {
         activeCapture = await capture();
         stopPromise = null;
+        state.micUnavailable = false;
+        state.quietRetry = false;
         state.phase = 'recording';
         changed();
         activeCapture.done.then(() => {
@@ -61,6 +64,7 @@ export function createAdventure({ mission, speak, capture, save, onChange }) {
           const text = String(heard || '').trim();
           if (!audio?.size || (!text && (spoke === false || (typeof ms === 'number' && ms < 500)))) {
             state.phase = 'speak';
+            state.quietRetry = true;
             changed();
             return;
           }
@@ -76,15 +80,12 @@ export function createAdventure({ mission, speak, capture, save, onChange }) {
       })();
       return stopPromise;
     },
-    async continueByTap() {
-      if (state.phase !== 'speak') return;
-      await reply();
-    },
     async next() {
       if (state.phase !== 'result') return;
       state.step++;
       state.selected = null;
       state.micUnavailable = false;
+      state.quietRetry = false;
       stopPromise = null;
       if (state.step >= mission.steps.length) {
         state.phase = 'done';

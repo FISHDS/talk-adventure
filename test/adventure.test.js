@@ -43,18 +43,35 @@ test('孩子選路、開口後，角色依選擇回應並完成任務；辨識�
   assert.ok(spoken.includes(mission.end));
 });
 
-test('麥克風被拒絕或沒偵測到聲音時，孩子仍能用圖片完成任務', async () => {
+test('麥克風被拒絕或沒偵測到聲音時不能跳關，重新說話後才能繼續', async () => {
   const saved = [];
-  const game = createAdventure({ mission, speak: async () => {}, capture: async () => { throw new Error('拒絕麥克風'); },
+  let attempts = 0;
+  const game = createAdventure({ mission, speak: async () => {}, capture: async () => {
+    attempts++;
+    if (attempts === 1) throw new Error('拒絕麥克風');
+    return { stop() {}, done: Promise.resolve(attempts === 2
+      ? { audio: new Blob(['安靜']), heard: '', spoke: false, ms: 1000 }
+      : { audio: new Blob(['說話']), heard: '', spoke: true, ms: 1000 }) };
+  },
     save: async record => saved.push(record), onChange() {} });
   await game.start();
   await game.choose(0);
   await game.record();
   assert.equal(game.state.phase, 'speak');
   assert.equal(game.state.micUnavailable, true);
-  await game.continueByTap();
-  assert.equal(game.state.phase, 'result');
+  assert.equal(game.continueByTap, undefined);
+  await game.next();
+  assert.equal(game.state.step, 0);
+  await game.record();
+  await game.stop();
+  assert.equal(game.state.phase, 'speak');
+  await game.next();
+  assert.equal(game.state.step, 0);
   assert.equal(saved.length, 0);
+  await game.record();
+  await game.stop();
+  assert.equal(game.state.phase, 'result');
+  assert.equal(saved.length, 1);
   await game.next();
   assert.equal(game.state.step, 1);
 });

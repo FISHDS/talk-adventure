@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeIndexedDB } from './fake-idb.js';
 
-test('首頁可進入三關生活冒險，選擇會改變故事，並有大注音與圖片退路', async () => {
+test('首頁可進入三關生活冒險，選路後只能靠說話推進', async () => {
   const listeners = {};
   const app = { innerHTML: '', addEventListener(name, callback) { listeners[name] = callback; } };
   const message = { textContent: '' };
@@ -30,10 +30,11 @@ test('首頁可進入三關生活冒險，選擇會改變故事，並有大注�
   assert.ok(app.innerHTML.includes('ㄒㄧㄢ'), '問題先顯示大注音');
   click({ action: 'adventure-choose', choice: '1' });
   await until(() => app.innerHTML.includes('ㄑㄧㄥˇ'));
+  assert.ok(app.innerHTML.includes('adventure-record'));
+  assert.equal(app.innerHTML.includes('adventure-tap'), false);
+  assert.equal(app.innerHTML.includes('先用圖片繼續'), false);
   click({ action: 'adventure-tap' });
-  await until(() => app.innerHTML.includes('小松鼠來幫忙'));
-  assert.ok(app.innerHTML.includes('ㄑㄧㄥˇ'), '角色回應時仍以剛才說的注音為主');
-  assert.ok(app.innerHTML.includes('adventure-stage-item'), '選擇後場景也要跟著變化');
+  assert.equal(app.innerHTML.includes('小松鼠來幫忙'), false);
   click({ action: 'adventure-next' });
-  await until(() => app.innerHTML.includes('水壺躲在哪裡'));
+  assert.equal(app.innerHTML.includes('水壺躲在哪裡'), false);
 });

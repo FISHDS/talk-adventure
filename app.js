@@ -140,8 +140,9 @@ function renderAdventure() {
     play = `<div class="adventure-say"><img src="${choice.image}" alt="${escapeHtml(choice.label)}">${adventureZhuyin(choice.zhuyin)}<span class="hz-small">${escapeHtml(choice.phrase)}</span>
       <p>${prompt}</p><div class="adventure-actions">${state.phase === 'speak' ? '<button class="primary adventure-mic" data-action="adventure-record" aria-label="按下開始說話">🎤 說給隊友聽</button>' : ''}
       ${state.phase === 'recording' ? '<button class="primary adventure-mic recording" data-action="adventure-stop">■ 說完了</button>' : ''}
-      ${state.phase === 'speak' ? '<button class="secondary" data-action="adventure-tap">先用圖片繼續</button>' : ''}</div>
-      ${state.micUnavailable ? '<p class="adventure-help">麥克風暫時無法使用，點圖片也能繼續玩。</p>' : ''}</div>`;
+      </div>
+      ${state.micUnavailable ? '<p class="adventure-help">請找大人幫忙開啟麥克風，再說給隊友聽。</p>' : ''}
+      ${state.quietRetry ? '<p class="adventure-help">隊友還在等你說，試著再說一次～</p>' : ''}</div>`;
   } else if (state.phase === 'result') {
     play = `<div class="adventure-result"><div class="result-spark" aria-hidden="true">✦ ✧ ✦</div><p>${escapeHtml(choice.reply)}</p><button class="primary" data-action="adventure-next">${state.step === activeMission.steps.length - 1 ? '完成任務 ✨' : '繼續冒險 →'}</button></div>`;
   }
@@ -309,7 +310,6 @@ async function action(button) {
   if (type === 'adventure-choose') return adventure?.choose(Number(button.dataset.choice));
   if (type === 'adventure-record') return adventure?.record();
   if (type === 'adventure-stop') return adventure?.stop();
-  if (type === 'adventure-tap') return adventure?.continueByTap();
   if (type === 'adventure-next') return adventure?.next();
   if (type === 'theme') {
     theme = button.dataset.theme; localStorage.setItem('talk-theme', theme); pySel = {}; render();
