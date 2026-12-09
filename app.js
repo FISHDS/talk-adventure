@@ -3,6 +3,8 @@ import { createGame } from './game.js';
 import { openStore } from './storage.js';
 import { buildZip } from './zip.js';
 import { THEME_PAGE, findGameWord, gameKey, gameVisual, gameWords, parseName, pinyinScreen, sayText, themePage } from './pinyin.js';
+import { createAdventure } from './adventure.js';
+import { ADVENTURES } from './adventure_data.js';
 
 const THEMES = globalThis.TALK_THEMES;
 const app = document.querySelector('#app');
@@ -27,6 +29,8 @@ let demoIndex = 0;
 let demoCapture = null;
 let demoFinishing = false;
 let game = null;
+let adventure = null;
+let activeMission = null;
 let renderToken = 0;
 let urls = [];
 const praise = makePraise();
@@ -93,12 +97,58 @@ function renderHome() {
     <img src="${image(theme, 'mascot')}" alt="${escapeHtml(current.name)}的吉祥物">
     <div><div class="eyebrow">說話小冒險</div><h1>${escapeHtml(who())}，今天一起說說話！</h1>
     <p class="lead">聽一聽、說一說，每一句都很棒。</p></div></section>
-    <div class="spacer"></div><button class="primary full" data-action="start">🎤 跟我說</button>
+    <div class="spacer"></div><button class="primary full adventure-entry" data-action="adventures">🗺️ 生活冒險 <span>選關卡，帶隊友完成任務</span></button>
+    <div class="spacer"></div><button class="secondary full" data-action="start">🎤 跟我說</button>
     <div class="spacer"></div><button class="secondary full py-entry" data-action="pinyin">🔤 拼音小卡</button>
     <h2 class="center" style="margin:28px 0 16px">今天想去哪裡？</h2>
     <div class="themes">${Object.entries(THEMES).map(([key, item]) => `<button class="theme ${theme === key ? 'selected' : ''}" data-action="theme" data-theme="${key}">
     <img src="${image(key, 'mascot')}" alt=""><strong>${escapeHtml(item.name)}</strong></button>`).join('')}</div>
     <button class="parent-link" id="parent-entry" aria-label="長按兩秒開啟家長區">家長區（長按 2 秒）</button>`;
+}
+
+function adventureZhuyin(value) {
+  return `<div class="zy-big adventure-zy">${value.split(' ').map(part => `<span>${escapeHtml(part)}</span>`).join('')}</div>`;
+}
+
+function renderAdventureList() {
+  app.innerHTML = `<div class="row between adventure-top"><button class="secondary small" data-action="home">← 回首頁</button><span class="eyebrow">生活冒險</span></div>
+    <header class="adventure-heading"><div><div class="eyebrow">今天當小隊長</div><h1>想去哪裡玩？</h1><p>選個任務，說出你的想法，故事就會往前走。</p></div><span aria-hidden="true">✨</span></header>
+    <div class="adventure-list">${ADVENTURES.map((mission, i) => `<button class="adventure-tile tile-${i}" data-action="adventure-start" data-mission="${mission.id}">
+      <img class="adventure-tile-scene" src="${mission.scene}" alt=""><span class="adventure-tile-shade"></span><img class="adventure-tile-mascot" src="${mission.mascot}" alt="">
+      <span class="adventure-tile-copy"><small>${escapeHtml(mission.kind)}</small><strong>${escapeHtml(mission.title)}</strong><span>開始冒險 →</span></span></button>`).join('')}</div>`;
+}
+
+function renderAdventure() {
+  const state = adventure?.state;
+  if (!activeMission || !state) { screen = 'adventure-list'; renderAdventureList(); return; }
+  const done = state.phase === 'done';
+  const step = activeMission.steps[state.step];
+  const choice = state.selected == null ? null : step?.choices[state.selected];
+  const bubble = state.phase === 'choose'
+    ? `<div class="adventure-bubble question-bubble"><span aria-hidden="true">💬</span><div>${adventureZhuyin(step.zhuyin)}<span class="hz-small">${escapeHtml(step.prompt)}</span></div></div>`
+    : state.phase === 'result'
+      ? `<div class="adventure-bubble result-bubble"><span aria-hidden="true">✨</span><div>${adventureZhuyin(choice.zhuyin)}<span class="hz-small">${escapeHtml(choice.phrase)}</span></div></div>`
+      : `<div class="adventure-bubble"><span aria-hidden="true">💬</span><strong>${escapeHtml(done ? activeMission.end : step?.prompt || '')}</strong></div>`;
+  let play = '';
+  if (done) {
+    play = `<div class="adventure-finish"><div class="finish-star" aria-hidden="true">✦</div><h1>任務完成！</h1><p>${escapeHtml(activeMission.end)}</p><div class="adventure-actions"><button class="primary" data-action="adventure-replay">再玩一次</button><button class="secondary" data-action="adventures">換個任務</button></div></div>`;
+  } else if (state.phase === 'choose') {
+    play = `<div class="adventure-choices">${step.choices.map((item, i) => `<button class="adventure-choice" data-action="adventure-choose" data-choice="${i}">
+      <img src="${item.image}" alt=""><div>${adventureZhuyin(item.zhuyin)}<span class="hz-small">${escapeHtml(item.phrase)}</span></div><span class="choice-arrow" aria-hidden="true">→</span></button>`).join('')}</div>`;
+  } else if (choice && ['speak', 'starting', 'recording', 'saving'].includes(state.phase)) {
+    const prompt = state.phase === 'recording' ? '我在聽你說…' : state.phase === 'saving' ? '正在收藏你的聲音…' : '說給隊友聽！';
+    play = `<div class="adventure-say"><img src="${choice.image}" alt="${escapeHtml(choice.label)}">${adventureZhuyin(choice.zhuyin)}<span class="hz-small">${escapeHtml(choice.phrase)}</span>
+      <p>${prompt}</p><div class="adventure-actions">${state.phase === 'speak' ? '<button class="primary adventure-mic" data-action="adventure-record" aria-label="按下開始說話">🎤 說給隊友聽</button>' : ''}
+      ${state.phase === 'recording' ? '<button class="primary adventure-mic recording" data-action="adventure-stop">■ 說完了</button>' : ''}
+      ${state.phase === 'speak' ? '<button class="secondary" data-action="adventure-tap">先用圖片繼續</button>' : ''}</div>
+      ${state.micUnavailable ? '<p class="adventure-help">麥克風暫時無法使用，點圖片也能繼續玩。</p>' : ''}</div>`;
+  } else if (state.phase === 'result') {
+    play = `<div class="adventure-result"><div class="result-spark" aria-hidden="true">✦ ✧ ✦</div><p>${escapeHtml(choice.reply)}</p><button class="primary" data-action="adventure-next">${state.step === activeMission.steps.length - 1 ? '完成任務 ✨' : '繼續冒險 →'}</button></div>`;
+  }
+  const stageItem = state.phase === 'result' ? `<img class="adventure-stage-item" src="${choice.image}" alt="">` : '';
+  app.innerHTML = `<div class="row between adventure-top"><button class="secondary small" data-action="adventures">← 換關卡</button><span class="adventure-step">${done ? '任務完成' : `任務 ${state.step + 1} / ${activeMission.steps.length}`}</span></div>
+    <div class="adventure-stage"><img class="adventure-scene" src="${activeMission.scene}" alt="${escapeHtml(activeMission.title)}場景"><div class="adventure-stage-title"><small>${escapeHtml(activeMission.kind)}</small><strong>${escapeHtml(activeMission.title)}</strong></div>${stageItem}</div>
+    <section class="adventure-panel">${bubble}${play}</section>`;
 }
 
 function renderGame() {
@@ -138,6 +188,8 @@ function render() {
   if (screen === 'home') renderHome();
   else if (screen === 'game') renderGame();
   else if (screen === 'pinyin') app.innerHTML = pinyinScreen(pinyinPage, nameChars(), theme, pySel);
+  else if (screen === 'adventure-list') renderAdventureList();
+  else if (screen === 'adventure') renderAdventure();
   else renderParent(renderToken).catch(error => showMessage(error.message));
 }
 
@@ -242,6 +294,23 @@ async function exportData() {
 
 async function action(button) {
   const type = button.dataset.action;
+  if (type === 'adventures') { adventure?.cancel(); adventure = null; activeMission = null; screen = 'adventure-list'; render(); return; }
+  if (type === 'adventure-start' || type === 'adventure-replay') {
+    adventure?.cancel();
+    activeMission = type === 'adventure-replay' ? activeMission : ADVENTURES.find(item => item.id === button.dataset.mission);
+    if (!activeMission) return;
+    screen = 'adventure';
+    adventure = createAdventure({ mission: activeMission, speak: speakText,
+      capture: () => startCapture(window, showMessage), save: (record, audio) => store.saveAttempt(record, audio), onChange: render });
+    render();
+    await adventure.start();
+    return;
+  }
+  if (type === 'adventure-choose') return adventure?.choose(Number(button.dataset.choice));
+  if (type === 'adventure-record') return adventure?.record();
+  if (type === 'adventure-stop') return adventure?.stop();
+  if (type === 'adventure-tap') return adventure?.continueByTap();
+  if (type === 'adventure-next') return adventure?.next();
   if (type === 'theme') {
     theme = button.dataset.theme; localStorage.setItem('talk-theme', theme); pySel = {}; render();
     // 主題很多、選的地方在下面：捲回最上面讓孩子看到新吉祥物，並念開場白
@@ -250,7 +319,7 @@ async function action(button) {
     speakText(THEMES[theme].greet);
     return;
   }
-  if (type === 'home') { game?.cancel(); screen = screen === 'game' && gameSource != null ? 'pinyin' : 'home'; render(); return; }
+  if (type === 'home') { game?.cancel(); adventure?.cancel(); screen = screen === 'game' && gameSource != null ? 'pinyin' : 'home'; render(); return; }
   if (type === 'start') {
     game?.cancel();
     gameSource = null;

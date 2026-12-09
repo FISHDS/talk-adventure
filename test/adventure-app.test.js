@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fakeIndexedDB } from './fake-idb.js';
+
+test('首頁可進入三關生活冒險，選擇會改變故事，並有大注音與圖片退路', async () => {
+  const listeners = {};
+  const app = { innerHTML: '', addEventListener(name, callback) { listeners[name] = callback; } };
+  const message = { textContent: '' };
+  globalThis.document = { querySelector(selector) { return selector === '#app' ? app : selector === '#message' ? message : null; } };
+  globalThis.window = globalThis;
+  globalThis.localStorage = { getItem() { return null; }, setItem() {} };
+  globalThis.indexedDB = fakeIndexedDB();
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {} });
+  globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+  globalThis.speechSynthesis = { cancel() {}, speak(utterance) { queueMicrotask(() => utterance.onend?.()); } };
+  await import('../data/talk_data.js');
+  await import('../app.js');
+  const until = async predicate => {
+    for (let i = 0; i < 100; i++) { if (predicate()) return; await new Promise(resolve => setTimeout(resolve, 20)); }
+    throw new Error(`畫面逾時：${app.innerHTML.slice(0, 150)}`);
+  };
+  const click = dataset => listeners.click({ target: { closest(selector) { return selector === '[data-action]' ? { dataset } : null; } } });
+  await until(() => app.innerHTML.includes('家長區（長按'));
+  assert.ok(app.innerHTML.includes('生活冒險'));
+  click({ action: 'adventures' });
+  await until(() => app.innerHTML.includes('找水壺') && app.innerHTML.includes('借玩具') && app.innerHTML.includes('整理書包'));
+  click({ action: 'adventure-start', mission: 'find_bottle' });
+  await until(() => app.innerHTML.includes('先去哪裡找'));
+  assert.ok(app.innerHTML.includes('img/after_school/scene.webp'));
+  assert.ok(app.innerHTML.includes('ㄒㄧㄢ'), '問題先顯示大注音');
+  click({ action: 'adventure-choose', choice: '1' });
+  await until(() => app.innerHTML.includes('ㄑㄧㄥˇ'));
+  click({ action: 'adventure-tap' });
+  await until(() => app.innerHTML.includes('小松鼠來幫忙'));
+  assert.ok(app.innerHTML.includes('ㄑㄧㄥˇ'), '角色回應時仍以剛才說的注音為主');
+  assert.ok(app.innerHTML.includes('adventure-stage-item'), '選擇後場景也要跟著變化');
+  click({ action: 'adventure-next' });
+  await until(() => app.innerHTML.includes('水壺躲在哪裡'));
+});

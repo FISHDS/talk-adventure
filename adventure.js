@@ -1,0 +1,107 @@
+// 生活冒險的流程獨立於「跟我說」，讓每個選擇真的改變角色的回應。
+export function createAdventure({ mission, speak, capture, save, onChange }) {
+  const state = { phase: 'intro', step: 0, selected: null, choices: [], micUnavailable: false };
+  let activeCapture = null;
+  let stopPromise = null;
+  const changed = () => onChange({ ...state });
+
+  async function reply() {
+    state.choices[state.step] = state.selected;
+    state.phase = 'result';
+    changed();
+    await speak(mission.steps[state.step].choices[state.selected].reply);
+  }
+
+  const game = {
+    state,
+    async start() {
+      if (state.phase !== 'intro') return;
+      state.phase = 'choose';
+      changed();
+      await speak(mission.intro);
+      await speak(mission.steps[0].prompt);
+    },
+    async choose(index) {
+      if (state.phase !== 'choose' || !mission.steps[state.step].choices[index]) return;
+      state.selected = index;
+      state.micUnavailable = false;
+      state.phase = 'speak';
+      changed();
+      await speak(mission.steps[state.step].choices[index].phrase);
+    },
+    async record() {
+      if (state.phase !== 'speak') return;
+      state.phase = 'starting';
+      changed();
+      try {
+        activeCapture = await capture();
+        stopPromise = null;
+        state.phase = 'recording';
+        changed();
+        activeCapture.done.then(() => {
+          if (state.phase === 'recording') game.stop();
+        }).catch(() => {});
+      } catch (_) {
+        state.micUnavailable = true;
+        state.phase = 'speak';
+        changed();
+      }
+    },
+    async stop() {
+      if (stopPromise) return stopPromise;
+      if (state.phase !== 'recording' || !activeCapture) return;
+      const current = activeCapture;
+      activeCapture = null;
+      state.phase = 'saving';
+      changed();
+      stopPromise = (async () => {
+        try {
+          current.stop();
+          const { audio, heard, spoke, ms } = await current.done;
+          const text = String(heard || '').trim();
+          if (!audio?.size || (!text && (spoke === false || (typeof ms === 'number' && ms < 500)))) {
+            state.phase = 'speak';
+            changed();
+            return;
+          }
+          const choice = mission.steps[state.step].choices[state.selected];
+          await save({ t: Date.now(), game: 'adventure', missionId: mission.id, theme: mission.theme,
+            step: state.step, choice: state.selected, target: choice.phrase, heard: text, fixed: null,
+            chars: (text.match(/[㐀-鿿]/g) || []).length, hit: null, try: 1 }, audio);
+          await reply();
+        } catch (_) {
+          state.phase = 'speak';
+          changed();
+        }
+      })();
+      return stopPromise;
+    },
+    async continueByTap() {
+      if (state.phase !== 'speak') return;
+      await reply();
+    },
+    async next() {
+      if (state.phase !== 'result') return;
+      state.step++;
+      state.selected = null;
+      state.micUnavailable = false;
+      stopPromise = null;
+      if (state.step >= mission.steps.length) {
+        state.phase = 'done';
+        changed();
+        await speak(mission.end);
+        return;
+      }
+      state.phase = 'choose';
+      changed();
+      await speak(mission.steps[state.step].prompt);
+    },
+    cancel() {
+      activeCapture?.stop();
+      activeCapture = null;
+      state.phase = 'done';
+      changed();
+    }
+  };
+  return game;
+}

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
+import '../data/talk_data.js';
 
 const root = resolve(import.meta.dirname, '..');
 const chromePath = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -63,12 +64,90 @@ try {
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.text);
     return result.result.value;
   };
+  const previewDir = process.env.ADVENTURE_PREVIEW_DIR;
+  const screenshot = async name => {
+    if (!previewDir) return;
+    await mkdir(previewDir, { recursive: true });
+    const { data } = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+    await writeFile(join(previewDir, `${name}.png`), Buffer.from(data, 'base64'));
+  };
+  const finishMissionByPictures = async () => {
+    for (let step = 0; step < 3; step++) {
+      await until(() => evaluate("document.querySelector('[data-action=adventure-choose]') != null"));
+      await evaluate("document.querySelector('[data-action=adventure-choose]').click()");
+      await until(() => evaluate("document.querySelector('[data-action=adventure-tap]') != null"));
+      await evaluate("document.querySelector('[data-action=adventure-tap]').click()");
+      await until(() => evaluate("document.querySelector('[data-action=adventure-next]') != null"));
+      await evaluate("document.querySelector('[data-action=adventure-next]').click()");
+    }
+    await until(() => evaluate("document.querySelector('.adventure-finish') != null"));
+  };
   try { await until(() => evaluate("document.querySelector('#parent-entry')?.textContent")); }
   catch (error) {
     console.error('Chrome 畫面：', await evaluate("({url:location.href, text:document.body?.innerText?.slice(0,500)})").catch(other => other.message));
     throw error;
   }
-  assert.equal(await evaluate("document.querySelectorAll('.theme').length"), 4);
+  assert.equal(await evaluate("document.querySelectorAll('.theme').length"), Object.keys(globalThis.TALK_THEMES).length);
+  await command('Emulation.setDeviceMetricsOverride', { width: 800, height: 1280, deviceScaleFactor: 1, mobile: true });
+  await screenshot('01_首頁');
+  await evaluate("document.querySelector('[data-action=adventures]').click()");
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 3"));
+  await screenshot('02_選關');
+  await evaluate("document.querySelector('[data-mission=find_bottle]').click()");
+  await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
+  await screenshot('03_找水壺');
+  await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: true });
+  assert.equal(await evaluate('document.documentElement.scrollWidth > window.innerWidth + 1'), false, '平板橫式不能左右溢出');
+  await screenshot('03c_平板橫式');
+  assert.ok(await evaluate("document.querySelector('.adventure-choice').getBoundingClientRect().bottom <= innerHeight"), '橫式平板要看得到兩個選項');
+  await command('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  assert.equal(await evaluate('document.documentElement.scrollWidth > window.innerWidth + 1'), false, '手機寬度不能左右溢出');
+  await screenshot('03b_手機畫面');
+  await command('Emulation.setDeviceMetricsOverride', { width: 800, height: 1280, deviceScaleFactor: 1, mobile: true });
+  await evaluate("document.querySelector('[data-action=adventure-choose]').click()");
+  await until(() => evaluate("document.querySelector('[data-action=adventure-record]') != null"));
+  await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: true });
+  assert.ok(await evaluate("document.querySelector('[data-action=adventure-record]').getBoundingClientRect().bottom <= innerHeight"), '橫式平板要看得到錄音按鈕');
+  await screenshot('04c_平板橫式說話');
+  await command('Emulation.setDeviceMetricsOverride', { width: 800, height: 1280, deviceScaleFactor: 1, mobile: true });
+  await screenshot('04_說給隊友聽');
+  await evaluate("document.querySelector('[data-action=adventure-record]').click()");
+  await until(() => evaluate("document.querySelector('[data-action=adventure-stop]') != null"));
+  await wait(1100);
+  await evaluate("document.querySelector('[data-action=adventure-stop]')?.click()");
+  await until(() => evaluate("document.querySelector('[data-action=adventure-tap], [data-action=adventure-next]') != null"));
+  if (await evaluate("document.querySelector('[data-action=adventure-tap]') != null")) {
+    await evaluate("document.querySelector('[data-action=adventure-tap]').click()");
+  }
+  await until(() => evaluate("document.querySelector('[data-action=adventure-next]') != null"));
+  await wait(550);
+  await screenshot('05_角色回應');
+  for (let step = 1; step < 3; step++) {
+    await evaluate("document.querySelector('[data-action=adventure-next]').click()");
+    await until(() => evaluate("document.querySelector('[data-action=adventure-choose]') != null"));
+    await evaluate("document.querySelector('[data-action=adventure-choose]').click()");
+    await until(() => evaluate("document.querySelector('[data-action=adventure-tap]') != null"));
+    await evaluate("document.querySelector('[data-action=adventure-tap]').click()");
+    await until(() => evaluate("document.querySelector('[data-action=adventure-next]') != null"));
+  }
+  await evaluate("document.querySelector('[data-action=adventure-next]').click()");
+  await until(() => evaluate("document.querySelector('.adventure-finish') != null"));
+  await screenshot('05b_任務完成');
+  await evaluate("document.querySelector('[data-action=adventures]').click()");
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 3"));
+  await evaluate("document.querySelector('[data-mission=borrow_toy]').click()");
+  await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
+  await screenshot('06_借玩具');
+  await finishMissionByPictures();
+  await evaluate("document.querySelector('[data-action=adventures]').click()");
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 3"));
+  await evaluate("document.querySelector('[data-mission=pack_bag]').click()");
+  await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
+  await screenshot('07_整理書包');
+  await finishMissionByPictures();
+  await evaluate("document.querySelector('[data-action=adventures]').click()");
+  await evaluate("document.querySelector('[data-action=home]').click()");
+  await until(() => evaluate("document.querySelector('[data-action=start]') != null"));
   await evaluate("document.querySelector('[data-action=start]').click()");
   await until(() => evaluate("document.querySelector('[data-action=record]') != null"), 12000);
   await evaluate("document.querySelector('[data-action=record]').click()");
@@ -84,16 +163,33 @@ try {
     const tx=db.transaction(['records','audio'],'readonly');
     const get = store => new Promise(resolve => { const r=tx.objectStore(store).getAll(); r.onsuccess=()=>resolve(r.result); });
     const [records,audios]=await Promise.all([get('records'),get('audio')]);
-    return { records: records.length, audios: audios.length, size: audios[0]?.blob?.size || 0 };
+    return { records: records.length, audios: audios.length, games: records.map(x => x.game), size: audios[0]?.blob?.size || 0 };
   })()`);
   assert.ok(details.records >= 1);
   assert.ok(details.audios >= 1);
   assert.ok(details.size > 0);
+  assert.ok(details.games.includes('adventure'), '生活冒險錄音要進入家長區');
+  assert.ok(details.games.includes('repeat'), '原本跟讀錄音仍要保存');
   const played = await evaluate(`(async () => { const audio=document.querySelector('.record audio'); await audio.play(); return !audio.paused; })()`);
   assert.equal(played, true);
-  await evaluate("document.querySelector('[data-action=delete-one]').click()");
-  await until(() => evaluate("document.querySelector('.record [data-action=delete-one]') == null"));
-  assert.equal(await evaluate("document.querySelector('.record audio') == null"), true);
+  const deleteId = await evaluate("document.querySelector('.record [data-action=delete-one]')?.closest('.record')?.dataset.id");
+  assert.ok(deleteId);
+  await evaluate(`document.querySelector('.record[data-id="${deleteId}"] [data-action=delete-one]').click()`);
+  await until(() => evaluate(`document.querySelector('.record[data-id="${deleteId}"] [data-action=delete-one]') == null`));
+  assert.equal(await evaluate(`document.querySelector('.record[data-id="${deleteId}"] audio') == null`), true);
+  await until(() => evaluate(`(async () => {
+    const keys = await caches.keys();
+    const name = keys.find(key => key.startsWith('talk-adventure-v3-46'));
+    if (!name) return false;
+    const cache = await caches.open(name);
+    return !!(await cache.match('adventure.js')) && !!(await cache.match('adventure_data.js'));
+  })()`), 20000);
+  await until(() => evaluate('navigator.serviceWorker.controller != null'), 10000);
+  await command('Network.enable');
+  await command('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+  await command('Page.reload', { ignoreCache: true });
+  await until(() => evaluate("document.querySelector('[data-action=adventures]') != null"), 12000);
+  await command('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   console.log(`Chrome 整合檢查通過：${details.records} 筆紀錄、${details.audios} 段錄音、${details.size} 位元組；可播放，刪除後消失。`);
 } finally {
   ws?.close();

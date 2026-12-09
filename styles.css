@@ -63,3 +63,54 @@ button.py-card:active{transform:translateY(3px);box-shadow:0 2px 0 var(--c)}
 .py-theme-word .ch{font-size:.5em;color:#8a8f96;font-weight:600}.py-theme-word .zy{font-size:.62em;color:#1d4e89}
 .py-ch{border-radius:12px;padding:2px 4px;border:3px solid transparent}.py-ch.py-on{border-color:var(--c);background:#fff}
 .py-tap{font-size:20px;color:#7d8791}
+
+/* 生活冒險：沿用原創圖卡的暖色繪本風，讓孩子看圖就能選路。 */
+.adventure-entry{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;background:#194f70;box-shadow:0 7px 0 #123d57;text-align:center}
+.adventure-entry span{font-size:17px;font-weight:600;color:#f9e7a4}
+.adventure-top{margin-bottom:16px}.adventure-top .small{min-height:50px}
+.adventure-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:14px 0 22px}
+.adventure-heading h1{margin:4px 0 8px}.adventure-heading p{font-size:20px;font-weight:650;margin:0}
+.adventure-heading>span{font-size:70px;line-height:1;color:#fff7bb;text-shadow:0 4px 0 #d19428}
+.adventure-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.adventure-tile{height:300px;position:relative;display:block;overflow:hidden;padding:0;text-align:left;border:5px solid #fff7e7;border-radius:30px;box-shadow:0 8px 0 #cf9b2b,0 15px 28px #82571844;transition:transform .18s ease,box-shadow .18s ease}
+.adventure-tile:hover,.adventure-choice:hover{transform:translateY(-4px)}
+.adventure-tile:active,.adventure-choice:active{transform:translateY(3px)}
+.adventure-tile-scene{width:100%;height:100%;object-fit:cover;display:block}
+.adventure-tile-shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 25%,#122943aa 75%,#0d2543eb 100%)}
+.adventure-tile-mascot{position:absolute;width:37%;max-height:63%;object-fit:contain;right:3%;bottom:20%;filter:drop-shadow(0 5px 3px #08223c66)}
+.adventure-tile-copy{position:absolute;left:16px;bottom:16px;display:flex;flex-direction:column;align-items:flex-start;line-height:1.1;text-shadow:0 2px 3px #0d254388}
+.adventure-tile-copy small{font-size:17px;color:#ffecab}.adventure-tile-copy strong{font-size:clamp(30px,4vw,44px);color:#fff;margin:6px 0}
+.adventure-tile-copy>span{font-size:16px;background:#ffe69a;color:#163b58;text-shadow:none;border-radius:99px;padding:5px 12px}
+.adventure-step{border-radius:99px;background:#fff8e7;padding:8px 16px;font-size:18px;font-weight:900;color:#1f5570}
+.adventure-stage{position:relative;overflow:hidden;border:5px solid #fff8e7;border-radius:30px 30px 0 0;height:clamp(180px,29vw,320px);box-shadow:0 8px 0 #d3a23d}
+.adventure-scene{width:100%;height:100%;object-fit:cover;object-position:center 42%;display:block}
+.adventure-stage:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#1c365e99);pointer-events:none}
+.adventure-stage-title{position:absolute;z-index:1;left:18px;bottom:15px;display:flex;flex-direction:column;color:white;text-shadow:0 2px 5px #153052a8}
+.adventure-stage-title small{font-size:16px;font-weight:800}.adventure-stage-title strong{font-size:clamp(27px,4vw,42px);line-height:1.1}
+.adventure-stage-item{position:absolute;z-index:2;right:5%;bottom:4%;width:clamp(105px,18vw,190px);height:70%;object-fit:contain;filter:drop-shadow(0 7px 5px #0e2d5077);animation:adventure-appear .48s ease-out both}
+.adventure-panel{background:#fffaf0;border:5px solid #fff7e7;border-top:0;border-radius:0 0 30px 30px;padding:20px clamp(14px,3vw,28px) 28px;box-shadow:0 8px 0 #d3a23d}
+.adventure-bubble{display:flex;align-items:center;justify-content:center;gap:12px;background:#eaf6f5;border:3px solid #badedc;border-radius:24px;padding:14px 18px;margin-bottom:18px;text-align:center}
+.adventure-bubble>span{font-size:27px}.adventure-bubble strong{font-size:clamp(22px,3vw,30px);line-height:1.25}
+.adventure-choices{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.adventure-choice{display:grid;grid-template-rows:155px auto;align-items:center;justify-items:center;gap:9px;padding:12px;min-height:260px;background:#fff;border:4px solid #f7cc6c;border-radius:25px;color:var(--ink);box-shadow:0 6px 0 #db9d36;position:relative;transition:transform .18s ease}
+.adventure-choice:nth-child(2){border-color:#8dceca;box-shadow:0 6px 0 #52a5a0}
+.adventure-choice img{width:100%;height:155px;object-fit:contain}
+.adventure-choice>div{text-align:center}.adventure-choice .hz-small{display:block;font-weight:650;letter-spacing:.08em}
+.adventure-zy{font-size:clamp(29px,4vw,43px);gap:0 9px;color:#1d4e89}
+.choice-arrow{position:absolute;top:10px;right:14px;font-size:26px;color:#1b5878}
+.adventure-say,.adventure-result,.adventure-finish{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.adventure-say>img,.adventure-result>img{height:165px;width:min(240px,60vw);object-fit:contain}
+.adventure-say>p{font-size:21px;font-weight:800;margin:5px 0 0}
+.adventure-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:12px 0 0}
+.adventure-actions button{min-width:190px}.adventure-mic{background:#db5649;box-shadow:0 5px 0 #a53a33}
+.adventure-mic.recording{animation:pulse 1.4s infinite}
+.adventure-help{color:#8c332a;font-size:16px}.adventure-result>p{font-size:clamp(21px,3vw,28px);font-weight:750;margin:0 0 12px}
+.result-spark{font-size:30px;color:#e5a72c;letter-spacing:.3em;animation:adventure-glow 1.8s ease-in-out infinite}
+.adventure-result>button{min-width:min(100%,320px)}.finish-star{font-size:82px;line-height:1;color:#eebc37;text-shadow:0 5px 0 #cf8f26;animation:adventure-glow 1.8s ease-in-out infinite}
+.adventure-finish h1{margin:0}.adventure-finish p{font-size:24px;font-weight:750;margin:0}
+@keyframes adventure-glow{50%{transform:scale(1.12)}}
+@keyframes adventure-appear{from{opacity:0;transform:translateY(35px) scale(.65) rotate(-8deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+@media(max-width:700px){.adventure-list{grid-template-columns:1fr}.adventure-tile{height:200px}.adventure-tile-mascot{width:25%;max-height:86%;bottom:4%}.adventure-choice{grid-template-rows:105px auto;min-height:210px}.adventure-choice img{height:105px}.adventure-stage{height:210px}}
+@media(max-width:430px){.adventure-choices{gap:9px}.adventure-choice{padding:7px;min-height:192px;border-radius:18px}.adventure-choice .hz-small{font-size:15px;letter-spacing:0}.adventure-zy{font-size:clamp(23px,6vw,29px);gap:0 4px}.adventure-bubble{padding:10px}.adventure-bubble strong{font-size:21px}.adventure-heading>span{display:none}}
+@media(min-width:701px) and (max-height:850px) and (orientation:landscape){.shell{max-width:1180px;padding-top:12px}.adventure-top{margin-bottom:8px}.adventure-stage{height:205px}.adventure-panel{padding:12px 20px 18px}.adventure-bubble{padding:8px 12px;margin-bottom:10px}.adventure-choice{grid-template-rows:96px auto;min-height:188px;gap:3px}.adventure-choice img{height:96px}.adventure-zy{font-size:clamp(27px,3vw,35px)}.adventure-say>img,.adventure-result>img{height:104px}.adventure-result>p{font-size:27px}.adventure-say>p{margin:0}}
+@media(prefers-reduced-motion:reduce){.adventure-tile,.adventure-choice{transition:none}.result-spark,.finish-star,.adventure-mic.recording,.adventure-stage-item{animation:none}}
