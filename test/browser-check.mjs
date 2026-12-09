@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
-import { mkdtemp, rm, mkdir, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, mkdir, writeFile, readFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import '../data/talk_data.js';
 
 const root = resolve(import.meta.dirname, '..');
+const cacheName = (await readFile(join(root, 'sw.js'), 'utf8')).match(/const CACHE = '([^']+)'/)?.[1];
+assert.ok(cacheName, '要能讀到目前離線快取版本');
 const chromePath = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const port = () => new Promise((resolvePort, reject) => {
   const server = createServer();
@@ -176,7 +178,7 @@ try {
   assert.equal(await evaluate(`document.querySelector('.record[data-id="${deleteId}"] audio') == null`), true);
   await until(() => evaluate(`(async () => {
     const keys = await caches.keys();
-    const name = keys.find(key => key.startsWith('talk-adventure-v3-47'));
+    const name = keys.find(key => key === ${JSON.stringify(cacheName)});
     if (!name) return false;
     const cache = await caches.open(name);
     return !!(await cache.match('adventure.js')) && !!(await cache.match('adventure_data.js'));
