@@ -5,8 +5,8 @@ import { resolve } from 'node:path';
 import * as adventureData from '../adventure_data.js';
 const { ADVENTURES } = adventureData;
 
-test('三關各有三次有意義的選擇，句子與圖片符合孩子使用規則', () => {
-  assert.deepEqual(ADVENTURES.map(item => item.id), ['find_bottle', 'borrow_toy', 'pack_bag']);
+test('四關各有三次有意義的選擇，句子與圖片符合孩子使用規則', () => {
+  assert.deepEqual(ADVENTURES.map(item => item.id), ['find_bottle', 'borrow_toy', 'pack_bag', 'breakfast_shop']);
   for (const mission of ADVENTURES) {
     assert.equal(mission.steps.length, 3, mission.id);
     assert.ok(existsSync(resolve(import.meta.dirname, '..', mission.scene)), mission.scene);
@@ -42,7 +42,7 @@ test('整理書包前兩步讓角色把所選物品搬進書包，物品會留�
   }
 });
 
-test('三關每個選擇都會造成可見動作，不靠靜態圖片冒充完成', () => {
+test('四關每個選擇都會造成可見動作，不靠靜態圖片冒充完成', () => {
   for (const mission of ADVENTURES) {
     assert.ok(mission.stage, mission.id);
     assert.ok(existsSync(resolve(import.meta.dirname, '..', mission.stage.background)), mission.id);
@@ -62,6 +62,22 @@ test('三關每個選擇都會造成可見動作，不靠靜態圖片冒充完�
   const effect = adventureData.resolveAdventureEffect(friends, chosenBlocks, friends.steps[1].choices[0].effect);
   assert.equal(effect.sprite, friends.steps[0].choices[1].image);
   assert.deepEqual(effect.from, { x: 73, y: 66 });
+});
+
+test('早餐店每次點餐都會搬動所選物品，先前餐點留在餐盤旁', () => {
+  const mission = ADVENTURES.find(item => item.id === 'breakfast_shop');
+  assert.ok(mission, '要有早餐店取餐關卡');
+  assert.equal(mission.scene, mission.stage.background, '選關卡片不要把原圖小河馬和活動角色疊成兩隻');
+  assert.equal(mission.steps.length, 3);
+  for (const [index, step] of mission.steps.entries()) {
+    for (const choice of step.choices) {
+      assert.equal(choice.effect.kind, 'carry', choice.phrase);
+      assert.equal(choice.effect.sprite, choice.image, choice.phrase);
+      assert.equal(choice.effect.keep, true, choice.phrase);
+      assert.ok(choice.effect.to.x > choice.effect.from.x, choice.phrase);
+      assert.equal(choice.effect.key, `breakfast-${index}`);
+    }
+  }
 });
 
 test('說門旁就讓水壺出現在門旁，說書包就出現在打開的書包', () => {

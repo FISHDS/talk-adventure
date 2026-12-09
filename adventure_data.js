@@ -61,6 +61,27 @@ export const ADVENTURES = [
         { label: '準備出門', phrase: '我準備出門了', zhuyin: 'ㄨㄛˇ ㄓㄨㄣˇ ㄅㄟˋ ㄔㄨ ㄇㄣˊ ˙ㄌㄜ', image: card('backpack', 14), reply: '準備好了，出門囉！', effect: { kind: 'leave', focus: { x: 22, y: 68 }, destination: card('backpack', 1), hidePlaced: true, actorFinal: { x: 12, y: 68 } } }
       ] }
     ]
+  },
+  {
+    id: 'breakfast_shop', title: '早餐店取餐', theme: 'breakfast', kind: '點餐任務',
+    scene: 'img/adventure_actions/breakfast_counter.webp', mascot: 'img/adventure_actions/breakfast_hippo.webp',
+    stage: { background: 'img/adventure_actions/breakfast_counter.webp',
+      destination: 'img/adventure_actions/breakfast_plate.svg', destinationPoint: { x: 75, y: 77 } },
+    intro: '小河馬在等你點早餐！', end: '早餐準備好了，你說得真清楚！',
+    steps: [
+      { prompt: '你想吃什麼？', zhuyin: 'ㄋㄧˇ ㄒㄧㄤˇ ㄔ ㄕㄣˊ ˙ㄇㄜ', choices: [
+        { label: '吐司', phrase: '我想吃吐司', zhuyin: 'ㄨㄛˇ ㄒㄧㄤˇ ㄔ ㄊㄨˇ ㄙ', image: card('breakfast', 1), reply: '吐司放在餐盤上了！', effect: { kind: 'carry', sprite: card('breakfast', 1), from: { x: 42, y: 74 }, to: { x: 67, y: 74 }, key: 'breakfast-0', keep: true, actorFinal: { x: 40, y: 68 } } },
+        { label: '香蕉', phrase: '我想吃香蕉', zhuyin: 'ㄨㄛˇ ㄒㄧㄤˇ ㄔ ㄒㄧㄤ ㄐㄧㄠ', image: card('breakfast', 4), reply: '香蕉放在餐盤上了！', effect: { kind: 'carry', sprite: card('breakfast', 4), from: { x: 42, y: 74 }, to: { x: 67, y: 74 }, key: 'breakfast-0', keep: true, actorFinal: { x: 40, y: 68 } } }
+      ] },
+      { prompt: '還想要什麼？', zhuyin: 'ㄏㄞˊ ㄒㄧㄤˇ ㄧㄠˋ ㄕㄣˊ ˙ㄇㄜ', choices: [
+        { label: '牛奶', phrase: '請給我牛奶', zhuyin: 'ㄑㄧㄥˇ ㄍㄟˇ ㄨㄛˇ ㄋㄧㄡˊ ㄋㄞˇ', image: card('breakfast', 2), reply: '牛奶也送過來了！', effect: { kind: 'carry', sprite: card('breakfast', 2), from: { x: 42, y: 74 }, to: { x: 76, y: 74 }, key: 'breakfast-1', keep: true, actorFinal: { x: 40, y: 68 } } },
+        { label: '雞蛋', phrase: '請給我雞蛋', zhuyin: 'ㄑㄧㄥˇ ㄍㄟˇ ㄨㄛˇ ㄐㄧ ㄉㄢˋ', image: card('breakfast', 3), reply: '雞蛋也送過來了！', effect: { kind: 'carry', sprite: card('breakfast', 3), from: { x: 42, y: 74 }, to: { x: 76, y: 74 }, key: 'breakfast-1', keep: true, actorFinal: { x: 40, y: 68 } } }
+      ] },
+      { prompt: '還需要什麼？', zhuyin: 'ㄏㄞˊ ㄒㄩ ㄧㄠˋ ㄕㄣˊ ˙ㄇㄜ', choices: [
+        { label: '湯匙', phrase: '請給我湯匙，謝謝', zhuyin: 'ㄑㄧㄥˇ ㄍㄟˇ ㄨㄛˇ ㄊㄤ ㄔˊ ㄒㄧㄝˋ ˙ㄒㄧㄝ', image: card('breakfast', 6), reply: '湯匙放好了，你真有禮貌！', effect: { kind: 'carry', sprite: card('breakfast', 6), from: { x: 42, y: 74 }, to: { x: 84, y: 74 }, key: 'breakfast-2', keep: true, actorFinal: { x: 40, y: 68 } } },
+        { label: '杯子', phrase: '請給我杯子，謝謝', zhuyin: 'ㄑㄧㄥˇ ㄍㄟˇ ㄨㄛˇ ㄅㄟ ˙ㄗ ㄒㄧㄝˋ ˙ㄒㄧㄝ', image: card('breakfast', 7), reply: '杯子放好了，你真有禮貌！', effect: { kind: 'carry', sprite: card('breakfast', 7), from: { x: 42, y: 74 }, to: { x: 84, y: 74 }, key: 'breakfast-2', keep: true, actorFinal: { x: 40, y: 68 } } }
+      ] }
+    ]
   }
 ];
 

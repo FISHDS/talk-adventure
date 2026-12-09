@@ -31,3 +31,16 @@ test('角色搬完物品後站在物品旁，下一步仍從該位置出發', ()
   const html = adventureStageHtml(mission, state, escapeHtml);
   assert.match(html, /class="action-actor"[^>]*left:45%;top:68%/);
 });
+
+test('早餐店三次選擇後，餐盤旁只留下所選的食物與餐具', () => {
+  const mission = ADVENTURES.find(item => item.id === 'breakfast_shop');
+  const selected = [mission.steps[0].choices[1], mission.steps[1].choices[0], mission.steps[2].choices[1]];
+  const html = adventureStageHtml(mission, { phase: 'result', step: 2, selected: 1, choices: [1, 0, 1],
+    completedEffects: selected.map(choice => choice.effect) }, escapeHtml);
+  assert.equal((html.match(/class="action-placed"/g) || []).length, 3);
+  assert.ok(html.includes('img/breakfast/c04.webp'));
+  assert.ok(html.includes('img/breakfast/c02.webp'));
+  assert.ok(html.includes('img/breakfast/c07.webp'));
+  assert.ok(!html.includes('img/breakfast/c01.webp'));
+  assert.ok(html.includes('breakfast_plate.svg'));
+});

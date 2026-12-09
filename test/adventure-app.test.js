@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeIndexedDB } from './fake-idb.js';
 
-test('首頁可進入三關生活冒險，選路後只能靠說話推進', async () => {
+test('首頁可進入四關生活冒險，選路後只能靠說話推進', async () => {
   const listeners = {};
   const app = { innerHTML: '', addEventListener(name, callback) { listeners[name] = callback; } };
   const message = { textContent: '' };
@@ -23,7 +23,8 @@ test('首頁可進入三關生活冒險，選路後只能靠說話推進', async
   await until(() => app.innerHTML.includes('家長區（長按'));
   assert.ok(app.innerHTML.includes('生活冒險'));
   click({ action: 'adventures' });
-  await until(() => app.innerHTML.includes('找水壺') && app.innerHTML.includes('借玩具') && app.innerHTML.includes('整理書包'));
+  await until(() => app.innerHTML.includes('找水壺') && app.innerHTML.includes('借玩具') &&
+    app.innerHTML.includes('整理書包') && app.innerHTML.includes('早餐店取餐'));
   click({ action: 'adventure-start', mission: 'find_bottle' });
   await until(() => app.innerHTML.includes('先去哪裡找'));
   assert.ok(app.innerHTML.includes('img/after_school/bg.webp'));
@@ -46,4 +47,13 @@ test('首頁可進入三關生活冒險，選路後只能靠說話推進', async
   click({ action: 'adventure-choose', choice: '0' });
   await until(() => app.innerHTML.includes('action-prop'));
   assert.ok(app.innerHTML.includes('img/backpack/c02.webp'), '課本應獨立出現在場景中');
+  click({ action: 'adventures' });
+  click({ action: 'adventure-start', mission: 'breakfast_shop' });
+  await until(() => app.innerHTML.includes('你想吃什麼'));
+  assert.ok(app.innerHTML.includes('breakfast_counter.webp'));
+  assert.ok(app.innerHTML.includes('breakfast_plate.svg'));
+  click({ action: 'adventure-choose', choice: '1' });
+  await until(() => app.innerHTML.includes('我想吃香蕉'));
+  assert.ok(app.innerHTML.includes('img/breakfast/c04.webp'), '香蕉要是獨立可搬動的物品');
+  assert.equal(app.innerHTML.includes('adventure-tap'), false);
 });

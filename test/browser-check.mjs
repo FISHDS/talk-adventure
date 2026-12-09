@@ -105,8 +105,17 @@ try {
   await command('Emulation.setDeviceMetricsOverride', { width: 800, height: 1280, deviceScaleFactor: 1, mobile: true });
   await screenshot('01_首頁');
   await evaluate("document.querySelector('[data-action=adventures]').click()");
-  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 3"));
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 4"));
+  const tileRows = await evaluate("[...document.querySelectorAll('.adventure-tile')].map(tile => Math.round(tile.getBoundingClientRect().top))");
+  assert.ok(tileRows[0] === tileRows[1] && tileRows[2] === tileRows[3] && tileRows[2] > tileRows[0],
+    '直式平板四張關卡卡片應排成整齊的兩排');
   await screenshot('02_選關');
+  await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: true });
+  const landscapeTiles = await evaluate("[...document.querySelectorAll('.adventure-tile')].map(tile => ({top: Math.round(tile.getBoundingClientRect().top), bottom: Math.round(tile.getBoundingClientRect().bottom)}))");
+  assert.ok(landscapeTiles.every(tile => tile.top === landscapeTiles[0].top && tile.bottom <= 800),
+    '橫式平板四張關卡卡片應同排且完整可見');
+  await screenshot('02a_選關橫式');
+  await command('Emulation.setDeviceMetricsOverride', { width: 800, height: 1280, deviceScaleFactor: 1, mobile: true });
   await evaluate("document.querySelector('[data-mission=find_bottle]').click()");
   await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
   await screenshot('03_找水壺');
@@ -142,7 +151,7 @@ try {
   await until(() => evaluate("document.querySelector('.adventure-finish') != null"));
   await screenshot('05b_任務完成');
   await evaluate("document.querySelector('[data-action=adventures]').click()");
-  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 3"));
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 4"));
   await evaluate("document.querySelector('[data-mission=borrow_toy]').click()");
   await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
   await screenshot('06_借玩具');
@@ -152,7 +161,7 @@ try {
     if (step === 1) await screenshot('06b_朋友借玩具');
   });
   await evaluate("document.querySelector('[data-action=adventures]').click()");
-  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 3"));
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 4"));
   await evaluate("document.querySelector('[data-mission=pack_bag]').click()");
   await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
   await screenshot('07_整理書包');
@@ -194,6 +203,29 @@ try {
     await screenshot('07c_角色搬雨傘');
   });
   await evaluate("document.querySelector('[data-action=adventures]').click()");
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 4"));
+  await evaluate("document.querySelector('[data-mission=breakfast_shop]').click()");
+  await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
+  await screenshot('08_早餐店取餐');
+  await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: true });
+  assert.ok(await evaluate("document.querySelector('.adventure-choice').getBoundingClientRect().bottom <= innerHeight"), '早餐店橫式平板要看得到選項');
+  assert.equal(await evaluate('document.documentElement.scrollWidth > window.innerWidth + 1'), false, '早餐店橫式平板不能左右溢出');
+  await screenshot('08a_早餐店橫式');
+  await command('Emulation.setDeviceMetricsOverride', { width: 800, height: 1280, deviceScaleFactor: 1, mobile: true });
+  await finishMissionBySpeaking(0, async step => {
+    assert.equal(await evaluate("document.querySelectorAll('.action-placed').length"), step + 1, '先前選的早餐要留在桌上');
+    if (step === 0) await screenshot('08c_吐司上桌');
+    if (step === 1) await screenshot('08d_雞蛋上桌');
+    if (step === 2) await screenshot('08e_杯子上桌');
+  }, step => step === 0 ? 0 : 1, async step => {
+    if (step === 0) {
+      assert.ok(await evaluate("document.querySelector('.action-prop')?.src.endsWith('/img/breakfast/c01.webp')"), '小河馬要搬孩子點的吐司');
+      await wait(850);
+      await screenshot('08b_小河馬端吐司');
+    }
+  });
+  await screenshot('08f_早餐完成');
+  await evaluate("document.querySelector('[data-action=adventures]').click()");
   await evaluate("document.querySelector('[data-action=home]').click()");
   await until(() => evaluate("document.querySelector('[data-action=start]') != null"));
   await evaluate("document.querySelector('[data-action=start]').click()");
@@ -234,7 +266,10 @@ try {
       && !!(await cache.match('adventure_scene.js'))
       && !!(await cache.match('img/adventure_actions/backpack_bg.webp'))
       && !!(await cache.match('img/adventure_actions/backpack_open.webp'))
-      && !!(await cache.match('img/adventure_actions/turtle_friend.webp'));
+      && !!(await cache.match('img/adventure_actions/turtle_friend.webp'))
+      && !!(await cache.match('img/adventure_actions/breakfast_counter.webp'))
+      && !!(await cache.match('img/adventure_actions/breakfast_hippo.webp'))
+      && !!(await cache.match('img/adventure_actions/breakfast_plate.svg'));
   })()`), 20000); }
   catch (error) {
     console.error('離線快取診斷：', await evaluate("(async () => ({ keys:await caches.keys(), controller:!!navigator.serviceWorker.controller, registrations:(await navigator.serviceWorker.getRegistrations()).map(r=>({installing:r.installing?.state, waiting:r.waiting?.state, active:r.active?.state})) }))()"));
