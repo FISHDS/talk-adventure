@@ -55,3 +55,11 @@ button.py-card:active{transform:translateY(3px);box-shadow:0 2px 0 var(--c)}
 .py-card.pop{animation:py-pop .45s ease}@keyframes py-pop{30%{transform:scale(1.06) rotate(-2deg)}60%{transform:scale(.97) rotate(1deg)}}
 .py-start{margin-bottom:6px}.py-hint{text-align:center;font-size:20px;font-weight:800;margin:10px 0 14px}
 .py-game{display:flex;flex-direction:column;align-items:center;gap:8px}.py-game-pic{font-size:min(150px,34vw)}.py-game .py-big .ch{font-size:clamp(90px,16vw,140px)}
+
+/* 拼音小卡主題頁：原創圖卡＋大注音小國字，一次只拆一個字 */
+.py-pic img{width:120px;height:120px;object-fit:contain;display:block}
+.py-game-pic img{width:min(260px,60vw);height:min(260px,60vw)}
+.py-theme-word{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;font-size:clamp(40px,6vw,52px)}
+.py-theme-word .ch{font-size:.5em;color:#8a8f96;font-weight:600}.py-theme-word .zy{font-size:.62em;color:#1d4e89}
+.py-ch{border-radius:12px;padding:2px 4px;border:3px solid transparent}.py-ch.py-on{border-color:var(--c);background:#fff}
+.py-tap{font-size:20px;color:#7d8791}

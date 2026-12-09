@@ -115,6 +115,32 @@ export function parseName(name, zhuyin) {
   return chars.map((ch, i) => [ch, zys[i]]);
 }
 
+// ===== 主題頁：拿「跟我說」的主題當拼音小卡（圖卡、注音、句子都已核對過）=====
+export const THEME_PAGE = -1;
+const THEME_COLOR = '#2f7fb5';
+// 回饋句改成示範句：去掉「對！」；「是…」開頭補成「這是…」
+export const modelSentence = s => { const t = String(s || '').replace(/^對！/, ''); return t.startsWith('是') ? `這${t}` : t; };
+export function themePage(key) {
+  const theme = globalThis.TALK_THEMES?.[key];
+  const table = globalThis.TALK_ZHUYIN || {};
+  if (!theme) return { title: '', color: THEME_COLOR, items: [] };
+  const items = theme.words.map(([word, syn, reply], i) => {
+    const zys = String(table[word] || '').split(' ');
+    return { img: `img/${key}/c${String(i + 1).padStart(2, '0')}.webp`, word, syn: syn || '', sentence: modelSentence(reply),
+      chars: [...word].map((c, k) => [c, zys[k] || '']) };
+  }).filter(item => item.chars.every(([, z]) => isZhuyin(z)));
+  return { title: theme.name, color: THEME_COLOR, items };
+}
+// 主題卡：大注音＋小國字＋圖；點一下就輪到下一個字，只拆那一個字的拼法
+function themeCard(item, i, sel) {
+  const word = item.chars.map(([c, z], k) => `<span class="py-ch ${k === sel ? 'py-on' : ''}">${charHtml(c, z)}</span>`).join('');
+  const eq = sel >= 0 && item.chars[sel] ? `<div class="py-eq">${equationHtml(item.chars[sel][1])}</div><span class="py-tone">${toneName(item.chars[sel][1])}</span>`
+    : '<div class="py-eq"><span class="py-tap">點我拼拼看</span></div>';
+  return `<button class="py-card py-theme-card" data-action="py-say" data-i="${i}" aria-label="${esc(item.word)}，點一下拼拼看">
+    <span class="py-pic" aria-hidden="true"><img src="${esc(item.img)}" alt=""></span>
+    <div class="py-word py-theme-word">${word}</div>${eq}</button>`;
+}
+
 // ===== 平板畫面 =====
 function screenCard([pic, ch, z, word], i) {
   return `<button class="py-card" data-action="py-say" data-i="${i}" aria-label="${esc(ch)}，點一下聽聽看">
@@ -128,35 +154,52 @@ function nameScreen(name) {
   return `<div class="py-name">${name.map(([ch, z], i) => `<button class="py-card py-name-card" data-action="py-say" data-i="${i}" aria-label="${esc(ch)}，點一下聽聽看">
     <span class="py-big">${charHtml(ch, z)}</span><div class="py-eq">${equationHtml(z)}</div><span class="py-tone">${toneName(z)}</span></button>`).join('')}</div>`;
 }
-export function pinyinScreen(pageIndex, name) {
+export function pinyinScreen(pageIndex, name, themeKey, sel = {}) {
   const isName = pageIndex === NAME_PAGE;
-  const page = PINYIN_PAGES[pageIndex];
+  const isTheme = pageIndex === THEME_PAGE;
+  const tp = isTheme || themeKey ? themePage(themeKey) : null;
+  const page = isTheme ? tp : PINYIN_PAGES[pageIndex];
   const color = isName ? NAME_COLOR : page.color;
-  const tabs = [...PINYIN_PAGES.map(p => p.title), '我的名字'].map((title, i) =>
-    `<button class="py-tab ${i === pageIndex ? 'active' : ''}" data-action="pinyin-page" data-page="${i}">${esc(title)}</button>`).join('');
+  const tab = (title, i) => `<button class="py-tab ${i === pageIndex ? 'active' : ''}" data-action="pinyin-page" data-page="${i}">${esc(title)}</button>`;
+  // 目前主題排第一個；原本 6 頁是「基礎」單字，放在後面
+  const tabs = (tp?.items.length ? tab(`⭐ ${tp.title}`, THEME_PAGE) : '') + PINYIN_PAGES.map((p, i) => tab(p.title, i)).join('') + tab('我的名字', NAME_PAGE);
+  const cards = isName ? '' : isTheme ? page.items.map((item, i) => themeCard(item, i, sel[i] ?? -1)).join('') : page.items.map(screenCard).join('');
   const body = isName ? nameScreen(name) : `<button class="primary full py-start" data-action="py-start">🎤 用這些字說句子</button>
-    <p class="py-hint">點一下卡片，聽聽看怎麼念！</p><div class="py-grid">${page.items.map(screenCard).join('')}</div>`;
+    <p class="py-hint">${isTheme ? '點一下卡片，一個字一個字拼拼看！' : '點一下卡片，聽聽看怎麼念！'}</p><div class="py-grid">${cards}</div>`;
   return `<div class="row between"><button class="secondary small" data-action="home">← 回首頁</button></div>
     <nav class="py-tabs" aria-label="拼音小卡主題">${tabs}</nav>
     <section class="py-wrap" style="--c:${color}">${body}</section>`;
 }
 
-// 點卡片時要念的話：「貓，小貓」；名字頁念那個字
-export function sayText(pageIndex, i, name) {
+// 點卡片時要念的話：「貓，小貓」；名字頁念那個字；主題頁念輪到的字再念整個詞：「防，消防車」
+export function sayText(pageIndex, i, name, themeKey, selIndex = 0) {
   if (pageIndex === NAME_PAGE) return name?.[i]?.[0] || '';
+  if (pageIndex === THEME_PAGE) {
+    const item = themePage(themeKey).items[i];
+    return item ? `${item.chars[selIndex]?.[0] || ''}，${item.word}` : '';
+  }
   const item = PINYIN_PAGES[pageIndex]?.items[i];
   return item ? `${item[1]}，${item[3].map(([c]) => c).join('')}` : '';
 }
 
 // 說句子遊戲的題目，格式跟說話遊戲相同：[目標字, 同義詞(用 | 分隔), 示範句]
-export const gameWords = pageIndex => PINYIN_PAGES[pageIndex].items.map(([, ch, , word, sentence]) => [ch, word.map(([c]) => c).join(''), sentence]);
-export const gameKey = pageIndex => `py${pageIndex}`;
+export const gameWords = (pageIndex, themeKey) => pageIndex === THEME_PAGE
+  ? themePage(themeKey).items.map(item => [item.word, item.syn, item.sentence])
+  : PINYIN_PAGES[pageIndex].items.map(([, ch, , word, sentence]) => [ch, word.map(([c]) => c).join(''), sentence]);
+export const gameKey = (pageIndex, themeKey) => pageIndex === THEME_PAGE ? `py-${themeKey}` : `py${pageIndex}`;
 export function findGameWord(key, target) {
+  const t = /^py-(.+)$/.exec(key || '');
+  if (t) return gameWords(THEME_PAGE, t[1]).find(w => w[0] === target) || null;
   const m = /^py(\d+)$/.exec(key || '');
   return m && PINYIN_PAGES[m[1]] ? gameWords(Number(m[1])).find(w => w[0] === target) : null;
 }
 // 遊戲畫面上的圖與字
-export function gameVisual(pageIndex, wordIndex) {
+export function gameVisual(pageIndex, wordIndex, themeKey) {
+  if (pageIndex === THEME_PAGE) {
+    const item = themePage(themeKey).items[wordIndex];
+    return `<div class="py-game" style="--c:${THEME_COLOR}"><span class="py-pic py-game-pic" aria-hidden="true"><img src="${esc(item.img)}" alt=""></span>
+    <span class="py-word py-theme-word">${item.chars.map(([c, z]) => charHtml(c, z)).join('')}</span></div>`;
+  }
   const [pic, ch, z, word] = PINYIN_PAGES[pageIndex].items[wordIndex];
   return `<div class="py-game" style="--c:${PINYIN_PAGES[pageIndex].color}"><span class="py-pic py-game-pic" aria-hidden="true">${pic}</span>
     <span class="py-big">${charHtml(ch, z)}</span><span class="py-word">${word.map(([c, w]) => charHtml(c, w)).join('')}</span></div>`;

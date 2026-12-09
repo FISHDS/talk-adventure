@@ -32,6 +32,8 @@ test('拼音小卡：點卡片會念，說句子遊戲錄音後出現在家長�
   await waitFor(() => app.innerHTML.includes('家長區（長按'));
   click('pinyin');
   await waitFor(() => app.innerHTML.includes('py-card'));
+  clickWith({ action: 'pinyin-page', page: '0' }); // 切到基礎單字「動物」頁（預設是首頁選的主題）
+  await waitFor(() => app.innerHTML.includes('小貓喵喵叫') || app.innerHTML.includes('🐱'));
   clickWith({ action: 'py-say', i: '0' });
   assert.ok(spoken.includes('貓，小貓'));
   click('py-start');

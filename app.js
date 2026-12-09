@@ -2,7 +2,7 @@ import { makePraise, makeRound, matchWord, startCapture } from './core.js';
 import { createGame } from './game.js';
 import { openStore } from './storage.js';
 import { buildZip } from './zip.js';
-import { findGameWord, gameKey, gameVisual, gameWords, parseName, pinyinScreen, sayText } from './pinyin.js';
+import { THEME_PAGE, findGameWord, gameKey, gameVisual, gameWords, parseName, pinyinScreen, sayText, themePage } from './pinyin.js';
 
 const THEMES = globalThis.TALK_THEMES;
 const app = document.querySelector('#app');
@@ -38,7 +38,8 @@ const who = () => kidName || '小朋友';
 const readFullName = () => { try { return JSON.parse(localStorage.getItem('kid-fullname') || 'null') || { name: '', zhuyin: '' }; } catch (_) { return { name: '', zhuyin: '' }; } };
 let fullName = readFullName();
 const nameChars = () => parseName(fullName.name, fullName.zhuyin);
-let pinyinPage = 0;
+let pinyinPage = THEME_PAGE; // 拼音小卡預設打開首頁選的主題
+let pySel = {}; // 主題頁：每張卡現在拆到第幾個字
 let gameSource = null; // null = 說話遊戲；數字 = 拼音小卡第幾個主題的說句子遊戲
 
 function showMessage(text) {
@@ -110,7 +111,7 @@ function renderGame() {
   }
   const word = THEMES[theme].words[state.wordIndex];
   const progress = `${state.index + 1} / 5`;
-  const visual = gameSource != null ? gameVisual(gameSource, state.wordIndex)
+  const visual = gameSource != null ? gameVisual(gameSource, state.wordIndex, theme)
     : word ? `<img src="${card(theme, state.wordIndex)}" alt="${escapeHtml(state.target)}">${zhuyinLabel(state.target)}` : '';
   let prompt = '先聽我說…';
   let action = '';
@@ -136,7 +137,7 @@ function render() {
   releaseUrls();
   if (screen === 'home') renderHome();
   else if (screen === 'game') renderGame();
-  else if (screen === 'pinyin') app.innerHTML = pinyinScreen(pinyinPage, nameChars());
+  else if (screen === 'pinyin') app.innerHTML = pinyinScreen(pinyinPage, nameChars(), theme, pySel);
   else renderParent(renderToken).catch(error => showMessage(error.message));
 }
 
@@ -242,7 +243,7 @@ async function exportData() {
 async function action(button) {
   const type = button.dataset.action;
   if (type === 'theme') {
-    theme = button.dataset.theme; localStorage.setItem('talk-theme', theme); render();
+    theme = button.dataset.theme; localStorage.setItem('talk-theme', theme); pySel = {}; render();
     // 主題很多、選的地方在下面：捲回最上面讓孩子看到新吉祥物，並念開場白
     window.scrollTo?.({ top: 0, behavior: 'smooth' });
     document.querySelector('.hero img')?.classList?.add('pop');
@@ -264,26 +265,36 @@ async function action(button) {
   if (type === 'stop') return game.stop();
   if (type === 'retry') return game.retry();
   if (type === 'next') return game.next();
-  if (type === 'pinyin') { game?.cancel(); screen = 'pinyin'; render(); return; }
+  if (type === 'pinyin') { game?.cancel(); screen = 'pinyin'; pinyinPage = themePage(theme).items.length ? THEME_PAGE : 0; pySel = {}; render(); return; } // 主題資料缺注音時退回基礎頁
   if (type === 'py-say') {
+    const i = Number(button.dataset.i);
+    if (pinyinPage === THEME_PAGE) {
+      // 主題頁：每點一下輪到下一個字，畫面只拆那一個字的拼法
+      const count = themePage(theme).items[i]?.chars.length || 1;
+      pySel[i] = ((pySel[i] ?? -1) + 1) % count;
+      render();
+      document.querySelector(`.py-card[data-i="${i}"]`)?.classList?.add('pop');
+      speakText(sayText(pinyinPage, i, nameChars(), theme, pySel[i]));
+      return;
+    }
     button.classList?.remove('pop'); void button.offsetWidth; button.classList?.add('pop');
-    speakText(sayText(pinyinPage, Number(button.dataset.i), nameChars()));
+    speakText(sayText(pinyinPage, i, nameChars()));
     return;
   }
   if (type === 'py-start') {
     game?.cancel();
     gameSource = pinyinPage;
     screen = 'game';
-    const words = gameWords(pinyinPage);
+    const words = gameWords(pinyinPage, theme);
     // 示範時念整句（例：小貓喵喵叫），其他提示照原本的說話遊戲
     const sayModel = (text, info) => info?.word ? speakText(words.find(w => w[0] === info.word)[2]) : speak(text, info);
-    game = createGame({ theme: gameKey(pinyinPage), words, indexes: makeRound({ words }), speak: sayModel,
+    game = createGame({ theme: gameKey(pinyinPage, theme), words, indexes: makeRound({ words }), speak: sayModel,
       capture: () => startCapture(window, showMessage), save: (record, audio) => store.saveAttempt(record, audio),
       praise, onChange: render });
     await game.next();
     return;
   }
-  if (type === 'pinyin-page') { pinyinPage = Number(button.dataset.page) || 0; render(); return; }
+  if (type === 'pinyin-page') { pinyinPage = Number(button.dataset.page) || 0; pySel = {}; render(); return; }
   if (type === 'save-fullname') {
     const name = (document.querySelector('#full-name')?.value || '').trim();
     const zhuyin = (document.querySelector('#full-zhuyin')?.value || '').trim();
