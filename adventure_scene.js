@@ -21,10 +21,12 @@ export function adventureStageHtml(mission, state, escapeHtml) {
     item.keep && item.sprite && !(shown.has(state.phase) && item.key && item.key === effect?.key));
   const placed = visibleEffects.map(item =>
     `<img class="action-placed" src="${escapeHtml(item.sprite)}" style="${point(item.to)}" alt="">`).join('');
-  const destination = [...state.completedEffects].reverse().find(item => item.destination)?.destination || mission.stage.destination;
+  const latestScene = [...state.completedEffects].reverse().find(item => item.background || item.destination || item.hideDestination !== undefined);
+  const background = latestScene?.background || [...state.completedEffects].reverse().find(item => item.background)?.background || mission.stage.background;
+  const destination = latestScene?.destination || mission.stage.destination;
   const actorFinal = lastEffect?.actorFinal || (lastEffect?.to ? { x: lastEffect.to.x - 10, y: 68 } : null);
-  return `<div class="adventure-stage action-stage" data-kind="${escapeHtml(effect?.kind || '')}" data-mission="${escapeHtml(mission.id)}"><img class="adventure-scene" src="${escapeHtml(mission.stage.background)}" alt="${escapeHtml(mission.title)}場景">
-    <img class="action-destination" src="${escapeHtml(destination)}" style="${point(mission.stage.destinationPoint || { x: 74, y: 69 })}" alt="">
+  return `<div class="adventure-stage action-stage" data-kind="${escapeHtml(effect?.kind || '')}" data-mission="${escapeHtml(mission.id)}"><img class="adventure-scene" src="${escapeHtml(background)}" alt="${escapeHtml(mission.title)}場景">
+    ${latestScene?.hideDestination ? '' : `<img class="action-destination" src="${escapeHtml(destination)}" style="${point(mission.stage.destinationPoint || { x: 74, y: 69 })}" alt="">`}
     ${placed}${moving}<img class="action-actor" src="${escapeHtml(mission.mascot)}" ${actorFinal ? `style="${point(actorFinal)}"` : ''} alt="">${title}
   </div>`;
 }

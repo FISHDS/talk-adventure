@@ -115,7 +115,7 @@ function renderAdventureList() {
   app.innerHTML = `<div class="row between adventure-top"><button class="secondary small" data-action="home">← 回首頁</button><span class="eyebrow">生活冒險</span></div>
     <header class="adventure-heading"><div><div class="eyebrow">今天當小隊長</div><h1>想去哪裡玩？</h1><p>選個任務，說出你的想法，故事就會往前走。</p></div><span aria-hidden="true">✨</span></header>
     <div class="adventure-list">${ADVENTURES.map((mission, i) => `<button class="adventure-tile tile-${i}" data-action="adventure-start" data-mission="${mission.id}">
-      <img class="adventure-tile-scene" src="${mission.scene}" alt=""><span class="adventure-tile-shade"></span><img class="adventure-tile-mascot" src="${mission.mascot}" alt="">
+      <img class="adventure-tile-scene" src="${mission.scene}" alt=""><span class="adventure-tile-shade"></span>${mission.tileMascot === false ? '' : `<img class="adventure-tile-mascot" src="${mission.mascot}" alt="">`}
       <span class="adventure-tile-copy"><small>${escapeHtml(mission.kind)}</small><strong>${escapeHtml(mission.title)}</strong><span>開始冒險 →</span></span></button>`).join('')}</div>`;
 }
 

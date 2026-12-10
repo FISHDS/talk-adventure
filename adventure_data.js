@@ -83,6 +83,26 @@ export const ADVENTURES = [
       ] }
     ]
   }
+  ,{
+    id: 'bus_ride', title: '搭公車', theme: 'transport', kind: '公車小旅程',
+    scene: 'img/transport/scene.webp', mascot: 'img/adventure_actions/bus_passenger.webp', tileMascot: false,
+    stage: { background: 'img/transport/bg.webp', destination: card('transport', 1), destinationPoint: { x: 74, y: 64 } },
+    intro: '小狐狸要搭公車出發！', end: '你帶小狐狸搭車到站了！',
+    steps: [
+      { prompt: '上車怎麼付錢？', zhuyin: 'ㄕㄤˋ ㄔㄜ ㄗㄣˇ ˙ㄇㄜ ㄈㄨˋ ㄑㄧㄢˊ', choices: [
+        { label: '刷卡', phrase: '我要刷卡', zhuyin: 'ㄨㄛˇ ㄧㄠˋ ㄕㄨㄚ ㄎㄚˇ', image: card('metro', 7), reply: '卡片刷好了，小狐狸上車了！', effect: { kind: 'carry', sprite: card('metro', 7), from: { x: 36, y: 72 }, to: { x: 69, y: 76 }, key: 'fare', keep: true, background: 'img/adventure_actions/bus_interior.webp', hideDestination: true, actorFinal: { x: 61, y: 70 } } },
+        { label: '投零錢', phrase: '我要投零錢', zhuyin: 'ㄨㄛˇ ㄧㄠˋ ㄊㄡˊ ㄌㄧㄥˊ ㄑㄧㄢˊ', image: 'img/adventure_actions/bus_coins.svg', reply: '零錢投好了，小狐狸上車了！', effect: { kind: 'carry', sprite: 'img/adventure_actions/bus_coins.svg', from: { x: 36, y: 72 }, to: { x: 69, y: 76 }, key: 'fare', keep: true, background: 'img/adventure_actions/bus_interior.webp', hideDestination: true, actorFinal: { x: 61, y: 70 } } }
+      ] },
+      { prompt: '你想怎麼搭車？', zhuyin: 'ㄋㄧˇ ㄒㄧㄤˇ ㄗㄣˇ ˙ㄇㄜ ㄉㄚ ㄔㄜ', choices: [
+        { label: '坐椅子', phrase: '我想坐椅子', zhuyin: 'ㄨㄛˇ ㄒㄧㄤˇ ㄗㄨㄛˋ ㄧˇ ˙ㄗ', image: card('home', 5), reply: '小狐狸坐穩了，準備出發！', effect: { kind: 'inspect', focus: { x: 33, y: 69 }, actorFinal: { x: 27, y: 69 } } },
+        { label: '扶扶手', phrase: '我要扶扶手', zhuyin: 'ㄨㄛˇ ㄧㄠˋ ㄈㄨˊ ㄈㄨˊ ˙ㄕㄡ', image: card('elevator', 6), reply: '小狐狸扶好扶手，站穩了！', effect: { kind: 'inspect', focus: { x: 76, y: 69 }, actorFinal: { x: 68, y: 69 } } }
+      ] },
+      { prompt: '你想在哪裡下車？', zhuyin: 'ㄋㄧˇ ㄒㄧㄤˇ ㄗㄞˋ ㄋㄚˇ ㄌㄧˇ ㄒㄧㄚˋ ㄔㄜ', choices: [
+        { label: '公園', phrase: '我要在公園下車', zhuyin: 'ㄨㄛˇ ㄧㄠˋ ㄗㄞˋ ㄍㄨㄥ ㄩㄢˊ ㄒㄧㄚˋ ㄔㄜ', image: 'img/park/scene.webp', reply: '公園到了，小狐狸下車了！', effect: { kind: 'leave', focus: { x: 45, y: 69 }, actorFinal: { x: 24, y: 43 }, background: 'img/adventure_actions/bus_park.webp', destination: card('transport', 1), hideDestination: false } },
+        { label: '圖書館', phrase: '我要在圖書館下車', zhuyin: 'ㄨㄛˇ ㄧㄠˋ ㄗㄞˋ ㄊㄨˊ ㄕㄨ ㄍㄨㄢˇ ㄒㄧㄚˋ ㄔㄜ', image: 'img/library/scene.webp', reply: '圖書館到了，小狐狸下車了！', effect: { kind: 'leave', focus: { x: 45, y: 69 }, actorFinal: { x: 24, y: 43 }, background: 'img/adventure_actions/bus_library.webp', destination: card('transport', 1), hideDestination: false } }
+      ] }
+    ]
+  }
 ];
 
 export function resolveAdventureEffect(mission, state, effect) {

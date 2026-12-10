@@ -1,4 +1,4 @@
-const CACHE = 'talk-adventure-v3-50';
+const CACHE = 'talk-adventure-v3-51';
 const themes = ['space', 'zoo', 'sweets', 'transport', 'home', 'market', 'body', 'kitchen', 'hospital', 'park', 'restaurant', 'school', 'birthday', 'weather', 'nightmarket', 'clothes', 'store', 'beach', 'bath', 'library', 'barber', 'metro', 'farm', 'newyear', 'restroom', 'laundry', 'breakfast', 'camping', 'bedtime', 'backpack', 'insects', 'dentist', 'after_school', 'tidy_room', 'dishes', 'fire', 'friends', 'elevator', 'plant'];
 const images = themes.flatMap(theme => [
   ...Array.from({ length: 15 }, (_, i) => `img/${theme}/c${String(i + 1).padStart(2, '0')}.webp`),
@@ -7,6 +7,8 @@ const images = themes.flatMap(theme => [
 const ASSETS = ['.', 'index.html', 'styles.css', 'app.js', 'core.js', 'game.js', 'adventure.js', 'adventure_data.js', 'adventure_scene.js', 'storage.js', 'zip.js', 'pinyin.js',
   'img/adventure_actions/backpack_bg.webp', 'img/adventure_actions/backpack_open.webp', 'img/adventure_actions/turtle_friend.webp',
   'img/adventure_actions/breakfast_counter.webp', 'img/adventure_actions/breakfast_hippo.webp', 'img/adventure_actions/breakfast_plate.svg',
+  'img/adventure_actions/bus_interior.webp', 'img/adventure_actions/bus_passenger.webp', 'img/adventure_actions/bus_coins.svg',
+  'img/adventure_actions/bus_park.webp', 'img/adventure_actions/bus_library.webp',
   'data/talk_data.js', 'data/zhuyin.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', ...images];
 self.addEventListener('install', event => {
   // cache:'reload' 繞過瀏覽器暫存，確保更新版本時抓到的是最新檔案
