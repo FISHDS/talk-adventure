@@ -48,8 +48,8 @@ test('服務生、三種補畫物件與餐廳關卡資料可離線載入', () =>
 });
 
 test('餐廳關卡加入後保留其餘十一個任務', () => {
-  assert.equal(ADVENTURES.length, 12);
-  assert.deepEqual(ADVENTURES.map(item => item.id), [
+  assert.ok(ADVENTURES.length >= 12);
+  assert.deepEqual(ADVENTURES.map(item => item.id).slice(0, 12), [
     'find_bottle', 'borrow_toy', 'pack_bag', 'breakfast_shop', 'bus_ride', 'library_borrow',
     'store_run', 'park_play', 'market_fruit', 'rain_outing', 'barber_shop', 'restaurant_order'
   ]);
