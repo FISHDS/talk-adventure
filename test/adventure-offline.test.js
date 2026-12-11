@@ -14,8 +14,12 @@ test('生活冒險新增的角色與場景圖都可離線載入', () => {
     assert.ok(worker.includes(`'img/adventure_actions/${path}'`), `離線快取缺少 ${path}`);
   }
   assert.ok(worker.includes("'adventure_barber.js'"), '理髮店關卡資料要離線載入');
+  assert.ok(worker.includes("'adventure_restaurant.js'"), '餐廳關卡資料要離線載入');
   assert.ok(worker.includes("'img/adventure_actions/barber_short.png'"), '離線快取缺少短髮成果圖');
   assert.ok(worker.includes("'img/adventure_actions/barber_fringe.png'"), '離線快取缺少瀏海成果圖');
+  for (const name of ['restaurant_water.png', 'restaurant_napkin.png', 'restaurant_ketchup.png']) {
+    assert.ok(worker.includes(`'img/adventure_actions/${name}'`), `離線快取缺少 ${name}`);
+  }
   for (const mission of ADVENTURES) {
     for (const image of [mission.mascot, mission.stage.background, mission.stage.destination,
       ...mission.steps.flatMap(step => step.choices.map(choice => choice.effect?.background))].filter(Boolean)) {
