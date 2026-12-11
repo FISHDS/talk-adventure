@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ADVENTURES } from '../adventure_data.js';
 import { adventureStageHtml } from '../adventure_scene.js';
@@ -13,6 +13,8 @@ test('公園關卡三次選擇皆有短句、原創圖卡與鼓勵回饋', () =>
   assert.ok(park, '要有公園一起玩關卡');
   assert.equal(park.steps.length, 3);
   assert.equal(park.scene, 'img/park/scene.webp');
+  assert.equal(park.mascot, 'img/adventure_actions/park_squirrel_empty.png');
+  assert.ok(existsSync(resolve(import.meta.dirname, '..', park.mascot)), '公園角色要空手，不能一直抱著球');
   assert.equal(park.stage.background, 'img/park/bg.webp');
   assert.equal(park.tileMascot, false, '背景已有吉祥物時，關卡卡片不要再疊一隻');
   assert.equal(park.stage.destination, undefined, '公園場景已有遊具，不需要再疊沙坑圖卡');
@@ -51,7 +53,11 @@ test('選擇圖片與句子會留在場景，活動地點依首選改變', () =>
   assert.equal((html.match(/class="action-placed"/g) || []).length, 2);
   assert.ok(!html.includes('class="action-placed" src="img/park/c02.webp"'));
   assert.ok(html.includes('img/park/c06.webp'));
-  assert.ok(html.includes('img/park/c15.webp'));
+  assert.ok(html.includes('img/park/c13.webp'));
+  assert.ok(html.includes('data-key="park-2"'), '朋友圖要能放大呈現並留下互動成果');
+  assert.ok(html.includes('img/adventure_actions/park_squirrel_empty.png'));
+  const styles = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  assert.ok(styles.includes('.action-stage[data-mission="park_play"] .action-placed[data-key="park-2"]'), '朋友要以大圖留在場景');
 });
 
 test('公園選圖後未錄音不能演出，錄音完成才保存選擇並執行動作', async () => {

@@ -11,7 +11,7 @@ const ASSETS = ['.', 'index.html', 'styles.css', 'app.js', 'core.js', 'game.js',
   'img/adventure_actions/bus_park.webp', 'img/adventure_actions/bus_library.webp',
   'img/adventure_actions/library_card.png', 'img/adventure_actions/library_counter.png',
   'img/adventure_actions/store_coins.png', 'img/adventure_actions/store_card.png', 'img/adventure_actions/store_bag.png',
-  'img/adventure_actions/park_slide.png', 'img/adventure_actions/park_swing.png',
+  'img/adventure_actions/park_slide.png', 'img/adventure_actions/park_swing.png', 'img/adventure_actions/park_squirrel_empty.png',
   'data/talk_data.js', 'data/zhuyin.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', ...images];
 self.addEventListener('install', event => {
   // cache:'reload' 繞過瀏覽器暫存，確保更新版本時抓到的是最新檔案

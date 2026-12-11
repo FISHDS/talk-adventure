@@ -20,7 +20,7 @@ export function adventureStageHtml(mission, state, escapeHtml) {
   const visibleEffects = lastEffect?.hidePlaced ? [] : state.completedEffects.filter(item =>
     item.keep && item.sprite && !(shown.has(state.phase) && item.key && item.key === effect?.key));
   const placed = visibleEffects.map(item =>
-    `<img class="action-placed" src="${escapeHtml(item.sprite)}" style="${point(item.to)}" alt="">`).join('');
+    `<img class="action-placed" data-key="${escapeHtml(item.key || '')}" src="${escapeHtml(item.sprite)}" style="${point(item.to)}" alt="">`).join('');
   const latestScene = [...state.completedEffects].reverse().find(item => item.background || item.destination || item.hideDestination !== undefined || item.destinationPoint);
   const background = latestScene?.background || [...state.completedEffects].reverse().find(item => item.background)?.background || mission.stage.background;
   const destination = effect?.destination || latestScene?.destination || mission.stage.destination;

@@ -102,6 +102,7 @@ button.py-card:active{transform:translateY(3px);box-shadow:0 2px 0 var(--c)}
 .action-stage[data-mission="breakfast_shop"] .adventure-scene{object-position:center 68%}
 .action-stage[data-mission="breakfast_shop"] .action-destination{width:30%;height:60%}
 .action-stage[data-mission="breakfast_shop"] .action-placed{width:14%;height:22%}
+.action-stage[data-mission="park_play"] .action-placed[data-key="park-2"]{width:30%;height:48%}
 .action-stage[data-mission="bus_ride"] .action-placed{left:91%!important;top:21%!important;width:11%;height:16%;padding:4px;background:#fff9e7;border:3px solid #f4c455;border-radius:16px;box-shadow:0 4px 9px #18395755;filter:none}
 .action-stage[data-mission="bus_ride"] .action-actor{width:21%;height:54%}
 .action-stage[data-mission="bus_ride"] .action-destination{width:43%;height:63%}

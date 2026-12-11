@@ -324,10 +324,11 @@ try {
   await screenshot('10a_公園橫式');
   await command('Emulation.setDeviceMetricsOverride', { width: 800, height: 1280, deviceScaleFactor: 1, mobile: true });
   for (let step = 0; step < 3; step++) {
-    const choice = step === 0 ? 1 : step === 1 ? 0 : 1;
+    const choice = 1;
     await evaluate(`document.querySelector('[data-action=adventure-choose][data-choice="${choice}"]').click()`);
     await until(() => evaluate("document.querySelector('[data-action=adventure-record]') != null"));
     if (step === 0) {
+      assert.ok(await evaluate("document.querySelector('.action-actor').src.endsWith('/park_squirrel_empty.png')"), '公園角色要用空手松鼠');
       assert.ok(await evaluate("document.querySelector('.adventure-scene').src.endsWith('/park/bg.webp')"), '選好鞦韆後仍要等錄音才換場景');
       assert.equal(await evaluate("document.querySelectorAll('.action-placed').length"), 0, '錄音前選圖不能先演出');
     }
@@ -338,14 +339,18 @@ try {
       await screenshot('10b_公園選擇鞦韆');
     }
     if (step === 1) {
-      assert.equal(await evaluate("document.querySelectorAll('.action-placed').length"), 1, '皮球要留在公園畫面');
-      assert.ok(await evaluate("[...document.querySelectorAll('.action-placed')].some(image => image.src.endsWith('/park/c06.webp'))"));
-      await screenshot('10c_公園玩皮球');
+      assert.equal(await evaluate("document.querySelectorAll('.action-placed').length"), 1, '風箏要留在公園畫面');
+      assert.ok(await evaluate("document.querySelector('.action-actor').src.endsWith('/park_squirrel_empty.png')"), '選風箏時角色仍要空手');
+      assert.ok(await evaluate("[...document.querySelectorAll('.action-placed')].some(image => image.src.endsWith('/park/c07.webp'))"));
+      assert.ok(await evaluate("![...document.querySelectorAll('.action-placed')].some(image => image.src.endsWith('/park/c06.webp'))"), '選風箏時場景不可出現皮球');
+      await screenshot('10c_公園放風箏');
     }
     if (step === 2) {
       assert.equal(await evaluate("document.querySelectorAll('.action-placed').length"), 2, '朋友活動成果要留在畫面');
-      assert.ok(await evaluate("[...document.querySelectorAll('.action-placed')].some(image => image.src.endsWith('/park/c15.webp'))"));
       await screenshot('10d_公園邀朋友');
+      assert.ok(await evaluate("document.querySelector('.action-placed[data-key=park-2]').getBoundingClientRect().width >= document.querySelector('.action-stage').getBoundingClientRect().width * .29"), '朋友要清楚可見');
+      assert.ok(await evaluate("[...document.querySelectorAll('.action-placed[data-key=park-2]')].some(image => image.src.endsWith('/park/c13.webp'))"));
+      assert.ok(await evaluate("(() => { const actor=document.querySelector('.action-actor').getBoundingClientRect(); const friends=document.querySelector('.action-placed[data-key=park-2]').getBoundingClientRect(); return actor.left < friends.left && actor.right > friends.left; })()"), '角色要走到朋友身旁');
     }
     await until(() => evaluate("document.querySelector('[data-action=adventure-next]') != null"));
     await evaluate("document.querySelector('[data-action=adventure-next]').click()");
@@ -408,7 +413,8 @@ try {
       && !!(await cache.match('img/adventure_actions/store_card.png'))
       && !!(await cache.match('img/adventure_actions/store_bag.png'))
       && !!(await cache.match('img/adventure_actions/park_slide.png'))
-      && !!(await cache.match('img/adventure_actions/park_swing.png'));
+      && !!(await cache.match('img/adventure_actions/park_swing.png'))
+      && !!(await cache.match('img/adventure_actions/park_squirrel_empty.png'));
   })()`), 20000); }
   catch (error) {
     console.error('離線快取診斷：', await evaluate("(async () => ({ keys:await caches.keys(), controller:!!navigator.serviceWorker.controller, registrations:(await navigator.serviceWorker.getRegistrations()).map(r=>({installing:r.installing?.state, waiting:r.waiting?.state, active:r.active?.state})) }))()"));
