@@ -112,6 +112,20 @@ test('錄到聲音才演出動作；動作完成後成果留在場景，才讓�
   assert.deepEqual(game.state.completedEffects, [effect]);
 });
 
+test('音量偵測明確顯示沒開口時，即使辨識有文字也不能靠等待跳關', async () => {
+  const saved = [];
+  const game = createAdventure({ mission, speak: async () => {},
+    capture: async () => ({ stop() {}, done: Promise.resolve({ audio: new Blob(['環境聲']), heard: '公車', spoke: false, ms: 1200 }) }),
+    save: async record => saved.push(record), onChange() {} });
+  await game.start();
+  await game.choose(0);
+  await game.record();
+  await game.stop();
+  assert.equal(game.state.phase, 'speak');
+  assert.equal(game.state.quietRetry, true);
+  assert.equal(saved.length, 0);
+});
+
 test('借玩具會沿用孩子選的玩具，交接後只留下最新位置', async () => {
   const mission = ADVENTURES.find(item => item.id === 'borrow_toy');
   const acts = [];

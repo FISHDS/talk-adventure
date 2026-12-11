@@ -76,7 +76,7 @@ export function createAdventure({ mission, speak, capture, save, act = async () 
           current.stop();
           const { audio, heard, spoke, ms } = await current.done;
           const text = String(heard || '').trim();
-          if (!audio?.size || (!text && (spoke === false || (typeof ms === 'number' && ms < 500)))) {
+          if (!audio?.size || spoke === false || (typeof ms === 'number' && ms < 500)) {
             state.phase = 'speak';
             state.quietRetry = true;
             changed();
