@@ -25,7 +25,8 @@ test('首頁可進入生活冒險，選路後只能靠說話推進', async () =>
   click({ action: 'adventures' });
   await until(() => app.innerHTML.includes('找水壺') && app.innerHTML.includes('借玩具') &&
     app.innerHTML.includes('整理書包') && app.innerHTML.includes('早餐店取餐') &&
-    app.innerHTML.includes('圖書館借書') && app.innerHTML.includes('便利商店買東西') && app.innerHTML.includes('公園一起玩'));
+    app.innerHTML.includes('圖書館借書') && app.innerHTML.includes('便利商店買東西') &&
+    app.innerHTML.includes('公園一起玩') && app.innerHTML.includes('市場買水果') && app.innerHTML.includes('下雨天出門'));
   click({ action: 'adventure-start', mission: 'find_bottle' });
   await until(() => app.innerHTML.includes('先去哪裡找'));
   assert.ok(app.innerHTML.includes('img/after_school/bg.webp'));

@@ -25,12 +25,17 @@ export function adventureStageHtml(mission, state, escapeHtml) {
     `<img class="action-overlay" src="${escapeHtml(item.overlay)}" style="${point(item.overlayPoint)}" alt="">`).join('');
   const latestScene = [...state.completedEffects].reverse().find(item => item.background || item.destination || item.hideDestination !== undefined || item.destinationPoint);
   const background = latestScene?.background || [...state.completedEffects].reverse().find(item => item.background)?.background || mission.stage.background;
+  const route = background.endsWith('rain_arcade.webp') ? 'arcade' : background.endsWith('rain_sidewalk.webp') ? 'sidewalk' : '';
   const destination = effect?.destination || latestScene?.destination || mission.stage.destination;
   const destinationPoint = effect?.destinationPoint || latestScene?.destinationPoint || mission.stage.destinationPoint || { x: 74, y: 69 };
   const actorFinal = lastEffect?.actorFinal || (lastEffect?.to ? { x: lastEffect.to.x - 10, y: 68 } : null);
-  return `<div class="adventure-stage action-stage" data-kind="${escapeHtml(effect?.kind || '')}" data-mission="${escapeHtml(mission.id)}"><img class="adventure-scene" src="${escapeHtml(background)}" alt="${escapeHtml(mission.title)}場景">
+  const rainGearPrepared = mission.id === 'rain_outing' && state.completedEffects.some(item => item.key === 'rain-gear');
+  const actorImage = rainGearPrepared
+    ? (state.choices[0] === 1 ? 'img/adventure_actions/rain_child_raincoat.webp' : 'img/adventure_actions/rain_child_holding.webp')
+    : mission.mascot;
+  return `<div class="adventure-stage action-stage" data-kind="${escapeHtml(effect?.kind || '')}" data-mission="${escapeHtml(mission.id)}" ${route ? `data-route="${route}"` : ''}><img class="adventure-scene" src="${escapeHtml(background)}" alt="${escapeHtml(mission.title)}場景">
     ${destination && !latestScene?.hideDestination ? `<img class="action-destination" src="${escapeHtml(destination)}" style="${point(destinationPoint)}" alt="">` : ''}
-    ${placed}${moving}${overlays}<img class="action-actor" src="${escapeHtml(mission.mascot)}" ${actorFinal ? `style="${point(actorFinal)}"` : ''} alt="">${title}
+    ${placed}${moving}${overlays}<img class="action-actor" src="${escapeHtml(actorImage)}" ${actorFinal ? `style="${point(actorFinal)}"` : ''} alt="">${title}
   </div>`;
 }
 

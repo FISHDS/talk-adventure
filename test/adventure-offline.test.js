@@ -6,9 +6,13 @@ import { ADVENTURES } from '../adventure_data.js';
 test('生活冒險新增的角色與場景圖都可離線載入', () => {
   const worker = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   assert.ok(worker.includes("'adventure_library.js'"), '離線快取缺少圖書館關卡資料');
+  assert.ok(worker.includes("'adventure_rain.js'"), '離線快取缺少雨天關卡資料');
   assert.ok(worker.includes("'img/adventure_actions/library_card.png'"), '離線快取缺少借書證圖片');
   assert.ok(worker.includes("'img/adventure_actions/library_counter.png'"), '離線快取缺少借書櫃檯圖片');
   assert.ok(worker.includes("'adventure_park.js'"), '公園關卡資料要離線載入');
+  for (const path of ['rain_entryway.webp', 'rain_child.webp', 'rain_child_holding.webp', 'rain_child_raincoat.webp', 'rain_umbrella.webp', 'rainboots.webp', 'rainboots_blue.webp', 'rain_mat.webp', 'rain_arcade.webp', 'rain_sidewalk.webp']) {
+    assert.ok(worker.includes(`'img/adventure_actions/${path}'`), `離線快取缺少 ${path}`);
+  }
   for (const mission of ADVENTURES) {
     for (const image of [mission.mascot, mission.stage.background, mission.stage.destination,
       ...mission.steps.flatMap(step => step.choices.map(choice => choice.effect?.background))].filter(Boolean)) {

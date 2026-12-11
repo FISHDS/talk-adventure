@@ -1,4 +1,6 @@
 node_modules/
 test/preview_library/
+test/preview_rain/
 test/.chrome-*/
+reports/
 

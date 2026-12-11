@@ -119,6 +119,17 @@ button.py-card:active{transform:translateY(3px);box-shadow:0 2px 0 var(--c)}
 .action-stage[data-mission="library_borrow"] .action-prop{z-index:5;width:20%;height:42%}
 .action-stage[data-mission="library_borrow"] .action-placed{z-index:5;width:20%;height:42%}
 .action-stage[data-mission="library_borrow"] .action-placed[src*="library_card.png"]{width:14%;height:28%}
+.action-stage[data-mission="rain_outing"] .action-actor{width:21%;height:54%}
+.action-stage[data-mission="rain_outing"] .action-placed{z-index:5;width:16%;height:27%}
+.action-stage[data-mission="rain_outing"] .action-destination{width:24%;height:22%}
+.action-stage[data-mission="rain_outing"] .action-placed[src*="rainboots"]{left:50%!important;top:84%!important;height:22%}
+.action-stage[data-mission="rain_outing"] .action-placed[src*="rain_umbrella"]{z-index:3!important;left:44%!important;top:56%!important;width:24%;height:35%}
+.action-stage[data-mission="rain_outing"][data-route="arcade"] .action-actor{left:42%!important}
+.action-stage[data-mission="rain_outing"][data-route="arcade"] .action-placed[src*="rain_umbrella"]{left:36%!important;top:54%!important}
+.action-stage[data-mission="rain_outing"][data-route="arcade"] .action-placed[src*="rainboots"]{left:42%!important}
+.action-stage[data-mission="rain_outing"][data-route="sidewalk"] .action-actor{left:62%!important}
+.action-stage[data-mission="rain_outing"][data-route="sidewalk"] .action-placed[src*="rain_umbrella"]{left:56%!important;top:54%!important}
+.action-stage[data-mission="rain_outing"][data-route="sidewalk"] .action-placed[src*="rainboots"]{left:62%!important}
 .action-stage[data-kind="reveal"] .action-prop{opacity:0}
 .adventure-acting{text-align:center;font-size:clamp(23px,3vw,30px);font-weight:850;color:#1d4e89;padding:30px 0 36px}
 .adventure-panel{background:#fffaf0;border:5px solid #fff7e7;border-top:0;border-radius:0 0 30px 30px;padding:20px clamp(14px,3vw,28px) 28px;box-shadow:0 8px 0 #d3a23d}
