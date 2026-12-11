@@ -64,6 +64,7 @@ try {
     const { data } = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
     await writeFile(join(previewDir, `${name}.png`), Buffer.from(data, 'base64'));
   };
+  await command('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
   await command('Emulation.setDeviceMetricsOverride', { width: 800, height: 1280, deviceScaleFactor: 1, mobile: true });
   await until(() => evaluate("document.querySelector('[data-action=adventures]') != null"));
   await evaluate("document.querySelector('[data-action=adventures]').click()");

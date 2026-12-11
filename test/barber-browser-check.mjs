@@ -4,6 +4,7 @@ import { createServer } from 'node:net';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
+import { ADVENTURES } from '../adventure_data.js';
 
 const root = resolve(import.meta.dirname, '..');
 const previewDir = resolve(root, 'reports/barber-preview');
@@ -112,7 +113,7 @@ try {
   await command('Emulation.setDeviceMetricsOverride', { width: 800, height: 1280, deviceScaleFactor: 1, mobile: true });
   await until(() => evaluate("document.querySelector('[data-action=adventures]') != null"));
   await evaluate("document.querySelector('[data-action=adventures]').click()");
-  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 11"));
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length").then(count => count === ADVENTURES.length));
   assert.ok(await evaluate("document.querySelector('[data-mission=barber_shop]')?.textContent.includes('理髮店剪頭髮')"));
   await screenshot('00_理髮店選關直式');
   await evaluate("document.querySelector('[data-mission=barber_shop]').click()");

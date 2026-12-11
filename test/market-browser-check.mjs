@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { mkdtemp, rm, mkdir, writeFile, readFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
+import { ADVENTURES } from '../adventure_data.js';
 
 const root = resolve(import.meta.dirname, '..');
 const previewDir = join(root, 'reports', 'market-preview');
@@ -72,7 +73,7 @@ try {
       await evaluate("document.querySelector('[data-action=adventures]').click()");
     }
     await until(() => evaluate("document.querySelector('[data-mission=market_fruit]') != null"));
-    assert.equal(await evaluate("document.querySelectorAll('.adventure-tile').length"), 11, '市場關卡要在選關頁');
+    assert.equal(await evaluate("document.querySelectorAll('.adventure-tile').length"), ADVENTURES.length, '市場關卡要在選關頁');
     await evaluate("document.querySelector('[data-mission=market_fruit]').click()");
     await until(() => evaluate("document.querySelector('.adventure-stage[data-mission=market_fruit]') != null"));
     assert.ok(await evaluate("document.querySelector('.adventure-zy')?.textContent.includes('ㄇㄞˇ')"), '題目先顯示大注音');
