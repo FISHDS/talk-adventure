@@ -1,0 +1,9 @@
+<!-- 建立日期：2026-12-12。透明底原創畫紙與無臉太陽插圖。 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280">
+  <path d="M42 19h244l34 33v196H42Z" fill="#fffdf3" stroke="#493324" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M286 19v35h34" fill="#eee4cd" stroke="#493324" stroke-width="10" stroke-linejoin="round"/>
+  <g stroke="#493324" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m178 54 1-15m0 122v-15m-61-45H102m154 0h-16m-107-32-12-12m108 108-12-12m0-84 12-12m-108 108 12-12" fill="none"/>
+    <circle cx="179" cy="99" r="38" fill="#ffd45e"/>
+  </g>
+</svg>

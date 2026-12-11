@@ -1,0 +1,10 @@
+<!-- 建立日期：2026-12-12。透明底原創筆盒，開口朝上，無字無臉。 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250">
+  <g stroke="#493324" stroke-width="12" stroke-linejoin="round">
+    <path d="m54 102 42-53h185l33 53-33 31H87Z" fill="#9ed4ef"/>
+    <path d="m88 98 34-34h161l22 36-27 18H105Z" fill="#36566f"/>
+    <path d="M54 102h260l-28 105H81Z" fill="#72b9e5"/>
+    <path d="m54 102 33 31h194l33-31" fill="none" stroke-width="9"/>
+    <path d="M81 207h195" fill="none" stroke-width="7"/>
+  </g>
+</svg>

@@ -6,6 +6,7 @@ import { MARKET_FRUIT_ADVENTURE } from './adventure_market.js';
 import { RAIN_OUTING_ADVENTURE } from './adventure_rain.js';
 import { BARBER_ADVENTURES } from './adventure_barber.js';
 import { RESTAURANT_ADVENTURES } from './adventure_restaurant.js';
+import { SCHOOL_BORROW_ADVENTURE } from './adventure_school.js';
 const card = (theme, number) => `img/${theme}/c${String(number).padStart(2, '0')}.webp`;
 
 export const ADVENTURES = [
@@ -116,13 +117,17 @@ export const ADVENTURES = [
   MARKET_FRUIT_ADVENTURE,
   RAIN_OUTING_ADVENTURE,
   ...BARBER_ADVENTURES,
-  ...RESTAURANT_ADVENTURES
+  ...RESTAURANT_ADVENTURES,
+  SCHOOL_BORROW_ADVENTURE
 ];
 
 export function resolveAdventureEffect(mission, state, effect) {
   if (!effect) return null;
   const resolved = { ...effect };
   if (effect.sprite === '$firstToy') resolved.sprite = mission.steps[0].choices[state.choices[0]].image;
+  if (effect.destination === '$previousDestination') {
+    resolved.destination = mission.steps[state.step - 1].choices[state.choices[state.step - 1]].effect.destination;
+  }
   if (typeof effect.from === 'string' && effect.from.startsWith('$')) {
     const previous = [...state.completedEffects].reverse().find(item => item.key === effect.from.slice(1));
     if (!previous) throw new Error(`找不到先前物品：${effect.from}`);

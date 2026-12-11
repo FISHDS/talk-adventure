@@ -144,6 +144,10 @@ button.py-card:active{transform:translateY(3px);box-shadow:0 2px 0 var(--c)}
 .action-stage[data-mission="barber_shop"] .action-placed{width:15%;height:28%}
 .action-stage[data-mission="barber_shop"] .action-placed[src*="c01.webp"]{width:12%;height:20%}
 .action-stage[data-mission="barber_shop"] .action-placed[src*="c03.webp"]{width:14%;height:24%}
+.action-stage[data-mission="school_borrow_stationery"] .action-actor{left:50%;top:80%;width:15%;height:40%}
+.action-stage[data-mission="school_borrow_stationery"] .action-destination{width:20%;height:34%}
+.action-stage[data-mission="school_borrow_stationery"] .action-prop,.action-stage[data-mission="school_borrow_stationery"] .action-placed{z-index:5;width:6.5%;height:11%}
+.action-stage[data-mission="school_borrow_stationery"] .action-overlay{z-index:3;left:62%;top:71%;width:14%;height:18%}
 .adventure-acting{text-align:center;font-size:clamp(23px,3vw,30px);font-weight:850;color:#1d4e89;padding:30px 0 36px}
 .adventure-panel{background:#fffaf0;border:5px solid #fff7e7;border-top:0;border-radius:0 0 30px 30px;padding:20px clamp(14px,3vw,28px) 28px;box-shadow:0 8px 0 #d3a23d}
 .adventure-bubble{display:flex;align-items:center;justify-content:center;gap:12px;background:#eaf6f5;border:3px solid #badedc;border-radius:24px;padding:14px 18px;margin-bottom:18px;text-align:center}

@@ -18,6 +18,9 @@ const ASSETS = ['.', 'index.html', 'styles.css', 'app.js', 'core.js', 'game.js',
   'img/adventure_actions/rain_entryway.webp', 'img/adventure_actions/rain_child.webp', 'img/adventure_actions/rain_child_holding.webp', 'img/adventure_actions/rain_child_raincoat.webp', 'img/adventure_actions/rain_umbrella.webp', 'img/adventure_actions/rainboots.webp', 'img/adventure_actions/rainboots_blue.webp', 'img/adventure_actions/rain_mat.webp', 'img/adventure_actions/rain_arcade.webp', 'img/adventure_actions/rain_sidewalk.webp',
   'img/adventure_actions/barber_short.png', 'img/adventure_actions/barber_fringe.png',
   'img/adventure_actions/restaurant_water.png', 'img/adventure_actions/restaurant_napkin.png', 'img/adventure_actions/restaurant_ketchup.png',
+  'adventure_school.js', 'img/adventure_actions/school_classmate.png', 'img/adventure_actions/school_borrow_bg.png', 'img/adventure_actions/school_crayon.svg',
+  'img/adventure_actions/school_paper_blank.svg', 'img/adventure_actions/school_paper_sun.svg',
+  'img/adventure_actions/school_paper_tree.svg', 'img/adventure_actions/school_pencil_box.svg',
   'data/talk_data.js', 'data/zhuyin.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', ...images];
 self.addEventListener('install', event => {
   // cache:'reload' 繞過瀏覽器暫存，確保更新版本時抓到的是最新檔案

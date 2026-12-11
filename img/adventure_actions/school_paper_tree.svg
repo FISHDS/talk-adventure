@@ -1,0 +1,9 @@
+<!-- 建立日期：2026-12-12。透明底原創畫紙與無臉大樹插圖。 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280">
+  <path d="M42 19h244l34 33v196H42Z" fill="#fffdf3" stroke="#493324" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M286 19v35h34" fill="#eee4cd" stroke="#493324" stroke-width="10" stroke-linejoin="round"/>
+  <g stroke="#493324" stroke-width="9" stroke-linejoin="round">
+    <path d="M163 132h32v42h-32z" fill="#bd8050"/>
+    <path d="M178 50 146 91h17l-28 33h26l-24 24h81l-24-24h26l-28-33h17Z" fill="#76b96b"/>
+  </g>
+</svg>

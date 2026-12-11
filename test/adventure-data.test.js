@@ -6,7 +6,11 @@ import * as adventureData from '../adventure_data.js';
 const { ADVENTURES } = adventureData;
 
 test('每關各有三次有意義的選擇，句子與圖片符合孩子使用規則', () => {
-  assert.deepEqual(ADVENTURES.map(item => item.id).slice(0, 12), ['find_bottle', 'borrow_toy', 'pack_bag', 'breakfast_shop', 'bus_ride', 'library_borrow', 'store_run', 'park_play', 'market_fruit', 'rain_outing', 'barber_shop', 'restaurant_order']);
+  const originalMissions = ['find_bottle', 'borrow_toy', 'pack_bag', 'breakfast_shop', 'bus_ride', 'library_borrow', 'store_run', 'park_play', 'market_fruit', 'rain_outing', 'barber_shop', 'restaurant_order'];
+  const ids = ADVENTURES.map(item => item.id);
+  assert.equal(new Set(ids).size, ids.length, '每關都要有不同的識別名稱');
+  assert.ok(originalMissions.every(id => ids.includes(id)), '原有十二關都要保留');
+  assert.ok(ids.includes('school_borrow_stationery'), '新增學校借文具關卡');
   for (const mission of ADVENTURES) {
     assert.equal(mission.steps.length, 3, mission.id);
     assert.ok(existsSync(resolve(import.meta.dirname, '..', mission.scene)), mission.scene);
