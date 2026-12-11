@@ -314,6 +314,7 @@ try {
     await screenshot('11b_小企鵝手拿茶葉蛋');
   });
   await screenshot('11d_便利商店手拿完成');
+  await evaluate("document.querySelector('[data-action=adventures]').click()");
   await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 8"));
   await evaluate("document.querySelector('[data-mission=park_play]').click()");
   await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
@@ -344,11 +345,14 @@ try {
       assert.ok(await evaluate("[...document.querySelectorAll('.action-placed')].some(image => image.src.endsWith('/park/c07.webp'))"));
       assert.ok(await evaluate("![...document.querySelectorAll('.action-placed')].some(image => image.src.endsWith('/park/c06.webp'))"), '選風箏時場景不可出現皮球');
       await screenshot('10c_公園放風箏');
-      assert.ok(await evaluate("(() => { const s=document.querySelector('.action-stage').getBoundingClientRect(); const a=document.querySelector('.action-actor').getBoundingClientRect(); const p=document.querySelector('.action-placed[data-key=park-1]').getBoundingClientRect(); return p.width >= s.width*.19 && p.left >= a.right && p.right <= s.right; })()"), '風箏要放大並在松鼠旁，不遮住角色');
+      await wait(700);
+      const kiteLayout = await evaluate("(() => { const s=document.querySelector('.action-stage').getBoundingClientRect(); const a=document.querySelector('.action-actor').getBoundingClientRect(); const p=document.querySelector('.action-placed[data-key=park-1]').getBoundingClientRect(); return { stageWidth:s.width, propWidth:p.width, propLeft:p.left, propRight:p.right, actorRight:a.right, stageRight:s.right }; })()");
+      assert.ok(kiteLayout.propWidth >= kiteLayout.stageWidth*.19 && kiteLayout.propLeft >= kiteLayout.actorRight && kiteLayout.propRight <= kiteLayout.stageRight, `風箏要放大並在松鼠旁，不遮住角色：${JSON.stringify(kiteLayout)}`);
     }
     if (step === 2) {
       assert.equal(await evaluate("document.querySelectorAll('.action-placed').length"), 2, '朋友活動成果要留在畫面');
       await screenshot('10d_公園邀朋友');
+      await wait(700);
       assert.ok(await evaluate("document.querySelector('.action-placed[data-key=park-2]').getBoundingClientRect().width >= document.querySelector('.action-stage').getBoundingClientRect().width * .29"), '朋友要清楚可見');
       assert.ok(await evaluate("[...document.querySelectorAll('.action-placed[data-key=park-2]')].some(image => image.src.endsWith('/park/c13.webp'))"));
       assert.ok(await evaluate("(() => { const actor=document.querySelector('.action-actor').getBoundingClientRect(); const friends=document.querySelector('.action-placed[data-key=park-2]').getBoundingClientRect(); return actor.left < friends.left && actor.right > friends.left; })()"), '角色要走到朋友身旁');
@@ -367,6 +371,7 @@ try {
   await evaluate("document.querySelectorAll('[data-action=adventure-choose]')[0].click()");
   await recordAdventure();
   await screenshot('10f_公園玩皮球');
+  await wait(700);
   assert.ok(await evaluate("[...document.querySelectorAll('.action-placed')].some(image => image.src.endsWith('/park/c06.webp'))"), '皮球要留在公園畫面');
   assert.ok(await evaluate("(() => { const s=document.querySelector('.action-stage').getBoundingClientRect(); const a=document.querySelector('.action-actor').getBoundingClientRect(); const p=document.querySelector('.action-placed[data-key=park-1]').getBoundingClientRect(); return p.width >= s.width*.19 && p.left >= a.right && p.right <= s.right; })()"), '皮球要放大並在松鼠旁，不遮住角色');
   await evaluate("document.querySelector('[data-action=adventures]').click()");
