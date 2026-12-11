@@ -105,7 +105,7 @@ try {
   await command('Emulation.setDeviceMetricsOverride', { width: 800, height: 1280, deviceScaleFactor: 1, mobile: true });
   await screenshot('01_首頁');
   await evaluate("document.querySelector('[data-action=adventures]').click()");
-  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 7"));
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 8"));
   const tileRows = await evaluate("[...document.querySelectorAll('.adventure-tile')].map(tile => Math.round(tile.getBoundingClientRect().top))");
   assert.ok(tileRows[0] === tileRows[1] && tileRows[2] === tileRows[3] && tileRows[4] === tileRows[5] &&
     tileRows[2] > tileRows[0] && tileRows[4] > tileRows[2] && tileRows[6] > tileRows[4],
@@ -153,7 +153,7 @@ try {
   await until(() => evaluate("document.querySelector('.adventure-finish') != null"));
   await screenshot('05b_任務完成');
   await evaluate("document.querySelector('[data-action=adventures]').click()");
-  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 7"));
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 8"));
   await evaluate("document.querySelector('[data-mission=borrow_toy]').click()");
   await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
   await screenshot('06_借玩具');
@@ -163,7 +163,7 @@ try {
     if (step === 1) await screenshot('06b_朋友借玩具');
   });
   await evaluate("document.querySelector('[data-action=adventures]').click()");
-  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 7"));
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 8"));
   await evaluate("document.querySelector('[data-mission=pack_bag]').click()");
   await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
   await screenshot('07_整理書包');
@@ -205,7 +205,7 @@ try {
     await screenshot('07c_角色搬雨傘');
   });
   await evaluate("document.querySelector('[data-action=adventures]').click()");
-  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 7"));
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 8"));
   await evaluate("document.querySelector('[data-mission=breakfast_shop]').click()");
   await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
   await screenshot('08_早餐店取餐');
@@ -254,7 +254,7 @@ try {
   }, step => step === 0 ? 0 : 1);
   await screenshot('09e_公車完成');
   await evaluate("document.querySelector('[data-action=adventures]').click()");
-  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 7"));
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 8"));
   await screenshot('10_便利商店關卡');
   await evaluate("document.querySelector('[data-mission=store_run]').click()");
   await until(() => evaluate("document.querySelector('.adventure-stage[data-mission=store_run]') != null"));
@@ -296,7 +296,7 @@ try {
   await until(() => evaluate("document.querySelector('.adventure-finish') != null"));
   await screenshot('10g_便利商店任務完成');
   await evaluate("document.querySelector('[data-action=adventures]').click()");
-  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 7"));
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 8"));
   await evaluate("document.querySelector('[data-mission=store_run]').click()");
   await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
   await finishMissionBySpeaking(0, async step => {
@@ -314,6 +314,44 @@ try {
     await screenshot('11b_小企鵝手拿茶葉蛋');
   });
   await screenshot('11d_便利商店手拿完成');
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 8"));
+  await evaluate("document.querySelector('[data-mission=park_play]').click()");
+  await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
+  await screenshot('10a_公園一起玩');
+  await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: true });
+  assert.equal(await evaluate('document.documentElement.scrollWidth > window.innerWidth + 1'), false, '公園關橫式平板不能左右溢出');
+  assert.ok(await evaluate("[...document.querySelectorAll('.adventure-choice')].every(choice => choice.getBoundingClientRect().bottom <= innerHeight)"), '橫式平板要看得到兩個公園選項');
+  await screenshot('10a_公園橫式');
+  await command('Emulation.setDeviceMetricsOverride', { width: 800, height: 1280, deviceScaleFactor: 1, mobile: true });
+  for (let step = 0; step < 3; step++) {
+    const choice = step === 0 ? 1 : step === 1 ? 0 : 1;
+    await evaluate(`document.querySelector('[data-action=adventure-choose][data-choice="${choice}"]').click()`);
+    await until(() => evaluate("document.querySelector('[data-action=adventure-record]') != null"));
+    if (step === 0) {
+      assert.ok(await evaluate("document.querySelector('.adventure-scene').src.endsWith('/park/bg.webp')"), '選好鞦韆後仍要等錄音才換場景');
+      assert.equal(await evaluate("document.querySelectorAll('.action-placed').length"), 0, '錄音前選圖不能先演出');
+    }
+    await recordAdventure();
+    if (step === 0) {
+      assert.ok(await evaluate("document.querySelector('.adventure-scene').src.endsWith('/park_swing.png')"), '錄音完成後要移到鞦韆場景');
+      assert.equal(await evaluate("document.querySelectorAll('.action-placed').length"), 0, '背景已呈現鞦韆，不再疊放鞦韆圖卡');
+      await screenshot('10b_公園選擇鞦韆');
+    }
+    if (step === 1) {
+      assert.equal(await evaluate("document.querySelectorAll('.action-placed').length"), 1, '皮球要留在公園畫面');
+      assert.ok(await evaluate("[...document.querySelectorAll('.action-placed')].some(image => image.src.endsWith('/park/c06.webp'))"));
+      await screenshot('10c_公園玩皮球');
+    }
+    if (step === 2) {
+      assert.equal(await evaluate("document.querySelectorAll('.action-placed').length"), 2, '朋友活動成果要留在畫面');
+      assert.ok(await evaluate("[...document.querySelectorAll('.action-placed')].some(image => image.src.endsWith('/park/c15.webp'))"));
+      await screenshot('10d_公園邀朋友');
+    }
+    await until(() => evaluate("document.querySelector('[data-action=adventure-next]') != null"));
+    await evaluate("document.querySelector('[data-action=adventure-next]').click()");
+  }
+  await until(() => evaluate("document.querySelector('.adventure-finish') != null"));
+  await screenshot('10e_公園任務完成');
   await evaluate("document.querySelector('[data-action=adventures]').click()");
   await evaluate("document.querySelector('[data-action=home]').click()");
   await until(() => evaluate("document.querySelector('[data-action=start]') != null"));
@@ -353,6 +391,7 @@ try {
     const cache = await caches.open(name);
     return !!(await cache.match('adventure.js')) && !!(await cache.match('adventure_data.js'))
       && !!(await cache.match('adventure_store.js'))
+      && !!(await cache.match('adventure_park.js'))
       && !!(await cache.match('adventure_scene.js'))
       && !!(await cache.match('img/adventure_actions/backpack_bg.webp'))
       && !!(await cache.match('img/adventure_actions/backpack_open.webp'))
@@ -367,7 +406,9 @@ try {
       && !!(await cache.match('img/adventure_actions/bus_library.webp'))
       && !!(await cache.match('img/adventure_actions/store_coins.png'))
       && !!(await cache.match('img/adventure_actions/store_card.png'))
-      && !!(await cache.match('img/adventure_actions/store_bag.png'));
+      && !!(await cache.match('img/adventure_actions/store_bag.png'))
+      && !!(await cache.match('img/adventure_actions/park_slide.png'))
+      && !!(await cache.match('img/adventure_actions/park_swing.png'));
   })()`), 20000); }
   catch (error) {
     console.error('離線快取診斷：', await evaluate("(async () => ({ keys:await caches.keys(), controller:!!navigator.serviceWorker.controller, registrations:(await navigator.serviceWorker.getRegistrations()).map(r=>({installing:r.installing?.state, waiting:r.waiting?.state, active:r.active?.state})) }))()"));

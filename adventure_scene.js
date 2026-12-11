@@ -27,7 +27,7 @@ export function adventureStageHtml(mission, state, escapeHtml) {
   const destinationPoint = effect?.destinationPoint || latestScene?.destinationPoint || mission.stage.destinationPoint || { x: 74, y: 69 };
   const actorFinal = lastEffect?.actorFinal || (lastEffect?.to ? { x: lastEffect.to.x - 10, y: 68 } : null);
   return `<div class="adventure-stage action-stage" data-kind="${escapeHtml(effect?.kind || '')}" data-mission="${escapeHtml(mission.id)}"><img class="adventure-scene" src="${escapeHtml(background)}" alt="${escapeHtml(mission.title)}場景">
-    ${latestScene?.hideDestination ? '' : `<img class="action-destination" src="${escapeHtml(destination)}" style="${point(destinationPoint)}" alt="">`}
+    ${destination && !latestScene?.hideDestination ? `<img class="action-destination" src="${escapeHtml(destination)}" style="${point(destinationPoint)}" alt="">` : ''}
     ${placed}${moving}<img class="action-actor" src="${escapeHtml(mission.mascot)}" ${actorFinal ? `style="${point(actorFinal)}"` : ''} alt="">${title}
   </div>`;
 }

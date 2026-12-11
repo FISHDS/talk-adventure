@@ -6,7 +6,7 @@ import * as adventureData from '../adventure_data.js';
 const { ADVENTURES } = adventureData;
 
 test('每關各有三次有意義的選擇，句子與圖片符合孩子使用規則', () => {
-  assert.deepEqual(ADVENTURES.map(item => item.id), ['find_bottle', 'borrow_toy', 'pack_bag', 'breakfast_shop', 'bus_ride', 'library_borrow', 'store_run']);
+  assert.deepEqual(ADVENTURES.map(item => item.id), ['find_bottle', 'borrow_toy', 'pack_bag', 'breakfast_shop', 'bus_ride', 'library_borrow', 'store_run', 'park_play']);
   for (const mission of ADVENTURES) {
     assert.equal(mission.steps.length, 3, mission.id);
     assert.ok(existsSync(resolve(import.meta.dirname, '..', mission.scene)), mission.scene);
@@ -46,7 +46,7 @@ test('每關每個選擇都會造成可見動作，不靠靜態圖片冒充完�
   for (const mission of ADVENTURES) {
     assert.ok(mission.stage, mission.id);
     assert.ok(existsSync(resolve(import.meta.dirname, '..', mission.stage.background)), mission.id);
-    assert.ok(existsSync(resolve(import.meta.dirname, '..', mission.stage.destination)), mission.id);
+    if (mission.stage.destination) assert.ok(existsSync(resolve(import.meta.dirname, '..', mission.stage.destination)), mission.id);
     for (const step of mission.steps) for (const choice of step.choices) {
       assert.ok(choice.effect, `${mission.id} ${choice.phrase}`);
       assert.ok(['carry', 'reveal', 'inspect', 'close', 'leave'].includes(choice.effect.kind), choice.phrase);
