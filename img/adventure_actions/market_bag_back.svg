@@ -1,0 +1,8 @@
+<!-- 建立日期：2026-12-11。原創素面牛皮紙袋後層，透明底。 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <g fill="none" stroke="#603b24" stroke-linecap="round" stroke-linejoin="round" stroke-width="18">
+    <path d="M156 178v-70c0-46 39-82 100-82s100 36 100 82v70"/>
+    <path d="M86 164 426 164 392 486 120 486z" fill="#d9a66c"/>
+    <ellipse cx="256" cy="165" rx="170" ry="48" fill="#b78350"/>
+  </g>
+</svg>
