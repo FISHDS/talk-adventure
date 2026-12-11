@@ -72,7 +72,7 @@ try {
       await evaluate("document.querySelector('[data-action=adventures]').click()");
     }
     await until(() => evaluate("document.querySelector('[data-mission=market_fruit]') != null"));
-    assert.equal(await evaluate("document.querySelectorAll('.adventure-tile').length"), 10, '市場關卡要在選關頁');
+    assert.equal(await evaluate("document.querySelectorAll('.adventure-tile').length"), 11, '市場關卡要在選關頁');
     await evaluate("document.querySelector('[data-mission=market_fruit]').click()");
     await until(() => evaluate("document.querySelector('.adventure-stage[data-mission=market_fruit]') != null"));
     assert.ok(await evaluate("document.querySelector('.adventure-zy')?.textContent.includes('ㄇㄞˇ')"), '題目先顯示大注音');
