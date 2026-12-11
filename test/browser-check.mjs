@@ -105,16 +105,17 @@ try {
   await command('Emulation.setDeviceMetricsOverride', { width: 800, height: 1280, deviceScaleFactor: 1, mobile: true });
   await screenshot('01_首頁');
   await evaluate("document.querySelector('[data-action=adventures]').click()");
-  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 5"));
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 6"));
   const tileRows = await evaluate("[...document.querySelectorAll('.adventure-tile')].map(tile => Math.round(tile.getBoundingClientRect().top))");
-  assert.ok(tileRows[0] === tileRows[1] && tileRows[2] === tileRows[3] && tileRows[2] > tileRows[0] && tileRows[4] > tileRows[2],
+  assert.ok(tileRows[0] === tileRows[1] && tileRows[2] === tileRows[3] && tileRows[4] === tileRows[5] &&
+    tileRows[2] > tileRows[0] && tileRows[4] > tileRows[2],
     '直式平板關卡卡片應排整齊');
   await screenshot('02_選關');
   await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: true });
   const landscapeTiles = await evaluate("[...document.querySelectorAll('.adventure-tile')].map(tile => ({top: Math.round(tile.getBoundingClientRect().top), bottom: Math.round(tile.getBoundingClientRect().bottom)}))");
   assert.ok(landscapeTiles.slice(0, 3).every(tile => tile.top === landscapeTiles[0].top) &&
     landscapeTiles.slice(3).every(tile => tile.top > landscapeTiles[0].top && tile.bottom <= 800),
-    '橫式平板五張關卡卡片要完整可見');
+    '橫式平板六張關卡卡片要完整可見');
   await screenshot('02a_選關橫式');
   await command('Emulation.setDeviceMetricsOverride', { width: 800, height: 1280, deviceScaleFactor: 1, mobile: true });
   await evaluate("document.querySelector('[data-mission=find_bottle]').click()");
@@ -152,7 +153,7 @@ try {
   await until(() => evaluate("document.querySelector('.adventure-finish') != null"));
   await screenshot('05b_任務完成');
   await evaluate("document.querySelector('[data-action=adventures]').click()");
-  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 5"));
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 6"));
   await evaluate("document.querySelector('[data-mission=borrow_toy]').click()");
   await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
   await screenshot('06_借玩具');
@@ -162,7 +163,7 @@ try {
     if (step === 1) await screenshot('06b_朋友借玩具');
   });
   await evaluate("document.querySelector('[data-action=adventures]').click()");
-  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 5"));
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 6"));
   await evaluate("document.querySelector('[data-mission=pack_bag]').click()");
   await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
   await screenshot('07_整理書包');
@@ -204,7 +205,7 @@ try {
     await screenshot('07c_角色搬雨傘');
   });
   await evaluate("document.querySelector('[data-action=adventures]').click()");
-  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 5"));
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 6"));
   await evaluate("document.querySelector('[data-mission=breakfast_shop]').click()");
   await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
   await screenshot('08_早餐店取餐');

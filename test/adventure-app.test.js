@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeIndexedDB } from './fake-idb.js';
 
-test('首頁可進入四關生活冒險，選路後只能靠說話推進', async () => {
+test('首頁可進入六關生活冒險，選路後只能靠說話推進', async () => {
   const listeners = {};
   const app = { innerHTML: '', addEventListener(name, callback) { listeners[name] = callback; } };
   const message = { textContent: '' };
@@ -24,7 +24,7 @@ test('首頁可進入四關生活冒險，選路後只能靠說話推進', async
   assert.ok(app.innerHTML.includes('生活冒險'));
   click({ action: 'adventures' });
   await until(() => app.innerHTML.includes('找水壺') && app.innerHTML.includes('借玩具') &&
-    app.innerHTML.includes('整理書包') && app.innerHTML.includes('早餐店取餐'));
+    app.innerHTML.includes('整理書包') && app.innerHTML.includes('早餐店取餐') && app.innerHTML.includes('圖書館借書'));
   click({ action: 'adventure-start', mission: 'find_bottle' });
   await until(() => app.innerHTML.includes('先去哪裡找'));
   assert.ok(app.innerHTML.includes('img/after_school/bg.webp'));

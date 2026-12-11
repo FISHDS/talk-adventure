@@ -1,4 +1,5 @@
 // 建立日期：2026-12-09。故事使用既有原創角色與圖卡；注音須通過 tools/check_adventures.py。
+import { LIBRARY_BORROW_ADVENTURE } from './adventure_library.js';
 const card = (theme, number) => `img/${theme}/c${String(number).padStart(2, '0')}.webp`;
 
 export const ADVENTURES = [
@@ -102,7 +103,8 @@ export const ADVENTURES = [
         { label: '圖書館', phrase: '我要在圖書館下車', zhuyin: 'ㄨㄛˇ ㄧㄠˋ ㄗㄞˋ ㄊㄨˊ ㄕㄨ ㄍㄨㄢˇ ㄒㄧㄚˋ ㄔㄜ', image: 'img/library/scene.webp', reply: '圖書館到了，小狐狸下車了！', effect: { kind: 'leave', focus: { x: 45, y: 69 }, actorFinal: { x: 24, y: 43 }, background: 'img/adventure_actions/bus_library.webp', destination: card('transport', 1), hideDestination: false } }
       ] }
     ]
-  }
+  },
+  LIBRARY_BORROW_ADVENTURE
 ];
 
 export function resolveAdventureEffect(mission, state, effect) {
