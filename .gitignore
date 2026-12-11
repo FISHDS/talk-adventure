@@ -1,6 +1,7 @@
 node_modules/
 test/preview_library/
 test/preview_rain/
+test/preview_restroom/
 test/.chrome-*/
 reports/
 

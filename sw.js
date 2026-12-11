@@ -4,7 +4,7 @@ const images = themes.flatMap(theme => [
   ...Array.from({ length: 15 }, (_, i) => `img/${theme}/c${String(i + 1).padStart(2, '0')}.webp`),
   `img/${theme}/mascot.webp`, `img/${theme}/bg.webp`, `img/${theme}/scene.webp`
 ]);
-const ASSETS = ['.', 'index.html', 'styles.css', 'app.js', 'core.js', 'game.js', 'adventure.js', 'adventure_data.js', 'adventure_library.js', 'adventure_store.js', 'adventure_park.js', 'adventure_market.js', 'adventure_rain.js', 'adventure_barber.js', 'adventure_restaurant.js', 'adventure_scene.js', 'storage.js', 'zip.js', 'pinyin.js',
+const ASSETS = ['.', 'index.html', 'styles.css', 'app.js', 'core.js', 'game.js', 'adventure.js', 'adventure_data.js', 'adventure_library.js', 'adventure_store.js', 'adventure_park.js', 'adventure_market.js', 'adventure_rain.js', 'adventure_barber.js', 'adventure_restaurant.js', 'adventure_school.js', 'adventure_restroom.js', 'adventure_scene.js', 'storage.js', 'zip.js', 'pinyin.js',
   'img/adventure_actions/backpack_bg.webp', 'img/adventure_actions/backpack_open.webp', 'img/adventure_actions/turtle_friend.webp',
   'img/adventure_actions/breakfast_counter.webp', 'img/adventure_actions/breakfast_hippo.webp', 'img/adventure_actions/breakfast_plate.svg',
   'img/adventure_actions/bus_interior.webp', 'img/adventure_actions/bus_passenger.webp', 'img/adventure_actions/bus_coins.svg',
@@ -18,9 +18,10 @@ const ASSETS = ['.', 'index.html', 'styles.css', 'app.js', 'core.js', 'game.js',
   'img/adventure_actions/rain_entryway.webp', 'img/adventure_actions/rain_child.webp', 'img/adventure_actions/rain_child_holding.webp', 'img/adventure_actions/rain_child_raincoat.webp', 'img/adventure_actions/rain_umbrella.webp', 'img/adventure_actions/rainboots.webp', 'img/adventure_actions/rainboots_blue.webp', 'img/adventure_actions/rain_mat.webp', 'img/adventure_actions/rain_arcade.webp', 'img/adventure_actions/rain_sidewalk.webp',
   'img/adventure_actions/barber_short.png', 'img/adventure_actions/barber_fringe.png',
   'img/adventure_actions/restaurant_water.png', 'img/adventure_actions/restaurant_napkin.png', 'img/adventure_actions/restaurant_ketchup.png',
-  'adventure_school.js', 'img/adventure_actions/school_classmate.png', 'img/adventure_actions/school_borrow_bg.png', 'img/adventure_actions/school_crayon.svg',
+  'img/adventure_actions/school_classmate.png', 'img/adventure_actions/school_borrow_bg.png', 'img/adventure_actions/school_crayon.svg',
   'img/adventure_actions/school_paper_blank.svg', 'img/adventure_actions/school_paper_sun.svg',
   'img/adventure_actions/school_paper_tree.svg', 'img/adventure_actions/school_pencil_box.svg',
+  'img/adventure_actions/restroom_hallway.webp', 'img/adventure_actions/restroom_stalls.webp', 'img/adventure_actions/restroom_toilet_button.webp', 'img/adventure_actions/restroom_toilet_handle.webp', 'img/adventure_actions/restroom_flush_button.webp', 'img/adventure_actions/restroom_flush_handle.webp', 'img/adventure_actions/restroom_button_press.webp', 'img/adventure_actions/restroom_handle_pull.webp', 'img/adventure_actions/restroom_caregiver.webp',
   'data/talk_data.js', 'data/zhuyin.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', ...images];
 self.addEventListener('install', event => {
   // cache:'reload' 繞過瀏覽器暫存，確保更新版本時抓到的是最新檔案

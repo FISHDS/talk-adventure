@@ -12,7 +12,9 @@ export function adventureStageHtml(mission, state, escapeHtml) {
       ? `<img class="adventure-stage-item" src="${escapeHtml(choice.image)}" alt="">` : '';
     return `<div class="adventure-stage"><img class="adventure-scene" src="${escapeHtml(mission.scene)}" alt="${escapeHtml(mission.title)}場景">${title}${item}</div>`;
   }
-  const shown = new Set(['speak', 'starting', 'recording', 'saving', 'acting']);
+  const shown = mission.id === 'restroom_hygiene'
+    ? new Set(['acting'])
+    : new Set(['speak', 'starting', 'recording', 'saving', 'acting']);
   const effect = resolveAdventureEffect(mission, state, choice?.effect);
   const moving = shown.has(state.phase) && effect?.sprite
     ? `<img class="action-prop" src="${escapeHtml(effect.sprite)}" style="${point(effect.from)}" alt="">` : '';
@@ -24,17 +26,24 @@ export function adventureStageHtml(mission, state, escapeHtml) {
   const overlays = state.completedEffects.filter(item => item.keep && item.overlay).map(item =>
     `<img class="action-overlay" src="${escapeHtml(item.overlay)}" style="${point(item.overlayPoint)}" alt="">`).join('');
   const latestScene = [...state.completedEffects].reverse().find(item => item.background || item.destination || item.hideDestination !== undefined || item.destinationPoint);
-  const background = latestScene?.background || [...state.completedEffects].reverse().find(item => item.background)?.background || mission.stage.background;
+  const background = state.phase === 'acting' && effect?.backgroundDuring
+    ? effect.backgroundDuring
+    : latestScene?.background || [...state.completedEffects].reverse().find(item => item.background)?.background || mission.stage.background;
   const route = background.endsWith('rain_arcade.webp') ? 'arcade' : background.endsWith('rain_sidewalk.webp') ? 'sidewalk' : '';
-  const destination = effect?.destination || latestScene?.destination || mission.stage.destination;
+  const waitingForSpeech = ['choose', 'speak', 'starting', 'recording', 'saving'].includes(state.phase);
+  const deferDestination = mission.stage.deferDestination && waitingForSpeech;
+  const destination = deferDestination
+    ? latestScene?.destination
+    : effect?.destination || latestScene?.destination || mission.stage.destination;
+  const hideDestination = deferDestination || (effect ? Boolean(effect.hideDestination) : Boolean(latestScene?.hideDestination));
   const destinationPoint = effect?.destinationPoint || latestScene?.destinationPoint || mission.stage.destinationPoint || { x: 74, y: 69 };
   const actorFinal = lastEffect?.actorFinal || (lastEffect?.to ? { x: lastEffect.to.x - 10, y: 68 } : null);
   const rainGearPrepared = mission.id === 'rain_outing' && state.completedEffects.some(item => item.key === 'rain-gear');
   const actorImage = rainGearPrepared
     ? (state.choices[0] === 1 ? 'img/adventure_actions/rain_child_raincoat.webp' : 'img/adventure_actions/rain_child_holding.webp')
     : mission.mascot;
-  return `<div class="adventure-stage action-stage" data-kind="${escapeHtml(effect?.kind || '')}" data-mission="${escapeHtml(mission.id)}" ${route ? `data-route="${route}"` : ''}><img class="adventure-scene" src="${escapeHtml(background)}" alt="${escapeHtml(mission.title)}場景">
-    ${destination && !latestScene?.hideDestination ? `<img class="action-destination" src="${escapeHtml(destination)}" style="${point(destinationPoint)}" alt="">` : ''}
+  return `<div class="adventure-stage action-stage" data-kind="${escapeHtml(effect?.kind || '')}" data-mission="${escapeHtml(mission.id)}" data-background="${escapeHtml(background)}" ${route ? `data-route="${route}"` : ''}><img class="adventure-scene" src="${escapeHtml(background)}" alt="${escapeHtml(mission.title)}場景">
+    ${destination && !hideDestination ? `<img class="action-destination" src="${escapeHtml(destination)}" style="${point(destinationPoint)}" alt="">` : ''}
     ${placed}${moving}${overlays}<img class="action-actor" src="${escapeHtml(actorImage)}" ${actorFinal ? `style="${point(actorFinal)}"` : ''} alt="">${title}
   </div>`;
 }
@@ -67,7 +76,7 @@ export async function playAdventureAction(effect) {
     return;
   }
   const approach = effect.from.x - 10;
-  const deliver = effect.to.x - 10;
+  const deliver = effect.actorTarget?.x ?? effect.to.x - 10;
   const common = { fill: 'forwards', easing: 'ease-in-out' };
   await actor.animate([
     { left: `${start}%`, transform: 'translate(-50%, -50%) translateY(0)' },
