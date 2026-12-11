@@ -105,17 +105,17 @@ try {
   await command('Emulation.setDeviceMetricsOverride', { width: 800, height: 1280, deviceScaleFactor: 1, mobile: true });
   await screenshot('01_首頁');
   await evaluate("document.querySelector('[data-action=adventures]').click()");
-  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 6"));
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 7"));
   const tileRows = await evaluate("[...document.querySelectorAll('.adventure-tile')].map(tile => Math.round(tile.getBoundingClientRect().top))");
   assert.ok(tileRows[0] === tileRows[1] && tileRows[2] === tileRows[3] && tileRows[4] === tileRows[5] &&
-    tileRows[2] > tileRows[0] && tileRows[4] > tileRows[2],
+    tileRows[2] > tileRows[0] && tileRows[4] > tileRows[2] && tileRows[6] > tileRows[4],
     '直式平板關卡卡片應排整齊');
   await screenshot('02_選關');
   await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: true });
   const landscapeTiles = await evaluate("[...document.querySelectorAll('.adventure-tile')].map(tile => ({top: Math.round(tile.getBoundingClientRect().top), bottom: Math.round(tile.getBoundingClientRect().bottom)}))");
   assert.ok(landscapeTiles.slice(0, 3).every(tile => tile.top === landscapeTiles[0].top) &&
-    landscapeTiles.slice(3).every(tile => tile.top > landscapeTiles[0].top && tile.bottom <= 800),
-    '橫式平板六張關卡卡片要完整可見');
+    landscapeTiles.slice(3, 6).every(tile => tile.top > landscapeTiles[0].top && tile.bottom <= 800),
+    '橫式平板前六張關卡卡片要完整可見');
   await screenshot('02a_選關橫式');
   await command('Emulation.setDeviceMetricsOverride', { width: 800, height: 1280, deviceScaleFactor: 1, mobile: true });
   await evaluate("document.querySelector('[data-mission=find_bottle]').click()");
@@ -153,7 +153,7 @@ try {
   await until(() => evaluate("document.querySelector('.adventure-finish') != null"));
   await screenshot('05b_任務完成');
   await evaluate("document.querySelector('[data-action=adventures]').click()");
-  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 6"));
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 7"));
   await evaluate("document.querySelector('[data-mission=borrow_toy]').click()");
   await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
   await screenshot('06_借玩具');
@@ -163,7 +163,7 @@ try {
     if (step === 1) await screenshot('06b_朋友借玩具');
   });
   await evaluate("document.querySelector('[data-action=adventures]').click()");
-  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 6"));
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 7"));
   await evaluate("document.querySelector('[data-mission=pack_bag]').click()");
   await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
   await screenshot('07_整理書包');
@@ -205,7 +205,7 @@ try {
     await screenshot('07c_角色搬雨傘');
   });
   await evaluate("document.querySelector('[data-action=adventures]').click()");
-  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 6"));
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 7"));
   await evaluate("document.querySelector('[data-mission=breakfast_shop]').click()");
   await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
   await screenshot('08_早餐店取餐');
@@ -254,6 +254,67 @@ try {
   }, step => step === 0 ? 0 : 1);
   await screenshot('09e_公車完成');
   await evaluate("document.querySelector('[data-action=adventures]').click()");
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 7"));
+  await screenshot('10_便利商店關卡');
+  await evaluate("document.querySelector('[data-mission=store_run]').click()");
+  await until(() => evaluate("document.querySelector('.adventure-stage[data-mission=store_run]') != null"));
+  assert.ok(await evaluate("document.querySelector('.adventure-zy')?.textContent.includes('ㄇㄞˇ')"), '問題要先顯示大注音');
+  await screenshot('10a_挑選商品');
+  await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: true });
+  assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth + 1'), false, '便利商店橫式平板不能左右溢出');
+  assert.ok(await evaluate("document.querySelector('.adventure-choice').getBoundingClientRect().bottom <= innerHeight"), '橫式平板要看得到商品選項');
+  await screenshot('10b_便利商店橫式平板');
+  await command('Emulation.setDeviceMetricsOverride', { width: 800, height: 1280, deviceScaleFactor: 1, mobile: true });
+  await finishMissionBySpeaking(0, async step => {
+    if (step === 0) {
+      assert.equal(await evaluate("document.querySelectorAll('.action-placed').length"), 1, '商品要留在櫃台');
+      assert.ok(await evaluate("document.querySelector('.action-placed')?.src.endsWith('/img/store/c04.webp')"), '選茶葉蛋後要留下茶葉蛋');
+      await screenshot('10c_茶葉蛋送到櫃台');
+    }
+    if (step === 1) {
+      assert.equal(await evaluate("document.querySelectorAll('.action-placed').length"), 2, '商品和付款方式都要留在場景');
+      await screenshot('10d_卡片交給店員');
+    }
+    if (step === 2) {
+      assert.ok(await evaluate("document.querySelector('.action-destination')?.src.endsWith('/store_bag.png')"), '袋子要留在門口');
+      assert.ok(await evaluate("document.querySelector('.action-placed[src$=\"store/c04.webp\"]') != null"), '袋口要顯示孩子挑的茶葉蛋');
+      assert.equal(await evaluate("document.querySelectorAll('.action-placed').length"), 2, '帶走後櫃台不應留下重複商品');
+      await screenshot('10e_茶葉蛋裝袋');
+    }
+  }, step => step === 2 ? 0 : 1, async step => {
+    if (step === 0) {
+      assert.ok(await evaluate("document.querySelector('.action-prop')?.src.endsWith('/img/store/c04.webp')"), '小企鵝要搬孩子挑的茶葉蛋');
+      await wait(850);
+      await screenshot('10c_小企鵝送茶葉蛋');
+    }
+    if (step === 2) {
+      assert.ok(await evaluate("document.querySelector('.action-prop')?.src.endsWith('/img/store/c04.webp')"), '裝袋時要移動所選的茶葉蛋');
+      await wait(850);
+      await screenshot('10f_小企鵝把茶葉蛋裝袋');
+    }
+  });
+  await until(() => evaluate("document.querySelector('.adventure-finish') != null"));
+  await screenshot('10g_便利商店任務完成');
+  await evaluate("document.querySelector('[data-action=adventures]').click()");
+  await until(() => evaluate("document.querySelectorAll('.adventure-tile').length === 7"));
+  await evaluate("document.querySelector('[data-mission=store_run]').click()");
+  await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
+  await finishMissionBySpeaking(0, async step => {
+    if (step === 2) {
+      assert.ok(await evaluate("document.querySelector('.action-destination')?.src.endsWith('/img/store/c01.webp')"), '手拿分支保留店門');
+      assert.ok(await evaluate("document.querySelector('.action-placed[src$=\"store/c04.webp\"]') != null"), '手拿分支帶走茶葉蛋');
+      assert.equal(await evaluate("document.querySelector('.action-placed[src$=\"store/c04.webp\"]')?.style.left"), '34%', '商品要露在小企鵝旁邊');
+      assert.equal(await evaluate("document.querySelectorAll('.action-placed').length"), 2, '手拿商品後櫃台沒有重複商品');
+      await screenshot('11c_手拿茶葉蛋完成');
+    }
+  }, step => step === 2 ? 1 : 1, async step => {
+    if (step !== 2) return;
+    assert.ok(await evaluate("document.querySelector('.action-prop')?.src.endsWith('/img/store/c04.webp')"), '手拿分支要搬孩子選的茶葉蛋');
+    await wait(850);
+    await screenshot('11b_小企鵝手拿茶葉蛋');
+  });
+  await screenshot('11d_便利商店手拿完成');
+  await evaluate("document.querySelector('[data-action=adventures]').click()");
   await evaluate("document.querySelector('[data-action=home]').click()");
   await until(() => evaluate("document.querySelector('[data-action=start]') != null"));
   await evaluate("document.querySelector('[data-action=start]').click()");
@@ -291,6 +352,7 @@ try {
     if (!name) return false;
     const cache = await caches.open(name);
     return !!(await cache.match('adventure.js')) && !!(await cache.match('adventure_data.js'))
+      && !!(await cache.match('adventure_store.js'))
       && !!(await cache.match('adventure_scene.js'))
       && !!(await cache.match('img/adventure_actions/backpack_bg.webp'))
       && !!(await cache.match('img/adventure_actions/backpack_open.webp'))
@@ -302,7 +364,10 @@ try {
       && !!(await cache.match('img/adventure_actions/bus_passenger.webp'))
       && !!(await cache.match('img/adventure_actions/bus_coins.svg'))
       && !!(await cache.match('img/adventure_actions/bus_park.webp'))
-      && !!(await cache.match('img/adventure_actions/bus_library.webp'));
+      && !!(await cache.match('img/adventure_actions/bus_library.webp'))
+      && !!(await cache.match('img/adventure_actions/store_coins.png'))
+      && !!(await cache.match('img/adventure_actions/store_card.png'))
+      && !!(await cache.match('img/adventure_actions/store_bag.png'));
   })()`), 20000); }
   catch (error) {
     console.error('離線快取診斷：', await evaluate("(async () => ({ keys:await caches.keys(), controller:!!navigator.serviceWorker.controller, registrations:(await navigator.serviceWorker.getRegistrations()).map(r=>({installing:r.installing?.state, waiting:r.waiting?.state, active:r.active?.state})) }))()"));

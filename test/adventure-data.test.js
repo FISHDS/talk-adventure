@@ -5,8 +5,8 @@ import { resolve } from 'node:path';
 import * as adventureData from '../adventure_data.js';
 const { ADVENTURES } = adventureData;
 
-test('六關各有三次有意義的選擇，句子與圖片符合孩子使用規則', () => {
-  assert.deepEqual(ADVENTURES.map(item => item.id), ['find_bottle', 'borrow_toy', 'pack_bag', 'breakfast_shop', 'bus_ride', 'library_borrow']);
+test('每關各有三次有意義的選擇，句子與圖片符合孩子使用規則', () => {
+  assert.deepEqual(ADVENTURES.map(item => item.id), ['find_bottle', 'borrow_toy', 'pack_bag', 'breakfast_shop', 'bus_ride', 'library_borrow', 'store_run']);
   for (const mission of ADVENTURES) {
     assert.equal(mission.steps.length, 3, mission.id);
     assert.ok(existsSync(resolve(import.meta.dirname, '..', mission.scene)), mission.scene);
@@ -42,7 +42,7 @@ test('整理書包前兩步讓角色把所選物品搬進書包，物品會留�
   }
 });
 
-test('六關每個選擇都會造成可見動作，不靠靜態圖片冒充完成', () => {
+test('每關每個選擇都會造成可見動作，不靠靜態圖片冒充完成', () => {
   for (const mission of ADVENTURES) {
     assert.ok(mission.stage, mission.id);
     assert.ok(existsSync(resolve(import.meta.dirname, '..', mission.stage.background)), mission.id);

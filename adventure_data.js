@@ -1,5 +1,6 @@
 // 建立日期：2026-12-09。故事使用既有原創角色與圖卡；注音須通過 tools/check_adventures.py。
 import { LIBRARY_BORROW_ADVENTURE } from './adventure_library.js';
+import { STORE_ADVENTURE } from './adventure_store.js';
 const card = (theme, number) => `img/${theme}/c${String(number).padStart(2, '0')}.webp`;
 
 export const ADVENTURES = [
@@ -104,7 +105,8 @@ export const ADVENTURES = [
       ] }
     ]
   },
-  LIBRARY_BORROW_ADVENTURE
+  LIBRARY_BORROW_ADVENTURE,
+  STORE_ADVENTURE
 ];
 
 export function resolveAdventureEffect(mission, state, effect) {
