@@ -344,6 +344,7 @@ try {
       assert.ok(await evaluate("[...document.querySelectorAll('.action-placed')].some(image => image.src.endsWith('/park/c07.webp'))"));
       assert.ok(await evaluate("![...document.querySelectorAll('.action-placed')].some(image => image.src.endsWith('/park/c06.webp'))"), '選風箏時場景不可出現皮球');
       await screenshot('10c_公園放風箏');
+      assert.ok(await evaluate("(() => { const s=document.querySelector('.action-stage').getBoundingClientRect(); const a=document.querySelector('.action-actor').getBoundingClientRect(); const p=document.querySelector('.action-placed[data-key=park-1]').getBoundingClientRect(); return p.width >= s.width*.19 && p.left >= a.right && p.right <= s.right; })()"), '風箏要放大並在松鼠旁，不遮住角色');
     }
     if (step === 2) {
       assert.equal(await evaluate("document.querySelectorAll('.action-placed').length"), 2, '朋友活動成果要留在畫面');
@@ -357,6 +358,17 @@ try {
   }
   await until(() => evaluate("document.querySelector('.adventure-finish') != null"));
   await screenshot('10e_公園任務完成');
+  await evaluate("document.querySelector('[data-action=adventure-replay]').click()");
+  await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
+  await evaluate("document.querySelectorAll('[data-action=adventure-choose]')[0].click()");
+  await recordAdventure();
+  await evaluate("document.querySelector('[data-action=adventure-next]').click()");
+  await until(() => evaluate("document.querySelectorAll('.adventure-choice').length === 2"));
+  await evaluate("document.querySelectorAll('[data-action=adventure-choose]')[0].click()");
+  await recordAdventure();
+  await screenshot('10f_公園玩皮球');
+  assert.ok(await evaluate("[...document.querySelectorAll('.action-placed')].some(image => image.src.endsWith('/park/c06.webp'))"), '皮球要留在公園畫面');
+  assert.ok(await evaluate("(() => { const s=document.querySelector('.action-stage').getBoundingClientRect(); const a=document.querySelector('.action-actor').getBoundingClientRect(); const p=document.querySelector('.action-placed[data-key=park-1]').getBoundingClientRect(); return p.width >= s.width*.19 && p.left >= a.right && p.right <= s.right; })()"), '皮球要放大並在松鼠旁，不遮住角色');
   await evaluate("document.querySelector('[data-action=adventures]').click()");
   await evaluate("document.querySelector('[data-action=home]').click()");
   await until(() => evaluate("document.querySelector('[data-action=start]') != null"));

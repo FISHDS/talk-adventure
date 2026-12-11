@@ -12,8 +12,8 @@ export const PARK_ADVENTURES = [{
       { label: '盪鞦韆', phrase: '我想盪鞦韆', zhuyin: 'ㄨㄛˇ ㄒㄧㄤˇ ㄉㄤˋ ㄑㄧㄡ ㄑㄧㄢ', image: card(2), reply: '你盪鞦韆，笑得開心！', effect: { kind: 'inspect', focus: { x: 67, y: 72 }, background: 'img/adventure_actions/park_swing.png', key: 'park-0', actorFinal: { x: 62, y: 70 } } }
     ] },
     { prompt: '你想拿什麼來玩？', zhuyin: 'ㄋㄧˇ ㄒㄧㄤˇ ㄋㄚˊ ㄕㄣˊ ˙ㄇㄜ ㄌㄞˊ ㄨㄢˊ', choices: [
-      { label: '皮球', phrase: '我想玩皮球', zhuyin: 'ㄨㄛˇ ㄒㄧㄤˇ ㄨㄢˊ ㄆㄧˊ ㄑㄧㄡˊ', image: card(6), reply: '你拿到皮球，準備玩了！', effect: { kind: 'carry', sprite: card(6), from: { x: 40, y: 72 }, to: { x: 87, y: 78 }, key: 'park-1', keep: true, actorFinal: { x: 66, y: 70 } } },
-      { label: '風箏', phrase: '我想放風箏', zhuyin: 'ㄨㄛˇ ㄒㄧㄤˇ ㄈㄤˋ ㄈㄥ ㄓㄥ', image: card(7), reply: '你拿好風箏，準備出發！', effect: { kind: 'carry', sprite: card(7), from: { x: 40, y: 72 }, to: { x: 87, y: 58 }, key: 'park-1', keep: true, actorFinal: { x: 66, y: 68 } } }
+      { label: '皮球', phrase: '我想玩皮球', zhuyin: 'ㄨㄛˇ ㄒㄧㄤˇ ㄨㄢˊ ㄆㄧˊ ㄑㄧㄡˊ', image: card(6), reply: '你拿到皮球，準備玩了！', effect: { kind: 'carry', sprite: card(6), from: { x: 40, y: 72 }, to: { x: 84, y: 68 }, key: 'park-1', keep: true, actorFinal: { x: 56, y: 68 } } },
+      { label: '風箏', phrase: '我想放風箏', zhuyin: 'ㄨㄛˇ ㄒㄧㄤˇ ㄈㄤˋ ㄈㄥ ㄓㄥ', image: card(7), reply: '你拿好風箏，準備出發！', effect: { kind: 'carry', sprite: card(7), from: { x: 40, y: 72 }, to: { x: 84, y: 68 }, key: 'park-1', keep: true, actorFinal: { x: 56, y: 68 } } }
     ] },
     { prompt: '想邀朋友怎麼玩？', zhuyin: 'ㄒㄧㄤˇ ㄧㄠ ㄆㄥˊ ㄧㄡˇ ㄗㄣˇ ˙ㄇㄜ ㄨㄢˊ', choices: [
       { label: '邀朋友玩', phrase: '我想邀朋友玩', zhuyin: 'ㄨㄛˇ ㄒㄧㄤˇ ㄧㄠ ㄆㄥˊ ㄧㄡˇ ㄨㄢˊ', image: card(13), reply: '你邀朋友來玩，真開心！', effect: { kind: 'carry', sprite: card(13), from: { x: 90, y: 64 }, to: { x: 77, y: 64 }, key: 'park-2', keep: true, actorFinal: { x: 56, y: 68 } } },

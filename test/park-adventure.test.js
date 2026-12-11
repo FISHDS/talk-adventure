@@ -58,6 +58,12 @@ test('選擇圖片與句子會留在場景，活動地點依首選改變', () =>
   assert.ok(html.includes('img/adventure_actions/park_squirrel_empty.png'));
   const styles = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   assert.ok(styles.includes('.action-stage[data-mission="park_play"] .action-placed[data-key="park-2"]'), '朋友要以大圖留在場景');
+  assert.ok(styles.includes('.action-stage[data-mission="park_play"] .action-placed[data-key="park-1"]'), '球和風箏要放大顯示');
+  for (const choice of park.steps[1].choices) {
+    assert.equal(choice.effect.to.x, 84, choice.label);
+    assert.equal(choice.effect.actorFinal.x, 56, choice.label);
+    assert.ok(choice.effect.actorFinal.x + 13.5 < choice.effect.to.x - 10, `${choice.label}不可擋住松鼠`);
+  }
 });
 
 test('公園選圖後未錄音不能演出，錄音完成才保存選擇並執行動作', async () => {
