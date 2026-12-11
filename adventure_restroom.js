@@ -13,7 +13,7 @@ export const RESTROOM_ADVENTURE = {
       { label: '說出需求', phrase: '我想上廁所', zhuyin: 'ㄨㄛˇ ㄒㄧㄤˇ ㄕㄤˋ ㄘㄜˋ ㄙㄨㄛˇ', image: card(2), reply: '廁所找到啦，真棒！', effect: { kind: 'inspect', focus: { x: 76, y: 68 }, background: action('restroom_stalls.webp'), hideDestination: true, actorFinal: { x: 49, y: 68 }, key: 'restroom-request', keep: true } },
       { label: '請大人陪我', phrase: '請陪我去廁所', zhuyin: 'ㄑㄧㄥˇ ㄆㄟˊ ㄨㄛˇ ㄑㄩˋ ㄘㄜˋ ㄙㄨㄛˇ', image: card(10), reply: '大人陪你，真棒！', effect: { kind: 'inspect', focus: { x: 76, y: 68 }, background: action('restroom_stalls.webp'), destination: action('restroom_caregiver.webp'), destinationPoint: { x: 78, y: 66 }, actorFinal: { x: 48, y: 68 }, key: 'restroom-request', keep: true } }
     ] },
-    { prompt: '廁後要做什麼？', zhuyin: 'ㄘㄜˋ ㄏㄡˋ ㄧㄠˋ ㄗㄨㄛˋ ㄕㄣˊ ˙ㄇㄜ', choices: [
+    { prompt: '馬桶怎麼沖水？', zhuyin: 'ㄇㄚˇ ㄊㄨㄥˇ ㄗㄣˇ ˙ㄇㄜ ㄔㄨㄥ ㄕㄨㄟˇ', choices: [
       { label: '按沖水鈕', phrase: '我按沖水鈕', zhuyin: 'ㄨㄛˇ ㄢˋ ㄔㄨㄥ ㄕㄨㄟˇ ㄋㄧㄡˇ', image: card(11), reply: '沖水完成，真棒！', effect: { kind: 'carry', sprite: action('restroom_button_press.webp'), from: { x: 43, y: 71 }, to: { x: 72, y: 24 }, actorTarget: { x: 42 }, backgroundDuring: action('restroom_toilet_button.webp'), background: action('restroom_flush_button.webp'), hideDestination: true, actorFinal: { x: 40, y: 68 }, key: 'restroom-flush' } },
       { label: '拉沖水把手', phrase: '我拉沖水把手', zhuyin: 'ㄨㄛˇ ㄌㄚ ㄔㄨㄥ ㄕㄨㄟˇ ㄅㄚˇ ㄕㄡˇ', image: action('restroom_handle_pull.webp'), reply: '沖水完成，真棒！', effect: { kind: 'carry', sprite: action('restroom_handle_pull.webp'), from: { x: 43, y: 71 }, to: { x: 60, y: 49 }, actorTarget: { x: 42 }, backgroundDuring: action('restroom_toilet_handle.webp'), background: action('restroom_flush_handle.webp'), hideDestination: true, actorFinal: { x: 40, y: 68 }, key: 'restroom-flush' } }
     ] },
