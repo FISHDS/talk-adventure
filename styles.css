@@ -164,6 +164,10 @@ button.py-card:active{transform:translateY(3px);box-shadow:0 2px 0 var(--c)}
 .action-stage[data-mission="restroom_hygiene"] .action-placed{z-index:5;width:11%;height:19%}
 .action-stage[data-mission="restroom_hygiene"] .action-placed[src*="c05.webp"],.action-stage[data-mission="restroom_hygiene"] .action-placed[src*="c08.webp"]{width:12%;height:22%}
 .action-stage[data-mission="restroom_hygiene"] .action-placed[src*="c05.webp"],.action-stage[data-mission="restroom_hygiene"] .action-placed[src*="c08.webp"]{left:70%!important;top:52%!important}
+.action-stage[data-mission="dishes_after_meal"] .action-actor{left:13%;top:75%;width:16%;height:40%}
+.action-stage[data-mission="dishes_after_meal"] .action-prop{z-index:5;width:10%;height:23%}
+.action-stage[data-mission="dishes_after_meal"] .action-placed{z-index:5;width:9%;height:17%}
+.action-stage[data-mission="dishes_after_meal"] .action-placed[data-key="dishes-main"]{width:8%;height:18%}
 .action-stage[data-background*="restroom_toilet_" ] .adventure-scene,.action-stage[data-background*="restroom_flush_" ] .adventure-scene{object-position:center top}
 .adventure-acting{text-align:center;font-size:clamp(23px,3vw,30px);font-weight:850;color:#1d4e89;padding:30px 0 36px}
 .adventure-panel{background:#fffaf0;border:5px solid #fff7e7;border-top:0;border-radius:0 0 30px 30px;padding:20px clamp(14px,3vw,28px) 28px;box-shadow:0 8px 0 #d3a23d}
