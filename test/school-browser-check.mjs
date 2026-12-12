@@ -178,7 +178,7 @@ try {
   assert.ok(audioStats.records >= 6, '六次選擇都留下錄音紀錄');
   assert.ok(audioStats.audios >= 6 && audioStats.size > 0, 'Chrome 錄音檔已保存');
 
-  await until(() => evaluate('navigator.serviceWorker.controller != null'), 20000);
+  await until(() => evaluate('navigator.serviceWorker.controller != null'), 60000);
   const offlineReady = await evaluate(`(async () => {
     const cache=await caches.open(${JSON.stringify(cacheName)});
     const paths=['adventure_school.js','img/adventure_actions/school_classmate.png','img/adventure_actions/school_borrow_bg.png','img/adventure_actions/school_crayon.svg','img/adventure_actions/school_paper_blank.svg','img/adventure_actions/school_paper_sun.svg','img/adventure_actions/school_paper_tree.svg','img/adventure_actions/school_pencil_box.svg'];

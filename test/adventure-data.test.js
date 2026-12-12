@@ -12,6 +12,7 @@ test('每關各有三次有意義的選擇，句子與圖片符合孩子使用�
   assert.ok(originalMissions.every(id => ids.includes(id)), '原有十二關都要保留');
   assert.ok(ids.includes('school_borrow_stationery'), '新增學校借文具關卡');
   assert.ok(ids.includes('restroom_hygiene'), '新增上廁所與洗手關卡');
+  assert.ok(ids.includes('elevator_ride'), '新增搭電梯關卡');
   for (const mission of ADVENTURES) {
     assert.equal(mission.steps.length, 3, mission.id);
     assert.ok(existsSync(resolve(import.meta.dirname, '..', mission.scene)), mission.scene);

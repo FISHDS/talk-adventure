@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.js",
-    "test:browser": "node test/browser-check.mjs && node test/library-browser-check.mjs && node test/market-browser-check.mjs && node test/rain-browser-check.mjs && node test/barber-browser-check.mjs && node test/restaurant-browser-check.mjs && node test/school-browser-check.mjs && node test/restroom-browser-check.mjs",
+    "test:browser": "node test/browser-check.mjs && node test/library-browser-check.mjs && node test/market-browser-check.mjs && node test/rain-browser-check.mjs && node test/barber-browser-check.mjs && node test/restaurant-browser-check.mjs && node test/school-browser-check.mjs && node test/restroom-browser-check.mjs && node test/elevator-browser-check.mjs",
     "serve": "python -m http.server 8000"
   }
 }

@@ -8,6 +8,7 @@ import { BARBER_ADVENTURES } from './adventure_barber.js';
 import { RESTAURANT_ADVENTURES } from './adventure_restaurant.js';
 import { SCHOOL_BORROW_ADVENTURE } from './adventure_school.js';
 import { RESTROOM_ADVENTURE } from './adventure_restroom.js';
+import { ELEVATOR_RIDE_ADVENTURE } from './adventure_elevator.js';
 const card = (theme, number) => `img/${theme}/c${String(number).padStart(2, '0')}.webp`;
 
 export const ADVENTURES = [
@@ -120,7 +121,8 @@ export const ADVENTURES = [
   ...BARBER_ADVENTURES,
   ...RESTAURANT_ADVENTURES,
   SCHOOL_BORROW_ADVENTURE,
-  RESTROOM_ADVENTURE
+  RESTROOM_ADVENTURE,
+  ELEVATOR_RIDE_ADVENTURE
 ];
 
 export function resolveAdventureEffect(mission, state, effect) {
@@ -129,6 +131,12 @@ export function resolveAdventureEffect(mission, state, effect) {
   if (effect.sprite === '$firstToy') resolved.sprite = mission.steps[0].choices[state.choices[0]].image;
   if (effect.destination === '$previousDestination') {
     resolved.destination = mission.steps[state.step - 1].choices[state.choices[state.step - 1]].effect.destination;
+  }
+  if (mission.id === 'elevator_ride' && effect.destination === '$elevatorDirection') {
+    resolved.destination = `img/adventure_actions/elevator_${state.choices[0] === 1 ? 'down' : 'up'}.svg`;
+  }
+  if (mission.id === 'elevator_ride' && effect.background === '$elevatorOpen') {
+    resolved.background = `img/adventure_actions/elevator_open_${state.choices[0] === 1 ? 'down' : 'up'}.png`;
   }
   if (typeof effect.from === 'string' && effect.from.startsWith('$')) {
     const previous = [...state.completedEffects].reverse().find(item => item.key === effect.from.slice(1));

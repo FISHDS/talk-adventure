@@ -32,16 +32,19 @@ export function adventureStageHtml(mission, state, escapeHtml) {
   const route = background.endsWith('rain_arcade.webp') ? 'arcade' : background.endsWith('rain_sidewalk.webp') ? 'sidewalk' : '';
   const waitingForSpeech = ['choose', 'speak', 'starting', 'recording', 'saving'].includes(state.phase);
   const deferDestination = mission.stage.deferDestination && waitingForSpeech;
-  const destination = deferDestination
-    ? latestScene?.destination
-    : effect?.destination || latestScene?.destination || mission.stage.destination;
+  const directionCommitted = mission.id !== 'elevator_ride' || state.completedEffects.some(item => item.destination);
+  const destination = directionCommitted
+    ? deferDestination ? latestScene?.destination : effect?.destination || latestScene?.destination || mission.stage.destination
+    : null;
   const hideDestination = deferDestination || (effect ? Boolean(effect.hideDestination) : Boolean(latestScene?.hideDestination));
   const destinationPoint = effect?.destinationPoint || latestScene?.destinationPoint || mission.stage.destinationPoint || { x: 74, y: 69 };
   const actorFinal = lastEffect?.actorFinal || (lastEffect?.to ? { x: lastEffect.to.x - 10, y: 68 } : null);
   const rainGearPrepared = mission.id === 'rain_outing' && state.completedEffects.some(item => item.key === 'rain-gear');
   const actorImage = rainGearPrepared
     ? (state.choices[0] === 1 ? 'img/adventure_actions/rain_child_raincoat.webp' : 'img/adventure_actions/rain_child_holding.webp')
-    : mission.mascot;
+    : mission.id === 'elevator_ride' && state.choices[1] != null
+      ? (state.choices[1] === 0 ? 'img/adventure_actions/elevator_hand.png' : 'img/adventure_actions/elevator_near.png')
+      : mission.mascot;
   return `<div class="adventure-stage action-stage" data-kind="${escapeHtml(effect?.kind || '')}" data-mission="${escapeHtml(mission.id)}" data-background="${escapeHtml(background)}" ${route ? `data-route="${route}"` : ''}><img class="adventure-scene" src="${escapeHtml(background)}" alt="${escapeHtml(mission.title)}場景">
     ${destination && !hideDestination ? `<img class="action-destination" src="${escapeHtml(destination)}" style="${point(destinationPoint)}" alt="">` : ''}
     ${placed}${moving}${overlays}<img class="action-actor" src="${escapeHtml(actorImage)}" ${actorFinal ? `style="${point(actorFinal)}"` : ''} alt="">${title}
