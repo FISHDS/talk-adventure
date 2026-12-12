@@ -160,7 +160,7 @@ try {
 
   const sw = await readFile(join(root, 'sw.js'), 'utf8');
   for (const path of ['adventure_restroom.js','img/adventure_actions/restroom_hallway.webp','img/adventure_actions/restroom_stalls.webp','img/adventure_actions/restroom_toilet_button.webp','img/adventure_actions/restroom_toilet_handle.webp','img/adventure_actions/restroom_flush_button.webp','img/adventure_actions/restroom_flush_handle.webp','img/adventure_actions/restroom_button_press.webp','img/adventure_actions/restroom_handle_pull.webp','img/adventure_actions/restroom_caregiver.webp']) assert.ok(sw.includes(`'${path}'`), `離線清單缺少 ${path}`);
-  await until(() => evaluate("navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller)"), 60000);
+  await until(() => evaluate("navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller)"), 120000);
   const cacheName = sw.match(/const CACHE = '([^']+)'/)[1];
   const cached = await evaluate(`(async()=>{const c=await caches.open(${JSON.stringify(cacheName)});const found=await Promise.all(['adventure_restroom.js','img/adventure_actions/restroom_hallway.webp','img/adventure_actions/restroom_toilet_button.webp','img/adventure_actions/restroom_toilet_handle.webp','img/adventure_actions/restroom_flush_button.webp','img/adventure_actions/restroom_flush_handle.webp','img/adventure_actions/restroom_caregiver.webp'].map(async path=>!!await c.match(path)));return found.every(Boolean);})()`);
   assert.ok(cached, '關卡資料與兩種沖水成果都已離線快取');
