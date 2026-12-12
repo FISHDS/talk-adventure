@@ -16,6 +16,7 @@ import { TIDY_ROOM_ADVENTURE } from './adventure_tidy_room.js';
 import { LAUNDRY_ADVENTURE } from './adventure_laundry.js';
 import { BATH_ADVENTURE } from './adventure_bath.js';
 import { DOCTOR_ADVENTURE } from './adventure_doctor.js';
+import { PLANT_WATER_ADVENTURE } from './adventure_plant_water.js';
 const card = (theme, number) => `img/${theme}/c${String(number).padStart(2, '0')}.webp`;
 
 export const ADVENTURES = [
@@ -136,13 +137,17 @@ export const ADVENTURES = [
   TIDY_ROOM_ADVENTURE,
   LAUNDRY_ADVENTURE,
   BATH_ADVENTURE,
-  DOCTOR_ADVENTURE
+  DOCTOR_ADVENTURE,
+  PLANT_WATER_ADVENTURE
 ];
 
 export function resolveAdventureEffect(mission, state, effect) {
   if (!effect) return null;
   const resolved = { ...effect };
   if (effect.sprite === '$firstToy') resolved.sprite = mission.steps[0].choices[state.choices[0]].image;
+  if (mission.id === 'water_plant' && effect.sprite === '$plantWaterTool') {
+    resolved.sprite = mission.steps[1].choices[state.choices[1]].effect.sprite;
+  }
   if (mission.id === 'laundry_day' && effect.sprite === '$laundryFolded') {
     resolved.sprite = `img/adventure_actions/laundry_folded_${state.choices[0] === 0 ? 'red' : 'navy'}.png`;
   }
