@@ -25,6 +25,11 @@ test('生活冒險新增的角色與場景圖都可離線載入', () => {
     assert.ok(worker.includes(`'img/adventure_actions/${name}'`), `離線快取缺少 ${name}`);
   }
   assert.ok(worker.includes("'adventure_school.js'"), '學校借文具關卡資料要離線載入');
+  assert.ok(worker.includes("'adventure_bath.js'"), '洗澡冒險資料要離線載入');
+  for (const path of ['img/adventure_actions/bath_bg.webp', 'img/adventure_actions/bath_scene.webp',
+    'img/adventure_actions/bath_rinse_cup.png', 'img/adventure_actions/bath_towel_purple.png']) {
+    assert.ok(worker.includes(`'${path}'`), `洗澡冒險素材要離線載入：${path}`);
+  }
   for (const path of ['school_classmate.png', 'school_borrow_bg.png', 'school_crayon.svg', 'school_paper_blank.svg', 'school_paper_sun.svg', 'school_paper_tree.svg', 'school_pencil_box.svg']) {
     assert.ok(worker.includes(`'img/adventure_actions/${path}'`), `離線快取缺少 ${path}`);
   }

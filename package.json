@@ -5,7 +5,8 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "test:bedtime-browser": "node test/bedtime-browser-check.mjs",
-    "test:browser": "node test/browser-check.mjs && node test/library-browser-check.mjs && node test/market-browser-check.mjs && node test/rain-browser-check.mjs && node test/barber-browser-check.mjs && node test/restaurant-browser-check.mjs && node test/school-browser-check.mjs && node test/restroom-browser-check.mjs && node test/elevator-browser-check.mjs && node test/dentist-browser-check.mjs && node test/dishes-browser-check.mjs && node test/bedtime-browser-check.mjs && node test/tidy-room-browser-check.mjs && node test/laundry-browser-check.mjs",
+    "test:browser": "node test/browser-check.mjs && node test/library-browser-check.mjs && node test/market-browser-check.mjs && node test/rain-browser-check.mjs && node test/barber-browser-check.mjs && node test/restaurant-browser-check.mjs && node test/school-browser-check.mjs && node test/restroom-browser-check.mjs && node test/elevator-browser-check.mjs && node test/dentist-browser-check.mjs && node test/dishes-browser-check.mjs && node test/bedtime-browser-check.mjs && node test/tidy-room-browser-check.mjs && node test/laundry-browser-check.mjs && node test/bath-browser-check.mjs",
+    "test:bath-browser": "node test/bath-browser-check.mjs",
     "serve": "python -m http.server 8000"
   }
 }

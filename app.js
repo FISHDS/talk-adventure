@@ -304,7 +304,7 @@ async function action(button) {
     if (!activeMission) return;
     screen = 'adventure';
     adventure = createAdventure({ mission: activeMission, speak: speakText, act: playAdventureAction,
-      capture: () => startCapture(window, showMessage), save: (record, audio) => store.saveAttempt(record, audio), onChange: render });
+      capture: () => startCapture(window, showMessage, { transcribe: !activeMission.requireVoice }), save: (record, audio) => store.saveAttempt(record, audio), onChange: render });
     render();
     await adventure.start();
     return;
