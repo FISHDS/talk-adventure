@@ -15,6 +15,7 @@ import { BEDTIME_ADVENTURE } from './adventure_bedtime.js';
 import { TIDY_ROOM_ADVENTURE } from './adventure_tidy_room.js';
 import { LAUNDRY_ADVENTURE } from './adventure_laundry.js';
 import { BATH_ADVENTURE } from './adventure_bath.js';
+import { DOCTOR_ADVENTURE } from './adventure_doctor.js';
 const card = (theme, number) => `img/${theme}/c${String(number).padStart(2, '0')}.webp`;
 
 export const ADVENTURES = [
@@ -134,7 +135,8 @@ export const ADVENTURES = [
   BEDTIME_ADVENTURE,
   TIDY_ROOM_ADVENTURE,
   LAUNDRY_ADVENTURE,
-  BATH_ADVENTURE
+  BATH_ADVENTURE,
+  DOCTOR_ADVENTURE
 ];
 
 export function resolveAdventureEffect(mission, state, effect) {

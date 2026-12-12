@@ -1,10 +1,10 @@
-const CACHE = 'talk-adventure-v3-65';
+const CACHE = 'talk-adventure-v3-66';
 const themes = ['space', 'zoo', 'sweets', 'transport', 'home', 'market', 'body', 'kitchen', 'hospital', 'park', 'restaurant', 'school', 'birthday', 'weather', 'nightmarket', 'clothes', 'store', 'beach', 'bath', 'library', 'barber', 'metro', 'farm', 'newyear', 'restroom', 'laundry', 'breakfast', 'camping', 'bedtime', 'backpack', 'insects', 'dentist', 'after_school', 'tidy_room', 'dishes', 'fire', 'friends', 'elevator', 'plant'];
 const images = themes.flatMap(theme => [
   ...Array.from({ length: 15 }, (_, i) => `img/${theme}/c${String(i + 1).padStart(2, '0')}.webp`),
   `img/${theme}/mascot.webp`, `img/${theme}/bg.webp`, `img/${theme}/scene.webp`
 ]);
-const ASSETS = ['.', 'index.html', 'styles.css', 'app.js', 'core.js', 'game.js', 'adventure.js', 'adventure_data.js', 'adventure_library.js', 'adventure_store.js', 'adventure_park.js', 'adventure_market.js', 'adventure_rain.js', 'adventure_barber.js', 'adventure_restaurant.js', 'adventure_school.js', 'adventure_restroom.js', 'adventure_elevator.js', 'adventure_dentist.js', 'adventure_dishes.js', 'adventure_bedtime.js', 'adventure_tidy_room.js', 'adventure_laundry.js', 'adventure_bath.js', 'adventure_scene.js', 'storage.js', 'zip.js', 'pinyin.js',
+const ASSETS = ['.', 'index.html', 'styles.css', 'app.js', 'core.js', 'game.js', 'adventure.js', 'adventure_data.js', 'adventure_library.js', 'adventure_store.js', 'adventure_park.js', 'adventure_market.js', 'adventure_rain.js', 'adventure_barber.js', 'adventure_restaurant.js', 'adventure_school.js', 'adventure_restroom.js', 'adventure_elevator.js', 'adventure_dentist.js', 'adventure_dishes.js', 'adventure_bedtime.js', 'adventure_tidy_room.js', 'adventure_laundry.js', 'adventure_bath.js', 'adventure_doctor.js', 'adventure_scene.js', 'storage.js', 'zip.js', 'pinyin.js',
   'img/adventure_actions/bath_bg.webp', 'img/adventure_actions/bath_scene.webp',
   'img/adventure_actions/bath_rinse_cup.png', 'img/adventure_actions/bath_towel_purple.png',
   'img/adventure_actions/bath_wash_pose.png', 'img/adventure_actions/bath_rinse_pose.png', 'img/adventure_actions/bath_dry_pose.png',
