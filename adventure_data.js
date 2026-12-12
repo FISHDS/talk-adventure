@@ -12,6 +12,7 @@ import { ELEVATOR_RIDE_ADVENTURE } from './adventure_elevator.js';
 import { DENTIST_ADVENTURES } from './adventure_dentist.js';
 import { DISHES_ADVENTURE } from './adventure_dishes.js';
 import { BEDTIME_ADVENTURE } from './adventure_bedtime.js';
+import { TIDY_ROOM_ADVENTURE } from './adventure_tidy_room.js';
 const card = (theme, number) => `img/${theme}/c${String(number).padStart(2, '0')}.webp`;
 
 export const ADVENTURES = [
@@ -128,7 +129,8 @@ export const ADVENTURES = [
   ELEVATOR_RIDE_ADVENTURE,
   ...DENTIST_ADVENTURES,
   DISHES_ADVENTURE,
-  BEDTIME_ADVENTURE
+  BEDTIME_ADVENTURE,
+  TIDY_ROOM_ADVENTURE
 ];
 
 export function resolveAdventureEffect(mission, state, effect) {
