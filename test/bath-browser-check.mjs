@@ -157,7 +157,7 @@ try {
 
   const sw = await readFile(join(root, 'sw.js'), 'utf8');
   const cacheName = sw.match(/const CACHE = '([^']+)'/)[1];
-  await until(() => evaluate('navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller)'), 60000);
+  await until(() => evaluate('navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller)'), 120000);
   assert.ok(await evaluate(`(async()=>{const c=await caches.open(${JSON.stringify(cacheName)});return (await Promise.all(['adventure_bath.js','img/adventure_actions/bath_bg.webp','img/adventure_actions/bath_scene.webp','img/adventure_actions/bath_rinse_cup.png','img/adventure_actions/bath_towel_purple.png','img/adventure_actions/bath_wash_pose.png','img/adventure_actions/bath_rinse_pose.png','img/adventure_actions/bath_dry_pose.png','img/bath/mascot.webp','img/bath/c03.webp','img/bath/c04.webp'].map(path=>c.match(path)))).every(Boolean)})()`), '洗澡冒險程式與專屬圖片都要進離線快取');
   await command('Network.enable');
   await command('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });

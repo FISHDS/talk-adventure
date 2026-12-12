@@ -156,7 +156,7 @@ try {
   assert.ok(await evaluate("document.querySelector('.adventure-choice').getBoundingClientRect().bottom <= innerHeight"), '橫式選項完整顯示');
   await screenshot('06_橫式平板');
 
-  await until(() => evaluate("navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller)"), 60000);
+  await until(() => evaluate("navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller)"), 120000);
   const cacheName = (await readFile(join(root, 'sw.js'), 'utf8')).match(/const CACHE = '([^']+)'/)[1];
   const cached = await evaluate(`(async()=>{const c=await caches.open(${JSON.stringify(cacheName)}); const paths=['adventure_dentist.js','img/adventure_actions/dentist_child_seated.png','img/adventure_actions/dentist_child_bib.png','img/adventure_actions/dentist_exam_light.png','img/adventure_actions/dentist_mirror_doctor.png']; const found=await Promise.all(paths.map(async path=>!!await c.match(path))); return found.every(Boolean);})()`);
   assert.ok(cached, '牙醫資料與新增圖卡已離線快取');

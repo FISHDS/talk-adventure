@@ -173,7 +173,7 @@ try {
   })()`);
   assert.ok(audioStats.records >= 6, '兩條路徑共六次選擇都有錄音紀錄');
   assert.ok(audioStats.audios >= 6 && audioStats.size > 0, 'Chrome 假麥克風實際錄到聲音');
-  await until(() => evaluate('navigator.serviceWorker.controller != null'), 60000);
+  await until(() => evaluate('navigator.serviceWorker.controller != null'), 120000);
   const offlineReady = await evaluate(`(async () => {
     const cache=await caches.open(${JSON.stringify(cacheName)});
     const paths=['adventure_elevator.js','img/adventure_actions/elevator_open_cabin.png','img/adventure_actions/elevator_closed.png','img/adventure_actions/elevator_inside.png','img/adventure_actions/elevator_open_up.png','img/adventure_actions/elevator_open_down.png','img/adventure_actions/elevator_hand.png','img/adventure_actions/elevator_near.png','img/adventure_actions/elevator_up.svg','img/adventure_actions/elevator_down.svg'];

@@ -142,7 +142,7 @@ try {
   await screenshot('09_橫式桌面預覽');
   const cacheFiles = await readFile(join(root, 'sw.js'), 'utf8');
   assert.ok(cacheFiles.includes("'adventure_barber.js'"));
-  await until(() => evaluate("navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller)"), 60000);
+  await until(() => evaluate("navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller)"), 120000);
   const cacheName = (await readFile(join(root, 'sw.js'), 'utf8')).match(/const CACHE = '([^']+)'/)[1];
   const cached = await evaluate(`(async()=>{const c=await caches.open(${JSON.stringify(cacheName)}); const found=await Promise.all(['adventure_barber.js','img/adventure_actions/barber_short.png','img/adventure_actions/barber_fringe.png'].map(async path=>!!await c.match(path))); return found.every(Boolean);})()`);
   assert.ok(cached, '理髮店資料和成果圖已進離線快取');

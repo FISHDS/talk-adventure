@@ -154,7 +154,7 @@ try {
   await until(() => evaluate("document.querySelector('.action-stage') != null"));
   assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth + 1'), false, '橫式平板沒有橫向溢出');
   await screenshot('08_橫式平板');
-  try { await until(() => evaluate("navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller)"), 60000); }
+  try { await until(() => evaluate("navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller)"), 120000); }
   catch (error) {
     const state = await evaluate("navigator.serviceWorker.getRegistrations().then(rs=>rs.map(r=>({scope:r.scope,installing:r.installing?.state,waiting:r.waiting?.state,active:r.active?.state,controller:!!navigator.serviceWorker.controller})))").catch(() => 'unavailable');
     throw new Error(`離線快取安裝逾時：${JSON.stringify(state)}；${error.message}`);

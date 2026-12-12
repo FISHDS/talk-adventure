@@ -34,7 +34,14 @@ const ASSETS = ['.', 'index.html', 'styles.css', 'app.js', 'core.js', 'game.js',
   'data/talk_data.js', 'data/zhuyin.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', ...images];
 self.addEventListener('install', event => {
   // cache:'reload' 繞過瀏覽器暫存，確保更新版本時抓到的是最新檔案
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(url => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    for (let index = 0; index < ASSETS.length; index += 40) {
+      const batch = ASSETS.slice(index, index + 40).map(url => new Request(url, { cache: 'reload' }));
+      await cache.addAll(batch);
+    }
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))

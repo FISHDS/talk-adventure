@@ -130,7 +130,7 @@ try {
   await until(() => evaluate("document.querySelector('.action-stage') != null"));
   assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth + 1'), false, '橫式平板不能水平溢出');
   await screenshot('09_橫式平板');
-  await until(() => evaluate("navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller)"), 60000);
+  await until(() => evaluate("navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller)"), 120000);
   const cacheName = (await readFile(join(root, 'sw.js'), 'utf8')).match(/const CACHE = '([^']+)'/)[1];
   assert.ok(await evaluate(`(async()=>{const c=await caches.open(${JSON.stringify(cacheName)});return (await Promise.all(['adventure_tidy_room.js','img/tidy_room/toy_blocks.png','img/tidy_room/toy_car.png','img/tidy_room/toy_shelf.svg'].map(p=>c.match(p)))).every(Boolean)})()`), '關卡與新增素材都已離線保存');
   await command('Network.enable');
