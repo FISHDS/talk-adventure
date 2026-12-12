@@ -182,6 +182,12 @@ button.py-card:active{transform:translateY(3px);box-shadow:0 2px 0 var(--c)}
 .action-stage[data-mission="laundry_day"] .action-destination[src*="laundry_basin"]{width:28%;height:37%;filter:none}
 .action-stage[data-mission="laundry_day"] .action-placed[data-key="laundry-clothes"][style*="27%"]{width:12%;height:21%}
 .action-stage[data-mission="laundry_day"] .action-placed[data-key="laundry-clothes"][src*="laundry_folded"]{width:20%;height:31%}
+.action-stage[data-mission="bath_routine"] .action-actor{left:25%;top:55%;width:35%;height:78%}
+.action-stage[data-mission="bath_routine"] .adventure-stage-title{left:auto;right:14px;max-width:38%}
+.action-stage[data-mission="bath_routine"] .action-prop,.action-stage[data-mission="bath_routine"] .action-placed{z-index:5;width:14%;height:23%;filter:drop-shadow(0 4px 3px #18395766)}
+.action-stage[data-mission="bath_routine"] .action-placed[data-key="bath-wash"]{left:34%!important;top:39%!important}
+.action-stage[data-mission="bath_routine"] .action-placed[data-key="bath-rinse"]{left:34%!important;top:34%!important;width:17%;height:29%}
+.action-stage[data-mission="bath_routine"] .action-placed[data-key="bath-towel"]{left:34%!important;top:34%!important;width:12%;height:20%}
 .action-stage[data-background*="restroom_toilet_" ] .adventure-scene,.action-stage[data-background*="restroom_flush_" ] .adventure-scene{object-position:center top}
 .adventure-acting{text-align:center;font-size:clamp(23px,3vw,30px);font-weight:850;color:#1d4e89;padding:30px 0 36px}
 .adventure-panel{background:#fffaf0;border:5px solid #fff7e7;border-top:0;border-radius:0 0 30px 30px;padding:20px clamp(14px,3vw,28px) 28px;box-shadow:0 8px 0 #d3a23d}

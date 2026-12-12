@@ -19,8 +19,12 @@ export function adventureStageHtml(mission, state, escapeHtml) {
   const moving = shown.has(state.phase) && effect?.sprite
     ? `<img class="action-prop" src="${escapeHtml(effect.sprite)}" style="${point(effect.from)}" alt="">` : '';
   const lastEffect = state.completedEffects.at(-1);
+  const hiddenKeys = new Set([
+    ...state.completedEffects.flatMap(item => item.hideKeys || []),
+    ...(state.phase === 'acting' ? effect?.hideKeys || [] : [])
+  ]);
   const visibleEffects = lastEffect?.hidePlaced ? [] : state.completedEffects.filter(item =>
-    item.keep && item.sprite && !(shown.has(state.phase) && item.key && item.key === effect?.key));
+    item.keep && item.sprite && !hiddenKeys.has(item.key) && !(shown.has(state.phase) && item.key && item.key === effect?.key));
   const placed = visibleEffects.map(item =>
     `<img class="action-placed" data-key="${escapeHtml(item.key || '')}" src="${escapeHtml(item.sprite)}" style="${point(item.to)}" alt="">`).join('');
   const overlays = state.completedEffects.filter(item => item.keep && item.overlay).map(item =>
@@ -38,13 +42,13 @@ export function adventureStageHtml(mission, state, escapeHtml) {
     : null;
   const hideDestination = deferDestination || (effect ? Boolean(effect.hideDestination) : Boolean(latestScene?.hideDestination));
   const destinationPoint = effect?.destinationPoint || latestScene?.destinationPoint || mission.stage.destinationPoint || { x: 74, y: 69 };
-  const actorFinal = lastEffect?.actorFinal || (lastEffect?.to ? { x: lastEffect.to.x - 10, y: 68 } : null);
+  const actorFinal = lastEffect?.actorFinal || mission.stage.actorStart || (lastEffect?.to ? { x: lastEffect.to.x - 10, y: 68 } : null);
   const rainGearPrepared = mission.id === 'rain_outing' && state.completedEffects.some(item => item.key === 'rain-gear');
   const actorImage = rainGearPrepared
     ? (state.choices[0] === 1 ? 'img/adventure_actions/rain_child_raincoat.webp' : 'img/adventure_actions/rain_child_holding.webp')
     : mission.id === 'elevator_ride' && state.choices[1] != null
       ? (state.choices[1] === 0 ? 'img/adventure_actions/elevator_hand.png' : 'img/adventure_actions/elevator_near.png')
-      : mission.mascot;
+      : (state.phase === 'acting' ? effect?.actorImage : null) || lastEffect?.actorImage || mission.mascot;
   return `<div class="adventure-stage action-stage" data-kind="${escapeHtml(effect?.kind || '')}" data-mission="${escapeHtml(mission.id)}" data-background="${escapeHtml(background)}" ${route ? `data-route="${route}"` : ''}><img class="adventure-scene" src="${escapeHtml(background)}" alt="${escapeHtml(mission.title)}場景">
     ${destination && !hideDestination ? `<img class="action-destination" src="${escapeHtml(destination)}" style="${point(destinationPoint)}" alt="">` : ''}
     ${placed}${moving}${overlays}<img class="action-actor" src="${escapeHtml(actorImage)}" ${actorFinal ? `style="${point(actorFinal)}"` : ''} alt="">${title}

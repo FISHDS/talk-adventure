@@ -10,6 +10,7 @@ import { ADVENTURES } from '../adventure_data.js';
 const root = resolve(import.meta.dirname, '..');
 const previewDir = join(root, 'reports/test/bath');
 const mission = ADVENTURES.find(item => item.id === 'bath_routine');
+let layout = '直向';
 const wait = ms => new Promise(done => setTimeout(done, ms));
 const port = () => new Promise((ok, fail) => {
   const server = createServer();
@@ -67,8 +68,9 @@ try {
   };
   const stage = () => evaluate(`(() => ({
     background:document.querySelector('.action-stage')?.dataset.background,
-    placed:[...document.querySelectorAll('.action-placed')].map(node=>({key:node.dataset.key,src:node.getAttribute('src')})),
-    actor:parseFloat(document.querySelector('.action-actor')?.style.left)
+    placed:[...document.querySelectorAll('.action-placed')].map(node=>{const actor=document.querySelector('.action-actor').getBoundingClientRect();const item=node.getBoundingClientRect();return {key:node.dataset.key,src:node.getAttribute('src'),overlap:actor.left<item.right&&actor.right>item.left&&actor.top<item.bottom&&actor.bottom>item.top}}),
+    actor:parseFloat(document.querySelector('.action-actor')?.style.left),
+    actorSrc:document.querySelector('.action-actor')?.getAttribute('src')
   }))()`);
   const count = ADVENTURES.length;
   await command('Emulation.setDeviceMetricsOverride', { width: 800, height: 1280, deviceScaleFactor: 1, mobile: true });
@@ -87,7 +89,7 @@ try {
     await evaluate(`document.querySelector('[data-action=adventure-choose][data-choice="${choice}"]').click()`);
     await until(() => evaluate("document.querySelector('[data-action=adventure-record]') != null"));
     assert.equal(await evaluate("document.querySelector('[data-action=adventure-next]') == null"), true, '說話前不能前進');
-    if (step === 0 && route === 0) {
+    if (step === 0 && route === 0 && layout === '直向') {
       await evaluate(`(() => { const proto=AudioContext.prototype; proto.__bathGetData ||= proto.createAnalyser; proto.createAnalyser=function(...args){const analyser=proto.__bathGetData.apply(this,args);const read=analyser.getByteTimeDomainData.bind(analyser);analyser.getByteTimeDomainData=(array)=>window.__bathSilent?array.fill(128):read(array);return analyser};window.__bathSilent=true; })()`);
       await evaluate("document.querySelector('[data-action=adventure-record]').click()");
       await until(() => evaluate("document.querySelector('[data-action=adventure-stop]') != null"));
@@ -97,6 +99,9 @@ try {
       assert.equal(await evaluate("document.querySelector('[data-action=adventure-next]') == null"), true, '無聲錄音不可前進');
       assert.equal((await stage()).actor, before.actor, '無聲時角色保持原位');
       await screenshot('03_無聲停在原地');
+      const quiet = await stage();
+      assert.equal(quiet.actorSrc, mission.mascot, '無聲時角色不開始洗澡動作');
+      assert.equal(quiet.placed.length, 0, '無聲時用品不會到角色手邊');
       await evaluate('window.__bathSilent=false');
     }
     await evaluate("document.querySelector('[data-action=adventure-record]').click()");
@@ -106,9 +111,11 @@ try {
     await until(() => evaluate("document.querySelector('[data-action=adventure-next]') != null"), 20000);
     const after = await stage();
     assert.ok(after.placed.some(item => item.src === image), `第 ${step + 1} 步所選物品要留在場景`);
-    assert.notEqual(after.actor, before.actor, `第 ${step + 1} 步收音後角色要移動`);
+    assert.deepEqual(after.placed.map(item => item.key).sort(), [['bath-wash'],['bath-rinse'],['bath-towel']][step], `第 ${step + 1} 步只留當下成果，用過的工具回到場景`);
+    assert.ok(after.actorSrc.endsWith(['bath_wash_pose.png','bath_rinse_pose.png','bath_dry_pose.png'][step]), `第 ${step + 1} 步要顯示小河馬的動作姿勢`);
+    assert.equal(after.placed.find(item => item.key === ['bath-wash','bath-rinse','bath-towel'][step])?.overlap, true, `第 ${step + 1} 步用品要到小河馬手邊`);
     assert.ok(await evaluate("document.querySelector('.adventure-result')?.textContent.length > 0"), '完成後要顯示鼓勵');
-    await screenshot(`路線${route + 1}_第${step + 1}步完成`);
+    await screenshot(`${layout}_路線${route + 1}_第${step + 1}步完成`);
     await evaluate("document.querySelector('[data-action=adventure-next]').click()");
   };
 
@@ -120,23 +127,38 @@ try {
     for (let step = 0; step < 3; step++) await play(step, choices[step], route);
     await until(() => evaluate("document.querySelector('.adventure-finish') != null"));
     assert.ok(await evaluate("document.querySelector('.adventure-finish').textContent.includes('澡洗好了，真棒！')"));
-    await screenshot(`路線${route + 1}_完成`);
+    await screenshot(`${layout}_路線${route + 1}_完成`);
+  }
+  layout = '橫向';
+  await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  await evaluate("document.querySelector('[data-action=adventures]').click()");
+  await until(() => evaluate("document.querySelector('[data-mission=bath_routine]') != null"));
+  await evaluate("document.querySelector('[data-mission=bath_routine]').click()");
+  await until(() => evaluate("document.querySelector('.action-stage[data-mission=bath_routine]') != null"));
+  await screenshot('橫向_浴室開場');
+  for (const [route, choices] of [[0, [0, 0, 0]], [1, [1, 1, 1]]]) {
+    if (route) {
+      await evaluate("document.querySelector('[data-action=adventure-replay]').click()");
+      await until(() => evaluate("document.querySelectorAll('[data-action=adventure-choose]').length === 2"));
+    }
+    for (let step = 0; step < 3; step++) await play(step, choices[step], route);
+    await until(() => evaluate("document.querySelector('.adventure-finish') != null"));
+    await screenshot(`橫向_路線${route + 1}_完成`);
   }
   const saved = await evaluate(`(async()=>{const db=await new Promise((ok,fail)=>{const r=indexedDB.open('talk-adventure-v3');r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error)});const rows=await new Promise((ok,fail)=>{const r=db.transaction('records','readonly').objectStore('records').getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error)});return rows.filter(row=>row.missionId==='bath_routine').length})()`);
-  assert.equal(saved, 6, '六次有聲選擇都要保存');
+  assert.equal(saved, 12, '直橫兩條路線的十二次有聲選擇都要保存');
 
-  await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await evaluate("document.querySelector('[data-action=adventures]').click()");
   await until(() => evaluate("document.querySelector('[data-mission=bath_routine]') != null"));
   await evaluate("document.querySelector('[data-mission=bath_routine]').click()");
   await until(() => evaluate("document.querySelector('.action-stage') != null"));
   assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth + 1'), false, '橫向平板不可水平溢出');
-  await screenshot('平板橫向');
+  await screenshot('橫向_選擇畫面');
 
   const sw = await readFile(join(root, 'sw.js'), 'utf8');
   const cacheName = sw.match(/const CACHE = '([^']+)'/)[1];
   await until(() => evaluate('navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller)'), 60000);
-  assert.ok(await evaluate(`(async()=>{const c=await caches.open(${JSON.stringify(cacheName)});return (await Promise.all(['adventure_bath.js','img/adventure_actions/bath_bg.webp','img/adventure_actions/bath_scene.webp','img/adventure_actions/bath_rinse_cup.png','img/adventure_actions/bath_towel_purple.png','img/bath/mascot.webp','img/bath/c03.webp','img/bath/c04.webp'].map(path=>c.match(path)))).every(Boolean)})()`), '洗澡冒險程式與專屬圖片都要進離線快取');
+  assert.ok(await evaluate(`(async()=>{const c=await caches.open(${JSON.stringify(cacheName)});return (await Promise.all(['adventure_bath.js','img/adventure_actions/bath_bg.webp','img/adventure_actions/bath_scene.webp','img/adventure_actions/bath_rinse_cup.png','img/adventure_actions/bath_towel_purple.png','img/adventure_actions/bath_wash_pose.png','img/adventure_actions/bath_rinse_pose.png','img/adventure_actions/bath_dry_pose.png','img/bath/mascot.webp','img/bath/c03.webp','img/bath/c04.webp'].map(path=>c.match(path)))).every(Boolean)})()`), '洗澡冒險程式與專屬圖片都要進離線快取');
   await command('Network.enable');
   await command('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
   await command('Page.reload', { ignoreCache: true });

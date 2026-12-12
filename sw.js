@@ -5,8 +5,9 @@ const images = themes.flatMap(theme => [
   `img/${theme}/mascot.webp`, `img/${theme}/bg.webp`, `img/${theme}/scene.webp`
 ]);
 const ASSETS = ['.', 'index.html', 'styles.css', 'app.js', 'core.js', 'game.js', 'adventure.js', 'adventure_data.js', 'adventure_library.js', 'adventure_store.js', 'adventure_park.js', 'adventure_market.js', 'adventure_rain.js', 'adventure_barber.js', 'adventure_restaurant.js', 'adventure_school.js', 'adventure_restroom.js', 'adventure_elevator.js', 'adventure_dentist.js', 'adventure_dishes.js', 'adventure_bedtime.js', 'adventure_tidy_room.js', 'adventure_laundry.js', 'adventure_bath.js', 'adventure_scene.js', 'storage.js', 'zip.js', 'pinyin.js',
-  'adventure_bath.js', 'img/adventure_actions/bath_bg.webp', 'img/adventure_actions/bath_scene.webp',
+  'img/adventure_actions/bath_bg.webp', 'img/adventure_actions/bath_scene.webp',
   'img/adventure_actions/bath_rinse_cup.png', 'img/adventure_actions/bath_towel_purple.png',
+  'img/adventure_actions/bath_wash_pose.png', 'img/adventure_actions/bath_rinse_pose.png', 'img/adventure_actions/bath_dry_pose.png',
   'img/tidy_room/toy_car.png', 'img/tidy_room/toy_blocks.png', 'img/tidy_room/toy_shelf.svg',
   'img/adventure_actions/backpack_bg.webp', 'img/adventure_actions/backpack_open.webp', 'img/adventure_actions/turtle_friend.webp',
   'img/adventure_actions/breakfast_counter.webp', 'img/adventure_actions/breakfast_hippo.webp', 'img/adventure_actions/breakfast_plate.svg',
