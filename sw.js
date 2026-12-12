@@ -1,10 +1,10 @@
-const CACHE = 'talk-adventure-v3-61';
+const CACHE = 'talk-adventure-v3-62';
 const themes = ['space', 'zoo', 'sweets', 'transport', 'home', 'market', 'body', 'kitchen', 'hospital', 'park', 'restaurant', 'school', 'birthday', 'weather', 'nightmarket', 'clothes', 'store', 'beach', 'bath', 'library', 'barber', 'metro', 'farm', 'newyear', 'restroom', 'laundry', 'breakfast', 'camping', 'bedtime', 'backpack', 'insects', 'dentist', 'after_school', 'tidy_room', 'dishes', 'fire', 'friends', 'elevator', 'plant'];
 const images = themes.flatMap(theme => [
   ...Array.from({ length: 15 }, (_, i) => `img/${theme}/c${String(i + 1).padStart(2, '0')}.webp`),
   `img/${theme}/mascot.webp`, `img/${theme}/bg.webp`, `img/${theme}/scene.webp`
 ]);
-const ASSETS = ['.', 'index.html', 'styles.css', 'app.js', 'core.js', 'game.js', 'adventure.js', 'adventure_data.js', 'adventure_library.js', 'adventure_store.js', 'adventure_park.js', 'adventure_market.js', 'adventure_rain.js', 'adventure_barber.js', 'adventure_restaurant.js', 'adventure_school.js', 'adventure_restroom.js', 'adventure_elevator.js', 'adventure_dentist.js', 'adventure_dishes.js', 'adventure_scene.js', 'storage.js', 'zip.js', 'pinyin.js',
+const ASSETS = ['.', 'index.html', 'styles.css', 'app.js', 'core.js', 'game.js', 'adventure.js', 'adventure_data.js', 'adventure_library.js', 'adventure_store.js', 'adventure_park.js', 'adventure_market.js', 'adventure_rain.js', 'adventure_barber.js', 'adventure_restaurant.js', 'adventure_school.js', 'adventure_restroom.js', 'adventure_elevator.js', 'adventure_dentist.js', 'adventure_dishes.js', 'adventure_bedtime.js', 'adventure_scene.js', 'storage.js', 'zip.js', 'pinyin.js',
   'img/adventure_actions/backpack_bg.webp', 'img/adventure_actions/backpack_open.webp', 'img/adventure_actions/turtle_friend.webp',
   'img/adventure_actions/breakfast_counter.webp', 'img/adventure_actions/breakfast_hippo.webp', 'img/adventure_actions/breakfast_plate.svg',
   'img/adventure_actions/bus_interior.webp', 'img/adventure_actions/bus_passenger.webp', 'img/adventure_actions/bus_coins.svg',
@@ -25,6 +25,7 @@ const ASSETS = ['.', 'index.html', 'styles.css', 'app.js', 'core.js', 'game.js',
   'img/adventure_actions/restroom_hallway.webp', 'img/adventure_actions/restroom_stalls.webp', 'img/adventure_actions/restroom_toilet_button.webp', 'img/adventure_actions/restroom_toilet_handle.webp', 'img/adventure_actions/restroom_flush_button.webp', 'img/adventure_actions/restroom_flush_handle.webp', 'img/adventure_actions/restroom_button_press.webp', 'img/adventure_actions/restroom_handle_pull.webp', 'img/adventure_actions/restroom_caregiver.webp',
   'img/adventure_actions/dentist_child_seated.png', 'img/adventure_actions/dentist_child_bib.png', 'img/adventure_actions/dentist_exam_light.png', 'img/adventure_actions/dentist_mirror_doctor.png',
   'img/adventure_actions/dishes_kitchen.png', 'img/adventure_actions/dishes_cleared.png', 'img/adventure_actions/dishes_clean.png', 'img/adventure_actions/dishes_towel.svg', 'img/adventure_actions/dishes_basket.svg',
+  'img/bedtime/actions/brush.png', 'img/bedtime/actions/wash.png', 'img/bedtime/actions/pajamas.png', 'img/bedtime/actions/story.png', 'img/bedtime/actions/blanket.png', 'img/bedtime/actions/plush.png',
   'data/talk_data.js', 'data/zhuyin.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', ...images];
 self.addEventListener('install', event => {
   // cache:'reload' 繞過瀏覽器暫存，確保更新版本時抓到的是最新檔案
