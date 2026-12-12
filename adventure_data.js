@@ -13,6 +13,7 @@ import { DENTIST_ADVENTURES } from './adventure_dentist.js';
 import { DISHES_ADVENTURE } from './adventure_dishes.js';
 import { BEDTIME_ADVENTURE } from './adventure_bedtime.js';
 import { TIDY_ROOM_ADVENTURE } from './adventure_tidy_room.js';
+import { LAUNDRY_ADVENTURE } from './adventure_laundry.js';
 const card = (theme, number) => `img/${theme}/c${String(number).padStart(2, '0')}.webp`;
 
 export const ADVENTURES = [
@@ -130,13 +131,17 @@ export const ADVENTURES = [
   ...DENTIST_ADVENTURES,
   DISHES_ADVENTURE,
   BEDTIME_ADVENTURE,
-  TIDY_ROOM_ADVENTURE
+  TIDY_ROOM_ADVENTURE,
+  LAUNDRY_ADVENTURE
 ];
 
 export function resolveAdventureEffect(mission, state, effect) {
   if (!effect) return null;
   const resolved = { ...effect };
   if (effect.sprite === '$firstToy') resolved.sprite = mission.steps[0].choices[state.choices[0]].image;
+  if (mission.id === 'laundry_day' && effect.sprite === '$laundryFolded') {
+    resolved.sprite = `img/adventure_actions/laundry_folded_${state.choices[0] === 0 ? 'red' : 'navy'}.png`;
+  }
   if (effect.destination === '$previousDestination') {
     resolved.destination = mission.steps[state.step - 1].choices[state.choices[state.step - 1]].effect.destination;
   }
