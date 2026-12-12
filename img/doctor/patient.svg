@@ -1,0 +1,20 @@
+<!-- 建立日期：2026-12-12。看診用原創病童：深棕短髮、藍上衣、黃短褲；全程為同一個孩子。 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+  <ellipse cx="253" cy="459" rx="210" ry="20" fill="#314a57" opacity=".16"/>
+  <path d="M53 333v99h30v-65h345v65h30v-99" fill="#c6d7d5" stroke="#708d91" stroke-width="10" stroke-linejoin="round"/>
+  <rect x="28" y="275" width="444" height="82" rx="26" fill="#f9ffff" stroke="#708d91" stroke-width="10"/>
+  <path d="M42 294h416v30H42z" fill="#8ec8d5"/>
+  <path d="M398 253h91v22h-91z" fill="#e8c789" stroke="#9a7650" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M408 275v68m69-68v68" stroke="#9a7650" stroke-width="9" stroke-linecap="round"/>
+  <path d="M197 233q-28 10-45 0-16-10-9-22 8-12 21-2 12 8 37-4M309 233q26 10 43-1 15-9 8-21-8-12-21-2-11 9-34-4" fill="#ffd0a6" stroke="#9a5a49" stroke-width="9" stroke-linecap="round"/>
+  <path d="M202 211q49-24 102 0l14 58q-52 30-129 0z" fill="#49a8c1" stroke="#315f7c" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M202 258q53 27 104 0l27 42q-17 31-49 26l-32-16-37 17q-31 4-48-27z" fill="#efb64e" stroke="#ad7838" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M188 302q18 20 43 7l-3 76q-1 22-20 23l-24-2q-18-2-16-19l8-65zM302 302q-18 20-43 7l4 76q1 22 20 23l24-2q18-2 16-19l-9-65z" fill="#ffd0a6" stroke="#9a5a49" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M177 387q24-8 46 1 15 7 10 20-4 12-19 13h-45q-18-3-16-16 2-12 24-18M282 388q23-9 44 2 16 9 10 21-6 12-20 12h-44q-18-4-14-17 3-11 24-18" fill="#4c86a8" stroke="#315f7c" stroke-width="9" stroke-linejoin="round"/>
+  <circle cx="254" cy="126" r="83" fill="#ffd3ad" stroke="#9a5a49" stroke-width="9"/>
+  <path d="M174 126q-6-65 39-82 17-36 66-22 48 12 55 59 17 26 4 59-10-29-30-41-29 12-56 4-28-7-47-27-8 30-31 50z" fill="#493d42" stroke="#302e39" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M198 126q17-17 37 0M272 126q17-17 37 0" fill="none" stroke="#513c3a" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="222" cy="145" rx="8" ry="12" fill="#31475a"/><ellipse cx="295" cy="145" rx="8" ry="12" fill="#31475a"/>
+  <circle cx="199" cy="164" r="12" fill="#f29b93" opacity=".75"/><circle cx="322" cy="164" r="12" fill="#f29b93" opacity=".75"/>
+  <path d="M239 176q14 14 28 0" fill="none" stroke="#9a4e52" stroke-width="7" stroke-linecap="round"/>
+</svg>

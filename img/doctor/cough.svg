@@ -1,0 +1,5 @@
+<!-- 建立日期：2026-12-12。無文字的咳嗽氣流提示圖。 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <path d="M24 48q22-18 42 0M18 78q28-19 55 0M26 108q22-18 43 0" fill="none" stroke="#49a8c1" stroke-width="13" stroke-linecap="round"/>
+  <circle cx="112" cy="48" r="8" fill="#f4bd58"/><circle cx="132" cy="78" r="6" fill="#f4bd58"/><circle cx="108" cy="108" r="9" fill="#f4bd58"/>
+</svg>

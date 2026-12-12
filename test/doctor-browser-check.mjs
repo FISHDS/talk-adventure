@@ -40,13 +40,16 @@ try {
     await evaluate("document.querySelector('[data-action=adventure-stop]').click()");
     await until(() => evaluate("document.querySelector('[data-action=adventure-next]') != null"));
     assert.ok(await evaluate("document.querySelector('.adventure-result')?.textContent.trim().length > 0"), '完成後顯示鼓勵');
-    const stage = await evaluate("({destination:document.querySelector('.action-destination')?.src||'',placed:[...document.querySelectorAll('.action-placed')].map(n=>n.src),actor:document.querySelector('.action-actor')?.src})");
+    const stage = await evaluate("({destination:document.querySelector('.action-destination')?.src||'',placed:[...document.querySelectorAll('.action-placed')].map(n=>({key:n.dataset.key,src:n.src})),overlay:[...document.querySelectorAll('.action-overlay')].map(n=>n.src),actor:document.querySelector('.action-actor')?.src})");
     assert.ok(stage.actor.endsWith('/img/hospital/mascot.webp'), '各步都是同一隻小綿羊醫生');
-    if (step === 0) assert.ok(stage.placed.some(src => src.endsWith(choice === 0 ? '/c05.webp' : '/c03.webp')), '所選檢查工具留在診間');
-    if (step === 1) assert.ok(stage.destination.endsWith(choice === 0 ? '/c07.webp' : '/c08.webp'), '畫面呈現孩子說出的身體感覺');
-    if (step === 2) assert.ok(stage.destination.endsWith(choice === 0 ? '/c04.webp' : '/c12.webp'), '休息方式依選擇改變');
-    if (step === 0) await screenshot('02_檢查工具留在診間');
-    if (step === 2) await screenshot('03_看診後休息');
+    assert.ok(stage.destination.endsWith('/img/doctor/patient.svg'), '同一位病童始終留在診間');
+    if (step === 0) assert.ok(stage.placed.some(item => item.key === 'doctor-symptom' && item.src.endsWith(choice === 0 ? '/cough.svg' : '/nose_drop.svg')), '醫生靠近病童，症狀結果留在孩子身邊');
+    if (step === 1) assert.ok(stage.placed.some(item => item.key === 'doctor-check' && item.src.endsWith(choice === 0 ? '/c05.webp' : '/c03.webp')), '醫生把所選工具帶到病童身邊');
+    if (step === 2 && choice === 0) assert.ok(stage.destination.endsWith('/patient_drinking.svg'), '同一位病童拿杯喝水');
+    if (step === 2 && choice === 1) assert.ok(stage.destination.endsWith('/patient_resting.svg'), '同一位病童躺在床上蓋被休息');
+    if (step === 0) await screenshot(choice === 0 ? '01_病童說出咳嗽' : '04_病童說出鼻水');
+    if (step === 1) await screenshot(choice === 0 ? '02_醫生量體溫' : '05_醫生聽心跳');
+    if (step === 2) await screenshot(choice === 0 ? '03_病床旁喝水' : '06_病童蓋被休息');
     await evaluate("document.querySelector('[data-action=adventure-next]').click()");
   };
   await command('Emulation.setDeviceMetricsOverride', { width: 800, height: 1280, deviceScaleFactor: 1, mobile: true });
@@ -56,11 +59,15 @@ try {
   await evaluate("document.querySelector('[data-mission=doctor_visit]').click()");
   await until(() => evaluate("document.querySelector('.action-stage[data-mission=doctor_visit]') != null"));
   await screenshot('00_看醫生選關直式');
-  for (let step = 0; step < 3; step++) await record(step, step % 2);
+  for (let step = 0; step < 3; step++) await record(step, 0);
   await until(() => evaluate("document.querySelector('.adventure-finish') != null"));
   assert.ok(await evaluate("document.querySelector('.adventure-finish').textContent.includes('看診完成')"));
+  await evaluate("document.querySelector('[data-action=adventure-replay]').click()");
+  await until(() => evaluate("document.querySelectorAll('[data-action=adventure-choose]').length === 2"));
+  for (let step = 0; step < 3; step++) await record(step, 1);
+  await until(() => evaluate("document.querySelector('.adventure-finish') != null"));
   const saved = await evaluate(`(async()=>{const db=await new Promise((ok,fail)=>{const r=indexedDB.open('talk-adventure-v3');r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error)});const get=n=>new Promise((ok,fail)=>{const r=db.transaction(n,'readonly').objectStore(n).getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error)});const [records,audios]=await Promise.all([get('records'),get('audio')]);return {count:records.filter(x=>x.missionId==='doctor_visit').length,bytes:audios.reduce((s,x)=>s+(x.blob?.size||0),0)}})()`);
-  assert.equal(saved.count, 3, '三個選擇皆有錄音紀錄'); assert.ok(saved.bytes > 0, 'Chrome 假麥克風確實錄到聲音');
+  assert.equal(saved.count, 6, '兩條路徑的六個選擇皆有錄音紀錄'); assert.ok(saved.bytes > 0, 'Chrome 假麥克風確實錄到聲音');
   await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await evaluate("document.querySelector('[data-action=adventures]').click()");
   await until(() => evaluate(`document.querySelectorAll('.adventure-tile').length === ${ADVENTURES.length}`));
@@ -68,8 +75,8 @@ try {
   await until(() => evaluate("document.querySelector('.action-stage[data-mission=doctor_visit]') != null"));
   assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth + 1'), false, '橫向沒有超出畫面');
   await screenshot('04_橫式平板');
-  await until(() => evaluate("navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller)"), 60000);
-  assert.ok(await evaluate("(async()=>{const c=await caches.open('talk-adventure-v3-63');return !!await c.match('adventure_doctor.js')&&!!await c.match('img/hospital/mascot.webp')})()"), '冒險資料和角色圖已離線快取');
+  await until(() => evaluate("navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller)"), 120000);
+  assert.ok(await evaluate("(async()=>{const c=await caches.open('talk-adventure-v3-65');const paths=['adventure_doctor.js','img/hospital/mascot.webp','img/doctor/patient.svg','img/doctor/patient_drinking.svg','img/doctor/patient_resting.svg','img/doctor/cough.svg','img/doctor/nose_drop.svg','img/doctor/water.svg','img/doctor/blanket.svg'];return (await Promise.all(paths.map(p=>c.match(p)))).every(Boolean)})()"), '冒險資料、病童與動作圖已離線快取');
   await command('Network.enable'); await command('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 }); await command('Page.reload', { ignoreCache: true });
   await until(() => evaluate("document.querySelector('[data-action=adventures]') != null"));
   await evaluate("document.querySelector('[data-action=adventures]').click()"); await until(() => evaluate(`document.querySelectorAll('.adventure-tile').length === ${ADVENTURES.length}`));
@@ -77,5 +84,5 @@ try {
   assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth + 1'), false, '離線直向沒有超出畫面');
   await screenshot('05_離線直式');
   await command('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
-  console.log(`看醫生平板版與假麥克風驗收通過：3 次錄音共 ${saved.bytes} 位元組、亂點無法跳步、三種檢查與照護成果、離線快取成功。預覽：${previewDir}`);
+  console.log(`看醫生平板版與假麥克風驗收通過：兩條流程共 6 次錄音、${saved.bytes} 位元組、亂點無法跳步、同一病童、所有檢查與照護分支及離線快取成功。預覽：${previewDir}`);
 } finally { ws?.close(); chrome.kill(); server.kill(); await wait(400); if (resolve(profile).startsWith(resolve(tmpdir()))) await rm(profile, { recursive: true, force: true, maxRetries: 4, retryDelay: 250 }).catch(() => {}); }

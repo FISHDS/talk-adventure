@@ -1,0 +1,6 @@
+<!-- 建立日期：2026-12-12。無文字的鼻水提示圖。 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <path d="M83 18C71 44 43 70 43 101a40 40 0 0 0 80 0c0-31-28-57-40-83z" fill="#70c9de" stroke="#387f9b" stroke-width="9"/>
+  <path d="M66 105q3 15 15 18" fill="none" stroke="#eaffff" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="32" cy="43" r="8" fill="#f4bd58"/><circle cx="132" cy="52" r="7" fill="#f4bd58"/>
+</svg>

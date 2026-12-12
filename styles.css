@@ -32,6 +32,9 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(32px,5vw,52px);line-height:1.15}h2{fo
 .zy-big{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;font-size:clamp(34px,7vw,52px);font-weight:800;color:#1d4e89;line-height:1.2}
 .zy-big span{white-space:nowrap}
 .adventure-zy{font-family:"DFKai-SB","BiauKai","Kaiti TC",serif}
+.action-stage[data-mission="doctor_visit"] .action-destination{left:69%;top:67%;width:38%;height:82%}
+.action-stage[data-mission="doctor_visit"] .action-placed[data-key="doctor-symptom"]{width:9%;height:13%;filter:drop-shadow(0 3px 3px #3d3a2966)}
+.action-stage[data-mission="doctor_visit"] .action-placed[data-key="doctor-check"]{width:13%;height:21%}
 .hz-small{font-size:18px;color:#8a8f9c;letter-spacing:.3em;margin-top:2px}
 
 
