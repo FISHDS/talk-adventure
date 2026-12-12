@@ -18,6 +18,7 @@ import { BATH_ADVENTURE } from './adventure_bath.js';
 import { DOCTOR_ADVENTURE } from './adventure_doctor.js';
 import { PLANT_WATER_ADVENTURE } from './adventure_plant_water.js';
 import { RECYCLING_ADVENTURE } from './adventure_recycling.js';
+import { FAMILY_SNACK_ADVENTURE } from './adventure_family_snack.js';
 const card = (theme, number) => `img/${theme}/c${String(number).padStart(2, '0')}.webp`;
 
 export const ADVENTURES = [
@@ -140,7 +141,8 @@ export const ADVENTURES = [
   BATH_ADVENTURE,
   DOCTOR_ADVENTURE,
   PLANT_WATER_ADVENTURE,
-  RECYCLING_ADVENTURE
+  RECYCLING_ADVENTURE,
+  FAMILY_SNACK_ADVENTURE
 ];
 
 export function getAdventureStep(mission, state, index = state.step) {

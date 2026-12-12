@@ -102,6 +102,8 @@ button.py-card:active{transform:translateY(3px);box-shadow:0 2px 0 var(--c)}
 .action-destination{z-index:2;left:74%;top:69%;width:26%;height:58%}
 .action-prop{z-index:3;width:18%;height:30%}
 .action-placed{z-index:3;width:12%;height:17%;filter:brightness(.83) drop-shadow(0 3px 2px #2c241b66);animation:adventure-placed .35s ease-out both}
+.action-stage[data-mission="family_snack"] .action-placed[data-key="snack"]{left:32%!important}
+@media (orientation:landscape){.action-stage[data-mission="family_snack"] .action-placed[data-key="snack"]{top:82%!important}}
 .action-stage[data-mission="find_bottle"] .action-placed{width:22%;height:30%}
 .action-stage[data-mission="borrow_toy"] .action-placed{width:18%;height:24%}
 .action-stage[data-mission="breakfast_shop"] .adventure-scene{object-position:center 68%}
