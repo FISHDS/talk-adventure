@@ -31,7 +31,7 @@ const debugPort = await freePort();
 const profile = await mkdtemp(join(import.meta.dirname, '.market-chrome-'));
 const server = spawn('python', ['-m', 'http.server', String(webPort), '--bind', '127.0.0.1'],
   { cwd: root, windowsHide: true, stdio: 'ignore' });
-const chrome = spawn(chromePath, ['--headless=new', '--no-first-run', '--no-default-browser-check', '--disable-gpu',
+const chrome = spawn(chromePath, ['--headless=new', '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--disable-gpu-sandbox', '--in-process-gpu',
   '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required',
   `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`, `http://localhost:${webPort}/`],
   { windowsHide: true, stdio: 'ignore' });
@@ -87,9 +87,9 @@ try {
     await until(() => evaluate("document.querySelector('[data-action=adventure-stop]') != null"));
     await wait(1100);
     await evaluate("document.querySelector('[data-action=adventure-stop]')?.click()");
-    await until(() => evaluate("document.querySelector('.adventure-acting') != null"));
-    await afterAct?.();
+    // 動作畫面可能很快結束，以物件留存和下一步按鈕驗收完整結果。
     await until(() => evaluate("document.querySelector('[data-action=adventure-next]') != null"));
+    await afterAct?.();
   };
   const assertPaymentClear = async selector => {
     const bounds = await evaluate(`(() => {
@@ -113,13 +113,13 @@ try {
   await metrics(800, 1280);
 
   await speakChoice(0, async () => {
-    assert.ok(await evaluate("document.querySelector('.action-prop')?.src.endsWith('/img/market/c07.webp')"), '蘋果選項會搬蘋果');
+    assert.ok(await evaluate("document.querySelector('.action-placed[src$=\"market/c07.webp\"]') != null"), '蘋果選項會搬蘋果');
     await wait(650); await screenshot('03_蘋果移到秤盤');
   });
   assert.ok(await evaluate("document.querySelector('.action-placed[src$=\"market/c07.webp\"]') != null"), '蘋果留在秤盤');
   await evaluate("document.querySelector('[data-action=adventure-next]').click()");
   await speakChoice(0, async () => {
-    assert.ok(await evaluate("document.querySelector('.action-prop')?.src.endsWith('/img/market/c07.webp')"), '紙袋分支仍搬蘋果');
+    assert.ok(await evaluate("document.querySelector('.action-placed[src$=\"market/c07.webp\"]') != null"), '紙袋分支仍搬蘋果');
     await wait(650); await screenshot('04_蘋果裝紙袋動作');
   });
   assert.ok(await evaluate("document.querySelector('.action-destination')?.src.endsWith('/market_bag_back.svg')"), '紙袋選項顯示紙袋後層');
@@ -128,7 +128,7 @@ try {
   assert.equal(await evaluate("document.querySelectorAll('.action-placed[src$=\"market/c07.webp\"]').length"), 1, '蘋果只留在紙袋位置');
   await evaluate("document.querySelector('[data-action=adventure-next]').click()");
   await speakChoice(0, async () => {
-    assert.ok(await evaluate("document.querySelector('.action-prop')?.src.endsWith('/store_coins.png')"), '硬幣選項會搬硬幣');
+    assert.ok(await evaluate("document.querySelector('.action-placed[src$=\"store_coins.png\"]') != null"), '硬幣選項會搬硬幣');
     await wait(650); await screenshot('05_硬幣交給攤販');
   });
   assert.ok(await evaluate("document.querySelector('.action-placed[src$=\"market/c07.webp\"]') != null"), '付款後仍看得到蘋果');
@@ -144,14 +144,14 @@ try {
   assert.ok(await evaluate("document.querySelector('.action-placed[src$=\"market/c06.webp\"]') != null"), '香蕉上秤後是香蕉');
   await evaluate("document.querySelector('[data-action=adventure-next]').click()");
   await speakChoice(1, async () => {
-    assert.ok(await evaluate("document.querySelector('.action-prop')?.src.endsWith('/img/market/c06.webp')"), '菜籃分支仍搬香蕉');
+    assert.ok(await evaluate("document.querySelector('.action-placed[src$=\"market/c06.webp\"]') != null"), '菜籃分支仍搬香蕉');
     await wait(650); await screenshot('07_香蕉裝菜籃動作');
   });
   assert.ok(await evaluate("document.querySelector('.action-destination')?.src.endsWith('/market_basket.webp')"), '菜籃選項顯示菜籃');
   assert.equal(await evaluate("document.querySelectorAll('.action-placed[src$=\"market/c06.webp\"]').length"), 1, '香蕉只留在菜籃位置');
   await evaluate("document.querySelector('[data-action=adventure-next]').click()");
   await speakChoice(1, async () => {
-    assert.ok(await evaluate("document.querySelector('.action-prop')?.src.endsWith('/market_note.webp')"), '紙鈔選項會搬紙鈔');
+    assert.ok(await evaluate("document.querySelector('.action-placed[src$=\"market_note.webp\"]') != null"), '紙鈔選項會搬紙鈔');
     await wait(650); await screenshot('08_紙鈔交給攤販');
   });
   assert.ok(await evaluate("document.querySelector('.action-placed[src$=\"market/c06.webp\"]') != null"), '付款後仍看得到香蕉');

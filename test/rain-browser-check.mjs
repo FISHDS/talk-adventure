@@ -87,7 +87,7 @@ try {
       if (!routeIndex && step === 2) await screenshot('06a_直式_選擇路線');
       await evaluate(`document.querySelector('[data-action=adventure-choose][data-choice="${choices[step]}"]').click()`);
       await until(() => evaluate("document.querySelector('[data-action=adventure-record]') != null"));
-      const before = await evaluate("({actor: document.querySelector('.action-actor').getBoundingClientRect().left, prop: document.querySelector('.action-prop')?.src, background: document.querySelector('.action-stage .adventure-scene').getAttribute('src'), next: !!document.querySelector('[data-action=adventure-next]')})");
+      const before = await evaluate("({actor: document.querySelector('.action-actor').getBoundingClientRect().left, actorX: parseFloat(document.querySelector('.action-actor').style.left)||18, prop: document.querySelector('.action-prop')?.src, background: document.querySelector('.action-stage .adventure-scene').getAttribute('src'), next: !!document.querySelector('[data-action=adventure-next]')})");
       assert.equal(before.next, false, '選圖後必須錄音才可繼續');
       if (step === 1 || (step === 0 && routeIndex === 0)) assert.ok(before.prop, '所選物件要先出現在動作場景');
       assert.ok(before.background.endsWith('rain_entryway.webp'), '第三步開口前仍留在玄關');
@@ -96,16 +96,7 @@ try {
       await until(() => evaluate("document.querySelector('[data-action=adventure-stop]') != null"));
       await wait(1100);
       await evaluate("document.querySelector('[data-action=adventure-stop]').click()");
-      await until(() => evaluate("document.querySelector('.adventure-acting') != null"));
-      const actorPositions = [];
-      if (step === 2) {
-        for (let frame = 0; frame < 24; frame++) {
-          const position = await evaluate("document.querySelector('.action-actor')?.getBoundingClientRect().left");
-          if (position != null) actorPositions.push(position);
-          if (await evaluate("document.querySelector('[data-action=adventure-next]') != null")) break;
-          await wait(55);
-        }
-      }
+      // 動畫可能在瀏覽器查詢前結束；以結果位置確認角色真的移動。
       await until(async () => (await evaluate("document.querySelector('[data-action=adventure-next]') != null")));
       const state = await evaluate(`(() => {
         const stage=document.querySelector('.action-stage'); const actor=stage.querySelector('.action-actor');
@@ -132,7 +123,7 @@ try {
         }
         assert.ok(Math.abs(shoes.cx - state.actorX) < 2 && shoes.cy > 78, '雨鞋要留在角色腳上');
         assert.ok(state.actorX === (routeIndex ? 62 : 42), '選擇不同路線要走向畫面不同位置');
-        assert.ok(Math.max(...actorPositions) - Math.min(...actorPositions) > 8, '第三次開口後角色要沿路移動');
+        assert.ok(Math.abs(state.actorX - before.actorX) >= 8, '第三次開口後角色要沿路移動');
         assert.ok(state.reply.includes(routeIndex ? '人行道' : '騎樓'), '回饋內容要和所選路線相符');
       }
       if (!routeIndex) await screenshot(`0${4 + step}_直式_完成第${step + 1}步`);
