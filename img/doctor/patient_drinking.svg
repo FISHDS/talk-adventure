@@ -17,9 +17,11 @@
   <ellipse cx="222" cy="145" rx="8" ry="12" fill="#31475a"/><ellipse cx="295" cy="145" rx="8" ry="12" fill="#31475a"/>
   <circle cx="199" cy="164" r="12" fill="#f29b93" opacity=".75"/><circle cx="322" cy="164" r="12" fill="#f29b93" opacity=".75"/>
   <path d="M239 176q14 14 28 0" fill="none" stroke="#9a4e52" stroke-width="7" stroke-linecap="round"/>
+  <g transform="translate(-22 20)">
   <path d="M304 225q20-3 27-20l-20-28-18 15 12 15q7 8-1 18z" fill="#49a8c1" stroke="#315f7c" stroke-width="8" stroke-linejoin="round"/>
   <path d="M315 190q-16-12-24-25-7-12 4-19 11-7 20 5l19 23q10 13 1 23-9 10-20-7z" fill="#ffd0a6" stroke="#9a5a49" stroke-width="8" stroke-linejoin="round"/>
   <path d="M286 126h51l-6 56q-1 7-8 7h-24q-7 0-8-7z" fill="#e9fbff" stroke="#4c8296" stroke-width="7" stroke-linejoin="round"/>
   <path d="M291 153h41l-3 28h-35z" fill="#80cee0"/>
   <path d="M291 121h43" stroke="#4c8296" stroke-width="9" stroke-linecap="round"/>
+  </g>
 </svg>

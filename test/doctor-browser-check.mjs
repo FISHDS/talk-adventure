@@ -42,11 +42,12 @@ try {
     assert.ok(await evaluate("document.querySelector('.adventure-result')?.textContent.trim().length > 0"), '完成後顯示鼓勵');
     const stage = await evaluate("({destination:document.querySelector('.action-destination')?.src||'',placed:[...document.querySelectorAll('.action-placed')].map(n=>({key:n.dataset.key,src:n.src})),overlay:[...document.querySelectorAll('.action-overlay')].map(n=>n.src),actor:document.querySelector('.action-actor')?.src})");
     assert.ok(stage.actor.endsWith('/img/hospital/mascot.webp'), '各步都是同一隻小綿羊醫生');
-    assert.ok(stage.destination.endsWith('/img/doctor/patient.svg'), '同一位病童始終留在診間');
+    if (step < 2) assert.ok(stage.destination.endsWith('/img/doctor/patient.svg'), '前兩步由同一病童留在診間');
     if (step === 0) assert.ok(stage.placed.some(item => item.key === 'doctor-symptom' && item.src.endsWith(choice === 0 ? '/cough.svg' : '/nose_drop.svg')), '醫生靠近病童，症狀結果留在孩子身邊');
     if (step === 1) assert.ok(stage.placed.some(item => item.key === 'doctor-check' && item.src.endsWith(choice === 0 ? '/c05.webp' : '/c03.webp')), '醫生把所選工具帶到病童身邊');
     if (step === 2 && choice === 0) assert.ok(stage.destination.endsWith('/patient_drinking.svg'), '同一位病童拿杯喝水');
     if (step === 2 && choice === 1) assert.ok(stage.destination.endsWith('/patient_resting.svg'), '同一位病童躺在床上蓋被休息');
+    if (step === 2) assert.ok(!stage.placed.some(item => item.key === 'doctor-check'), '檢查結束後工具已交還，照護成果保持清楚');
     if (step === 0) await screenshot(choice === 0 ? '01_病童說出咳嗽' : '04_病童說出鼻水');
     if (step === 1) await screenshot(choice === 0 ? '02_醫生量體溫' : '05_醫生聽心跳');
     if (step === 2) await screenshot(choice === 0 ? '03_病床旁喝水' : '06_病童蓋被休息');
