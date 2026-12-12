@@ -49,9 +49,10 @@ export function adventureStageHtml(mission, state, escapeHtml) {
     : mission.id === 'elevator_ride' && state.choices[1] != null
       ? (state.choices[1] === 0 ? 'img/adventure_actions/elevator_hand.png' : 'img/adventure_actions/elevator_near.png')
       : (state.phase === 'acting' ? effect?.actorImage : null) || lastEffect?.actorImage || mission.mascot;
+  const grandmaHidden = mission.id === 'grandma_call' && state.phase !== 'acting' && !lastEffect?.actorImage;
   return `<div class="adventure-stage action-stage" data-kind="${escapeHtml(effect?.kind || '')}" data-mission="${escapeHtml(mission.id)}" data-background="${escapeHtml(background)}" ${route ? `data-route="${route}"` : ''}><img class="adventure-scene" src="${escapeHtml(background)}" alt="${escapeHtml(mission.title)}場景">
     ${destination && !hideDestination ? `<img class="action-destination" src="${escapeHtml(destination)}" style="${point(destinationPoint)}" alt="">` : ''}
-    ${placed}${moving}${overlays}<img class="action-actor" src="${escapeHtml(actorImage)}" ${actorFinal ? `style="${point(actorFinal)}"` : ''} alt="">${title}
+    ${placed}${moving}${overlays}<img class="action-actor" src="${escapeHtml(actorImage)}" ${actorFinal ? `style="${point(actorFinal)}${grandmaHidden ? ';visibility:hidden' : ''}"` : grandmaHidden ? 'style="visibility:hidden"' : ''} alt="">${title}
   </div>`;
 }
 

@@ -99,6 +99,9 @@ button.py-card:active{transform:translateY(3px);box-shadow:0 2px 0 var(--c)}
 .action-actor,.action-destination,.action-prop,.action-placed{position:absolute;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 7px 4px #3d3a2966)}
 .action-overlay{position:absolute;z-index:6;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 7px 4px #3d3a2966)}
 .action-actor{z-index:4;left:18%;top:68%;width:27%;height:63%}
+.action-stage[data-mission="grandma_call"] .action-actor{left:61%!important;top:51%!important;width:15%;height:29%;filter:none}
+.action-stage[data-mission="grandma_call"] .action-placed[data-key="shared"]{left:61%!important;top:54%!important;width:10%;height:16%;z-index:5}
+.action-stage[data-mission="grandma_call"] .action-prop{left:61%!important;top:54%!important;width:10%;height:16%;z-index:5}
 .action-destination{z-index:2;left:74%;top:69%;width:26%;height:58%}
 .action-prop{z-index:3;width:18%;height:30%}
 .action-placed{z-index:3;width:12%;height:17%;filter:brightness(.83) drop-shadow(0 3px 2px #2c241b66);animation:adventure-placed .35s ease-out both}

@@ -6,6 +6,7 @@
     "test": "node --test test/*.test.js",
     "test:doctor-browser": "node test/doctor-browser-check.mjs",
     "test:family-snack-browser": "node test/family-snack-browser-check.mjs",
+    "test:grandma-call-browser": "node test/grandma-call-browser-check.mjs",
     "test:plant-water-browser": "node test/plant-water-browser-check.mjs",
     "test:recycling-browser": "node test/recycling-browser-check.mjs",
     "test:bedtime-browser": "node test/bedtime-browser-check.mjs",
