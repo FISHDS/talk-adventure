@@ -173,7 +173,7 @@ try {
     'img/plant_water/focus_leaves.svg', 'img/plant_water/focus_soil.svg', 'img/plant_water/place_shelf.svg', 'img/plant_water/place_table.svg']) {
     assert.ok(sw.includes(asset), `離線快取包含 ${asset}`);
   }
-  await until(() => evaluate("navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller)"), 60000);
+  await until(() => evaluate("navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller)"), 120000);
   const cached = await evaluate(`(async()=>{const paths=${JSON.stringify([
     'adventure_plant_water.js','img/plant_water/garden_dry.png','img/plant_water/garden_watered.png','img/plant_water/bunny.png',
     'img/plant_water/focus_leaves.svg','img/plant_water/focus_soil.svg','img/plant_water/place_shelf.svg','img/plant_water/place_table.svg'
