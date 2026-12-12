@@ -17,6 +17,7 @@ import { LAUNDRY_ADVENTURE } from './adventure_laundry.js';
 import { BATH_ADVENTURE } from './adventure_bath.js';
 import { DOCTOR_ADVENTURE } from './adventure_doctor.js';
 import { PLANT_WATER_ADVENTURE } from './adventure_plant_water.js';
+import { RECYCLING_ADVENTURE } from './adventure_recycling.js';
 const card = (theme, number) => `img/${theme}/c${String(number).padStart(2, '0')}.webp`;
 
 export const ADVENTURES = [
@@ -138,7 +139,8 @@ export const ADVENTURES = [
   LAUNDRY_ADVENTURE,
   BATH_ADVENTURE,
   DOCTOR_ADVENTURE,
-  PLANT_WATER_ADVENTURE
+  PLANT_WATER_ADVENTURE,
+  RECYCLING_ADVENTURE
 ];
 
 export function resolveAdventureEffect(mission, state, effect) {
@@ -150,6 +152,9 @@ export function resolveAdventureEffect(mission, state, effect) {
   }
   if (mission.id === 'laundry_day' && effect.sprite === '$laundryFolded') {
     resolved.sprite = `img/adventure_actions/laundry_folded_${state.choices[0] === 0 ? 'red' : 'navy'}.png`;
+  }
+  if (mission.id === 'recycling_day' && effect.sprite === '$recycling-item') {
+    resolved.sprite = mission.steps[0].choices[state.choices[0]].effect.sprite;
   }
   if (effect.destination === '$previousDestination') {
     resolved.destination = mission.steps[state.step - 1].choices[state.choices[state.step - 1]].effect.destination;
