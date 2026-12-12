@@ -123,6 +123,7 @@ function renderAdventure() {
   const state = adventure?.state;
   if (!activeMission || !state) { screen = 'adventure-list'; renderAdventureList(); return; }
   const done = state.phase === 'done';
+  const listener = escapeHtml(activeMission.listener || '隊友');
   const step = getAdventureStep(activeMission, state);
   const choice = state.selected == null ? null : step?.choices[state.selected];
   const bubble = state.phase === 'choose'
@@ -137,17 +138,17 @@ function renderAdventure() {
     play = `<div class="adventure-choices">${step.choices.map((item, i) => `<button class="adventure-choice" data-action="adventure-choose" data-choice="${i}">
       <img src="${item.image}" alt=""><div>${adventureZhuyin(item.zhuyin)}<span class="hz-small">${escapeHtml(item.phrase)}</span></div><span class="choice-arrow" aria-hidden="true">→</span></button>`).join('')}</div>`;
   } else if (choice && ['speak', 'starting', 'recording', 'saving'].includes(state.phase)) {
-    const prompt = state.phase === 'recording' ? '我在聽你說…' : state.phase === 'saving' ? '正在收藏你的聲音…' : '說給隊友聽！';
+    const prompt = state.phase === 'recording' ? '我在聽你說…' : state.phase === 'saving' ? '正在收藏你的聲音…' : `說給${listener}聽！`;
     play = `<div class="adventure-say"><img src="${choice.image}" alt="${escapeHtml(choice.label)}">${adventureZhuyin(choice.zhuyin)}<span class="hz-small">${escapeHtml(choice.phrase)}</span>
-      <p>${prompt}</p><div class="adventure-actions">${state.phase === 'speak' ? '<button class="primary adventure-mic" data-action="adventure-record" aria-label="按下開始說話">🎤 說給隊友聽</button>' : ''}
+      <p>${prompt}</p><div class="adventure-actions">${state.phase === 'speak' ? `<button class="primary adventure-mic" data-action="adventure-record" aria-label="按下開始說話">🎤 說給${listener}聽</button>` : ''}
       ${state.phase === 'recording' ? '<button class="primary adventure-mic recording" data-action="adventure-stop">■ 說完了</button>' : ''}
       </div>
-      ${state.micUnavailable ? '<p class="adventure-help">請找大人幫忙開啟麥克風，再說給隊友聽。</p>' : ''}
-      ${state.quietRetry ? '<p class="adventure-help">隊友還在等你說，試著再說一次～</p>' : ''}</div>`;
+      ${state.micUnavailable ? `<p class="adventure-help">請找大人幫忙開啟麥克風，再說給${listener}聽。</p>` : ''}
+      ${state.quietRetry ? `<p class="adventure-help">${listener}還在等你說，試著再說一次～</p>` : ''}</div>`;
   } else if (state.phase === 'result') {
     play = `<div class="adventure-result"><div class="result-spark" aria-hidden="true">✦ ✧ ✦</div><p>${escapeHtml(choice.reply)}</p><button class="primary" data-action="adventure-next">${state.step === activeMission.steps.length - 1 ? '完成任務 ✨' : '繼續冒險 →'}</button></div>`;
   } else if (state.phase === 'acting') {
-    play = '<div class="adventure-acting" role="status">隊友正在照你說的做…</div>';
+    play = `<div class="adventure-acting" role="status">${listener}正在照你說的做…</div>`;
   }
   app.innerHTML = `<div class="row between adventure-top"><button class="secondary small" data-action="adventures">← 換關卡</button><span class="adventure-step">${done ? '任務完成' : `任務 ${state.step + 1} / ${activeMission.steps.length}`}</span></div>
     ${adventureStageHtml(activeMission, state, escapeHtml)}

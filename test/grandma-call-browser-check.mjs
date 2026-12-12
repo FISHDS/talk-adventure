@@ -87,6 +87,8 @@ try {
         await evaluate(`document.querySelector('[data-action=adventure-choose][data-choice="${choices[step]}"]').click()`);
         await until(() => evaluate("document.querySelector('[data-action=adventure-record]') != null"));
         assert.equal(await evaluate("document.querySelector('[data-action=adventure-next]') == null"), true, '選好句子仍需錄音');
+        assert.ok(await evaluate("document.querySelector('.adventure-say')?.textContent.includes('說給阿嬤聽')"), '電話關卡提示說給阿嬤聽');
+        assert.equal(await evaluate("document.querySelector('.adventure-say')?.textContent.includes('隊友')"), false, '電話關卡不顯示泛稱隊友');
         assert.ok(await evaluate("document.querySelector('.adventure-zy')?.textContent.trim().length > 0"), '畫面顯示大注音');
         if (step === 0 && routeIndex === 0) {
           assert.equal(await evaluate("getComputedStyle(document.querySelector('.action-actor')).visibility"), 'hidden', '孩子開口前阿嬤尚未出現');
@@ -102,6 +104,7 @@ try {
           assert.equal(await evaluate("document.querySelector('[data-action=adventure-next]') == null"), true, '無聲錄音仍不能往下');
           assert.equal(await evaluate("getComputedStyle(document.querySelector('.action-actor')).visibility"), 'hidden', '無聲時阿嬤不會接話');
           assert.ok(await evaluate("document.querySelector('.adventure-help')?.textContent.includes('還在等你說')"), '溫和邀請孩子再說一次');
+          assert.ok(await evaluate("document.querySelector('.adventure-help')?.textContent.includes('阿嬤')"), '無聲重說提示仍指向阿嬤');
           await screenshot(`${orientation}_無聲時阿嬤等待`);
           await evaluate('window.__grandmaForceSilent=false');
         }
