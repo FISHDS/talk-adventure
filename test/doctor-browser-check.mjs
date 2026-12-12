@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { ADVENTURES } from '../adventure_data.js';
@@ -77,7 +77,9 @@ try {
   assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth + 1'), false, '橫向沒有超出畫面');
   await screenshot('04_橫式平板');
   await until(() => evaluate("navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller)"), 120000);
-  assert.ok(await evaluate("(async()=>{const c=await caches.open('talk-adventure-v3-65');const paths=['adventure_doctor.js','img/hospital/mascot.webp','img/doctor/patient.svg','img/doctor/patient_drinking.svg','img/doctor/patient_resting.svg','img/doctor/cough.svg','img/doctor/nose_drop.svg','img/doctor/water.svg','img/doctor/blanket.svg'];return (await Promise.all(paths.map(p=>c.match(p)))).every(Boolean)})()"), '冒險資料、病童與動作圖已離線快取');
+  const cacheName = (await readFile(join(root, 'sw.js'), 'utf8')).match(/const CACHE = '([^']+)'/)?.[1];
+  assert.ok(cacheName, '離線快取要有版本名稱');
+  assert.ok(await evaluate(`(async()=>{const c=await caches.open(${JSON.stringify(cacheName)});const paths=['adventure_doctor.js','img/hospital/mascot.webp','img/doctor/patient.svg','img/doctor/patient_drinking.svg','img/doctor/patient_resting.svg','img/doctor/cough.svg','img/doctor/nose_drop.svg','img/doctor/water.svg','img/doctor/blanket.svg'];return (await Promise.all(paths.map(p=>c.match(p)))).every(Boolean)})()`), '冒險資料、病童與動作圖已離線快取');
   await command('Network.enable'); await command('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 }); await command('Page.reload', { ignoreCache: true });
   await until(() => evaluate("document.querySelector('[data-action=adventures]') != null"));
   await evaluate("document.querySelector('[data-action=adventures]').click()"); await until(() => evaluate(`document.querySelectorAll('.adventure-tile').length === ${ADVENTURES.length}`));
