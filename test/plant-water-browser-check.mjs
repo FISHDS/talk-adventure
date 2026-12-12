@@ -83,20 +83,27 @@ try {
         const [plantView, waterChoice, storageChoice] = choices;
         const choice = step === 0 ? plantView : step === 1 ? waterChoice : storageChoice;
         await until(() => evaluate("document.querySelectorAll('[data-action=adventure-choose]').length === 2"));
+        const choiceBounds = await evaluate("(() => { const r=document.querySelector('.adventure-choice')?.getBoundingClientRect(); return r && {top:r.top,bottom:r.bottom,height:r.height}; })()");
+        const viewportHeight = await evaluate('innerHeight');
+        assert.ok(choiceBounds?.height > 0 && choiceBounds.top >= 0 && choiceBounds.bottom <= viewportHeight,
+          `${orientation}選圖按鈕完整可見：${JSON.stringify({ choiceBounds, viewportHeight })}`);
+        const actorBeforeChoice = await evaluate("parseFloat(document.querySelector('.action-actor')?.style.left) || 18");
         await evaluate(`document.querySelector('[data-action=adventure-choose][data-choice="${choice}"]').click()`);
         await until(() => evaluate("document.querySelector('[data-action=adventure-record]') != null"));
         assert.equal(await evaluate("document.querySelector('[data-action=adventure-next]') == null"), true, '選圖後還不能跳過開口說話');
         assert.ok(await evaluate("document.querySelector('.adventure-zy')?.textContent.trim().length > 0"), '畫面顯示大注音');
-        const choiceBounds = await evaluate("(() => { const r=document.querySelector('.adventure-choice')?.getBoundingClientRect(); return r && {top:r.top,bottom:r.bottom,height:r.height}; })()");
-        assert.ok(choiceBounds?.height > 0 && choiceBounds.top >= 0 && choiceBounds.bottom <= innerHeight, `${orientation}選圖按鈕完整可見`);
-        assert.equal(await evaluate("parseFloat(document.querySelector('.action-actor')?.style.left) || 18"), 18, '開口前角色仍在原位');
+        assert.equal(await evaluate("parseFloat(document.querySelector('.action-actor')?.style.left) || 18"), actorBeforeChoice, '開口前角色仍在原位');
         if (shortSilence && routeIndex === 0 && step === 0) {
+          await evaluate('window.__plantForceSilent=true');
           await evaluate("document.querySelector('[data-action=adventure-record]').click()");
           await until(() => evaluate("document.querySelector('[data-action=adventure-stop]') != null"));
+          await wait(1100);
           await evaluate("document.querySelector('[data-action=adventure-stop]').click()");
-          await wait(300);
-          assert.equal(await evaluate("document.querySelector('[data-action=adventure-next]') == null"), true, '無聲短錄音會停在原步驟');
           await until(() => evaluate("document.querySelector('[data-action=adventure-record]') != null"));
+          assert.equal(await evaluate("document.querySelector('[data-action=adventure-next]') == null"), true, '有錄音但沒出聲仍不能跳關');
+          assert.ok(await evaluate("document.querySelector('.adventure-help')?.textContent.includes('還在等你說')"), '無聲時溫和邀請孩子再說一次');
+          await screenshot('00_無聲錄音停在原步驟');
+          await evaluate('window.__plantForceSilent=false');
         }
         await evaluate("document.querySelector('[data-action=adventure-record]').click()");
         await until(() => evaluate("document.querySelector('[data-action=adventure-stop]') != null"));
@@ -138,6 +145,19 @@ try {
 
   await command('Emulation.setDeviceMetricsOverride', { width: 800, height: 1280, deviceScaleFactor: 1, mobile: true });
   await openMission();
+  await evaluate(`(() => {
+    const devices=navigator.mediaDevices;
+    const realGetUserMedia=devices.getUserMedia.bind(devices);
+    window.__plantForceSilent=false;
+    Object.defineProperty(devices,'getUserMedia',{configurable:true,writable:true,value:async constraints=>{
+      if(!window.__plantForceSilent) return realGetUserMedia(constraints);
+      const context=new AudioContext(); await context.resume();
+      const destination=context.createMediaStreamDestination();
+      const oscillator=context.createOscillator(); const gain=context.createGain(); gain.gain.value=0;
+      oscillator.connect(gain).connect(destination); oscillator.start();
+      return destination.stream;
+    }});
+  })()`);
   await screenshot('00_直式_陽台嫩芽開場');
   await runRoutes('直式', true);
   assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth + 1'), false, '直式平板沒有橫向溢出');
@@ -173,7 +193,7 @@ try {
   assert.ok(await evaluate("document.querySelector('.action-stage .adventure-scene')?.naturalWidth > 0"), '離線重新開啟後仍載入澆水場景');
   await screenshot('10_離線重新開啟');
   await command('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1, connectionType: 'wifi' });
-  console.log(`Chrome 驗收通過；直式與橫式各完成 ${routes.length} 條路線，另含無聲阻擋、離線重載；截圖：${previewDir}`);
+  console.log(`Chrome 驗收通過；直式與橫式各完成 ${routes.length} 條路線，另含無聲阻擋與離線重載；截圖：${previewDir}`);
 } finally {
   ws?.close(); chrome.kill(); server.kill(); await wait(250);
   try { await rm(profile, { recursive: true, force: true }); } catch (_) { /* 測試瀏覽器 profile 清理 */ }

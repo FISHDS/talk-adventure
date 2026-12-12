@@ -17,8 +17,8 @@ export const PLANT_WATER_ADVENTURE = {
       { label: '輕噴葉子', phrase: '我用水噴葉子', zhuyin: 'ㄨㄛˇ ㄩㄥˋ ㄕㄨㄟˇ ㄆㄣ ㄧㄝˋ ˙ㄗ', image: plantCard(6), reply: '葉子沾到水了，真棒！', effect: { kind: 'carry', sprite: plantCard(6), from: { x: 77, y: 73 }, to: { x: 57, y: 52 }, key: 'plant-water-tool', keep: true, backgroundDuring: art('garden_dry.png'), background: art('garden_watered.png'), actorFinal: { x: 43, y: 70 } } }
     ] },
     { prompt: '工具放在哪裡？', zhuyin: 'ㄍㄨㄥ ㄐㄩˋ ㄈㄤˋ ㄗㄞˋ ㄋㄚˇ ㄌㄧˇ', choices: [
-      { label: '放回花架', phrase: '我把壺放架上', zhuyin: 'ㄨㄛˇ ㄅㄚˇ ㄏㄨˊ ㄈㄤˋ ㄐㄧㄚˋ ㄕㄤˋ', image: art('place_shelf.svg'), reply: '工具放回花架了，真棒！', effect: { kind: 'carry', sprite: '$plantWaterTool', from: '$plant-water-tool', to: { x: 86, y: 48 }, key: 'plant-water-tool', keep: true, background: art('garden_watered.png'), actorFinal: { x: 69, y: 69 } } },
-      { label: '放在桌邊', phrase: '我把壺放桌邊', zhuyin: 'ㄨㄛˇ ㄅㄚˇ ㄏㄨˊ ㄈㄤˋ ㄓㄨㄛ ㄅㄧㄢ', image: art('place_table.svg'), reply: '工具放在桌邊了，真棒！', effect: { kind: 'carry', sprite: '$plantWaterTool', from: '$plant-water-tool', to: { x: 75, y: 75 }, key: 'plant-water-tool', keep: true, background: art('garden_watered.png'), actorFinal: { x: 61, y: 69 } } }
+      { label: '放回花架', phrase: '我把工具放架上', zhuyin: 'ㄨㄛˇ ㄅㄚˇ ㄍㄨㄥ ㄐㄩˋ ㄈㄤˋ ㄐㄧㄚˋ ㄕㄤˋ', image: art('place_shelf.svg'), reply: '工具放回花架了，真棒！', effect: { kind: 'carry', sprite: '$plantWaterTool', from: '$plant-water-tool', to: { x: 86, y: 48 }, key: 'plant-water-tool', keep: true, background: art('garden_watered.png'), actorFinal: { x: 69, y: 69 } } },
+      { label: '放在桌邊', phrase: '我把工具放桌邊', zhuyin: 'ㄨㄛˇ ㄅㄚˇ ㄍㄨㄥ ㄐㄩˋ ㄈㄤˋ ㄓㄨㄛ ㄅㄧㄢ', image: art('place_table.svg'), reply: '工具放在桌邊了，真棒！', effect: { kind: 'carry', sprite: '$plantWaterTool', from: '$plant-water-tool', to: { x: 75, y: 75 }, key: 'plant-water-tool', keep: true, background: art('garden_watered.png'), actorFinal: { x: 61, y: 69 } } }
     ] }
   ]
 };

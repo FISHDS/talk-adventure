@@ -12,6 +12,7 @@ test('幫植物澆水三步各有兩個短句選擇，說話後才行動', async
   assert.ok(mission);
   assert.equal(mission.steps.length, 3);
   assert.ok(mission.steps.every(step => step.choices.length === 2));
+  assert.deepEqual(mission.steps[2].choices.map(choice => choice.phrase), ['我把工具放架上', '我把工具放桌邊']);
   assert.ok(mission.scene.includes('img/plant_water/'));
   assert.ok(mission.mascot.includes('img/plant_water/'));
   assert.ok(/嫩芽喝到水/.test(mission.end));
