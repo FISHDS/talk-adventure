@@ -126,6 +126,14 @@ button.py-card:active{transform:translateY(3px);box-shadow:0 2px 0 var(--c)}
 .action-stage[data-mission="restaurant_order"] .action-placed[data-key="restaurant-main"]{width:16%;height:24%}
 .action-stage[data-mission="restaurant_order"] .action-placed[data-key="restaurant-drink"]{width:12%;height:20%}
 .action-stage[data-mission="restaurant_order"] .action-placed[data-key="restaurant-extra"]{width:11%;height:17%}
+.action-stage[data-mission="dentist_checkup"] .action-actor{width:20%;height:52%}
+.action-stage[data-mission="dentist_checkup"] .action-destination{width:34%;height:76%}
+.action-stage[data-mission="dentist_checkup"] .action-destination[src*="dentist/c12.webp"]{left:23%!important;top:69%!important;width:22%;height:48%}
+.action-stage[data-mission="dentist_checkup"] .action-destination[src*="dentist/c11.webp"]{left:74%!important;top:69%!important;width:17%;height:40%}
+.action-stage[data-mission="dentist_checkup"] .action-prop{z-index:5;width:18%;height:32%}
+.action-stage[data-mission="dentist_checkup"] .action-placed{z-index:5;width:17%;height:30%}
+.action-stage[data-mission="dentist_checkup"] .action-placed[data-key="dentist-check"]{width:13%;height:23%}
+.action-stage[data-mission="dentist_checkup"] .action-placed[src*="dentist_exam_light.png"]{width:10%;height:18%}
 .action-stage[data-mission="rain_outing"] .action-actor{width:21%;height:54%}
 .action-stage[data-mission="rain_outing"] .action-placed{z-index:5;width:16%;height:27%}
 .action-stage[data-mission="rain_outing"] .action-destination{width:24%;height:22%}

@@ -48,9 +48,12 @@ test('服務生、三種補畫物件與餐廳關卡資料可離線載入', () =>
 });
 
 test('餐廳關卡加入後保留其餘十一個任務', () => {
-  assert.ok(ADVENTURES.length >= 12);
-  assert.deepEqual(ADVENTURES.map(item => item.id).slice(0, 12), [
+  const previousMissions = [
     'find_bottle', 'borrow_toy', 'pack_bag', 'breakfast_shop', 'bus_ride', 'library_borrow',
     'store_run', 'park_play', 'market_fruit', 'rain_outing', 'barber_shop', 'restaurant_order'
-  ]);
+  ];
+  for (const id of [...previousMissions, 'dentist_checkup']) {
+    assert.ok(ADVENTURES.some(item => item.id === id), `保留生活任務 ${id}`);
+  }
+  assert.equal(new Set(ADVENTURES.map(item => item.id)).size, ADVENTURES.length, '關卡代號不可重複');
 });
