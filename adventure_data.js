@@ -143,6 +143,12 @@ export const ADVENTURES = [
   RECYCLING_ADVENTURE
 ];
 
+export function getAdventureStep(mission, state, index = state.step) {
+  if (index === 0) return mission.steps[0];
+  const branch = mission.branchSteps?.[state.choices?.[0]];
+  return branch?.[index - 1] || mission.steps[index];
+}
+
 export function resolveAdventureEffect(mission, state, effect) {
   if (!effect) return null;
   const resolved = { ...effect };
@@ -155,6 +161,9 @@ export function resolveAdventureEffect(mission, state, effect) {
   }
   if (mission.id === 'recycling_day' && effect.sprite === '$recycling-item') {
     resolved.sprite = mission.steps[0].choices[state.choices[0]].effect.sprite;
+  }
+  if (mission.id === 'recycling_day' && effect.background === '$recycling-destination') {
+    resolved.background = state.choices[0] === 0 ? 'img/recycling/bg_sort.webp' : 'img/recycling/bg_handoff.webp';
   }
   if (effect.destination === '$previousDestination') {
     resolved.destination = mission.steps[state.step - 1].choices[state.choices[state.step - 1]].effect.destination;

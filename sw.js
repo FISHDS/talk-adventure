@@ -32,7 +32,7 @@ const ASSETS = ['.', 'index.html', 'styles.css', 'app.js', 'core.js', 'game.js',
   'img/adventure_actions/dishes_kitchen.png', 'img/adventure_actions/dishes_cleared.png', 'img/adventure_actions/dishes_clean.png', 'img/adventure_actions/dishes_towel.svg', 'img/adventure_actions/dishes_basket.svg',
   'img/doctor/patient.svg', 'img/doctor/patient_drinking.svg', 'img/doctor/patient_resting.svg', 'img/doctor/cough.svg', 'img/doctor/nose_drop.svg', 'img/doctor/water.svg', 'img/doctor/blanket.svg',
   'img/recycling/bg_home.webp', 'img/recycling/bg_sort.webp', 'img/recycling/bg_handoff.webp', 'img/recycling/mascot.webp',
-  'img/recycling/bottle.svg', 'img/recycling/bag.svg', 'img/recycling/bin.svg', 'img/recycling/truck.svg',
+  'img/recycling/bottle.svg', 'img/recycling/bag.svg', 'img/recycling/bin.svg', 'img/recycling/truck.svg', 'img/recycling/family.svg', 'img/recycling/holding_hands.svg',
   'img/bedtime/actions/brush.png', 'img/bedtime/actions/wash.png', 'img/bedtime/actions/pajamas.png', 'img/bedtime/actions/story.png', 'img/bedtime/actions/blanket.png', 'img/bedtime/actions/plush.png',
   'img/adventure_actions/laundry_basin.png', 'img/adventure_actions/laundry_folded_red.png', 'img/adventure_actions/laundry_folded_navy.png',
   'data/talk_data.js', 'data/zhuyin.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', ...images];

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { ADVENTURES } from '../adventure_data.js';
@@ -48,6 +48,15 @@ async function enterMission(browser, width, height) {
 async function recordRoute(browser, route, name) {
   for (let step = 0; step < route.length; step++) {
     await until(() => browser.evaluate("document.querySelectorAll('[data-action=adventure-choose]').length === 2"));
+    const displayedPhrases = await browser.evaluate("[...document.querySelectorAll('[data-action=adventure-choose] .hz-small')].map(n=>n.textContent.trim())");
+    const expectedPhrases = step === 0
+      ? ['我拿寶特瓶', '我拿垃圾袋']
+      : step === 1
+        ? ['我跟爸媽走', '我牽爸媽的手']
+        : route[0] === 0
+          ? ['我放進回收箱', '請爸媽幫忙']
+          : ['我拿給爸媽', '請爸媽幫忙'];
+    assert.deepEqual(displayedPhrases, expectedPhrases, '畫面說法依首步選擇保持合理');
     await browser.evaluate(`document.querySelector('[data-action=adventure-choose][data-choice="${route[step]}"]').click()`);
     assert.equal(await browser.evaluate("document.querySelector('[data-action=adventure-next]') == null"), true, '選擇後仍須錄音');
     await browser.evaluate("document.querySelector('[data-action=adventure-record]').click()");
@@ -55,14 +64,23 @@ async function recordRoute(browser, route, name) {
     await wait(1100);
     await browser.evaluate("document.querySelector('[data-action=adventure-stop]').click()");
     await until(() => browser.evaluate("document.querySelector('[data-action=adventure-next]') != null"));
-    const stepState = await browser.evaluate("({background:document.querySelector('.action-stage')?.dataset.background,placed:[...document.querySelectorAll('.action-placed')].map(n=>({key:n.dataset.key,src:n.getAttribute('src')})),actor:document.querySelector('.action-actor')?.getAttribute('src'),reply:document.querySelector('.adventure-result')?.textContent})");
+    const stepState = await browser.evaluate("({background:document.querySelector('.action-stage')?.dataset.background,placed:[...document.querySelectorAll('.action-placed')].map(n=>({key:n.dataset.key,src:n.getAttribute('src'),style:n.getAttribute('style')})),actor:document.querySelector('.action-actor')?.getAttribute('src'),reply:document.querySelector('.adventure-result')?.textContent})");
     assert.ok(stepState.reply?.includes('真棒') || stepState.reply?.length > 3, '回饋使用鼓勵語');
     assert.ok(stepState.actor?.endsWith('img/recycling/mascot.webp'), '原創夥伴持續陪伴');
     if (step === 0) assert.equal(stepState.placed.at(-1)?.src, route[0] === 0 ? 'img/recycling/bottle.svg' : 'img/recycling/bag.svg');
-    if (step === 1) assert.equal(stepState.background, route[1] === 0 ? 'img/recycling/bg_sort.webp' : 'img/recycling/bg_handoff.webp');
+    if (step === 1) {
+      assert.equal(stepState.background, route[0] === 0 ? 'img/recycling/bg_sort.webp' : 'img/recycling/bg_handoff.webp', '地點跟著首步選擇變化');
+      const expectedWaiting = route[0] === 0 ? 'left:71%;top:62%' : 'left:72%;top:67%';
+      assert.ok(stepState.placed[0].style.includes(expectedWaiting), '第二步物品仍在等待位置');
+      await browser.screenshot(`${name}_第二步等待`);
+    }
     if (step === 2) {
       assert.equal(stepState.placed.length, 1, '所選物件移到完成位置後只留一件');
       assert.ok(stepState.placed.every(item => item.src === (route[0] === 0 ? 'img/recycling/bottle.svg' : 'img/recycling/bag.svg')), '最後保留孩子先選的物品');
+      const expectedFinal = route[0] === 0
+        ? (route[2] === 0 ? 'left:60%;top:81%' : 'left:77%;top:64%')
+        : (route[2] === 0 ? 'left:63%;top:25%' : 'left:54%;top:25%');
+      assert.ok(stepState.placed[0].style.includes(expectedFinal), '物品抵達該路線的回收箱或家長交接位置');
     }
     await browser.screenshot(`${name}_第${step + 1}步`);
     await browser.evaluate("document.querySelector('[data-action=adventure-next]').click()");
@@ -74,12 +92,18 @@ try {
   const browser = await openChrome();
   await enterMission(browser, 800, 1280);
   await browser.screenshot('00_直向開場');
-  await recordRoute(browser, [0, 0, 0], '路線甲_回收');
-  await browser.evaluate("document.querySelector('[data-action=adventure-replay]').click()");
-  await until(() => browser.evaluate("document.querySelectorAll('[data-action=adventure-choose]').length === 2"));
-  await recordRoute(browser, [1, 1, 1], '路線乙_家長陪同倒垃圾');
+  let routeIndex = 0;
+  for (const first of [0, 1]) for (const second of [0, 1]) for (const third of [0, 1]) {
+    const route = [first, second, third];
+    const name = `組合${++routeIndex}_${first === 0 ? '回收' : '倒垃圾'}_陪伴${second}_收尾${third}`;
+    if (routeIndex > 1) {
+      await browser.evaluate("document.querySelector('[data-action=adventure-replay]').click()");
+      await until(() => browser.evaluate("document.querySelectorAll('[data-action=adventure-choose]').length === 2"));
+    }
+    await recordRoute(browser, route, name);
+  }
   const saved = await browser.evaluate(`(async()=>{const db=await new Promise((ok,fail)=>{const r=indexedDB.open('talk-adventure-v3');r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error)});const get=n=>new Promise((ok,fail)=>{const r=db.transaction(n,'readonly').objectStore(n).getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error)});const [records,audios]=await Promise.all([get('records'),get('audio')]);return {count:records.filter(x=>x.missionId==='recycling_day').length,bytes:audios.reduce((sum,row)=>sum+(row.blob?.size||0),0)}})()`);
-  assert.equal(saved.count, 6, '兩路共保存六次錄音紀錄');
+  assert.equal(saved.count, 24, '八種組合共保存二十四次錄音紀錄');
   assert.ok(saved.bytes > 0, 'Chrome 已保存實際錄音檔');
 
   await browser.command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
@@ -91,7 +115,9 @@ try {
   await browser.screenshot('07_橫向開場');
 
   await until(() => browser.evaluate("navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller)"), 120000);
-  assert.equal(await browser.evaluate("(async()=>{const c=await caches.open('talk-adventure-v3-68');const paths=['adventure_recycling.js','img/recycling/bg_home.webp','img/recycling/bg_sort.webp','img/recycling/bg_handoff.webp','img/recycling/mascot.webp','img/recycling/bottle.svg','img/recycling/bag.svg','img/recycling/bin.svg','img/recycling/truck.svg'];return (await Promise.all(paths.map(p=>c.match(p)))).every(Boolean)})()"), true, '關卡程式和所有圖片已快取');
+  const cacheName = (await readFile(join(root, 'sw.js'), 'utf8')).match(/const CACHE = '([^']+)'/)?.[1];
+  assert.ok(cacheName, '離線快取要有版本名稱');
+  assert.equal(await browser.evaluate(`(async()=>{const c=await caches.open(${JSON.stringify(cacheName)});const paths=['adventure_recycling.js','img/recycling/bg_home.webp','img/recycling/bg_sort.webp','img/recycling/bg_handoff.webp','img/recycling/mascot.webp','img/recycling/bottle.svg','img/recycling/bag.svg','img/recycling/bin.svg','img/recycling/truck.svg','img/recycling/family.svg','img/recycling/holding_hands.svg'];return (await Promise.all(paths.map(p=>c.match(p)))).every(Boolean)})()`), true, '關卡程式和所有圖片已快取');
   await browser.command('Network.enable');
   await browser.command('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
   await browser.command('Page.reload', { ignoreCache: true });

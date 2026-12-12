@@ -1,11 +1,11 @@
 // 生活冒險的場景圖層：背景、角色、目的地、正在搬的物品與已留下的成果。
-import { resolveAdventureEffect } from './adventure_data.js';
+import { getAdventureStep, resolveAdventureEffect } from './adventure_data.js';
 
 const point = value => `left:${Number(value.x)}%;top:${Number(value.y)}%`;
 
 export function adventureStageHtml(mission, state, escapeHtml) {
   const title = `<div class="adventure-stage-title"><small>${escapeHtml(mission.kind)}</small><strong>${escapeHtml(mission.title)}</strong></div>`;
-  const step = mission.steps[state.step];
+  const step = getAdventureStep(mission, state);
   const choice = state.selected == null ? null : step?.choices[state.selected];
   if (!mission.stage) {
     const item = state.phase === 'result' && choice

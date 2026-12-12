@@ -4,7 +4,7 @@ import { openStore } from './storage.js';
 import { buildZip } from './zip.js';
 import { THEME_PAGE, findGameWord, gameKey, gameVisual, gameWords, parseName, pinyinScreen, sayText, themePage } from './pinyin.js';
 import { createAdventure } from './adventure.js';
-import { ADVENTURES } from './adventure_data.js';
+import { ADVENTURES, getAdventureStep } from './adventure_data.js';
 import { adventureStageHtml, playAdventureAction } from './adventure_scene.js';
 
 const THEMES = globalThis.TALK_THEMES;
@@ -123,7 +123,7 @@ function renderAdventure() {
   const state = adventure?.state;
   if (!activeMission || !state) { screen = 'adventure-list'; renderAdventureList(); return; }
   const done = state.phase === 'done';
-  const step = activeMission.steps[state.step];
+  const step = getAdventureStep(activeMission, state);
   const choice = state.selected == null ? null : step?.choices[state.selected];
   const bubble = state.phase === 'choose'
     ? `<div class="adventure-bubble question-bubble"><span aria-hidden="true">💬</span><div>${adventureZhuyin(step.zhuyin)}<span class="hz-small">${escapeHtml(step.prompt)}</span></div></div>`
