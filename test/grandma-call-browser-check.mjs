@@ -159,6 +159,7 @@ try {
   })()`);
   await screenshot('直式_接通前手機空畫面');
   await runRoutes('直式', true);
+  assert.ok(await evaluate("performance.getEntriesByType('resource').some(item => item.name.includes('/audio/hsiaochen/') && item.responseEnd > 0)"), 'Chrome 實際載入曉臻音檔');
   assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth + 1'), false, '直式平板沒有橫向溢出');
 
   await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });

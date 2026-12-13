@@ -1,4 +1,6 @@
 import { makePraise, makeRound, matchWord, startCapture } from './core.js';
+import { createVoicePlayer } from './voice_audio.js';
+import { VOICE_AUDIO } from './voice_manifest.js';
 import { createGame } from './game.js';
 import { openStore } from './storage.js';
 import { buildZip } from './zip.js';
@@ -56,20 +58,39 @@ function showMessage(text) {
 function releaseUrls() { for (const url of urls) URL.revokeObjectURL(url); urls = []; }
 function audioUrl(blob) { const url = URL.createObjectURL(blob); urls.push(url); return url; }
 
-function speakText(text) {
+function speakWithDevice(text) {
   if (!('speechSynthesis' in window)) return Promise.resolve();
   return new Promise(resolve => {
     let finished = false;
     const finish = () => { if (finished) return; finished = true; clearTimeout(timer); resolve(); };
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'zh-TW';
-    utterance.rate = .86;
+    utterance.rate = .95;
+    const voices = speechSynthesis.getVoices?.() || [];
+    const hsiaoChen = voices.find(item => /^zh-TW$/i.test(item.lang) && /HsiaoChen|曉臻/i.test(item.name));
+    if (hsiaoChen) utterance.voice = hsiaoChen;
     utterance.onend = finish;
     utterance.onerror = finish;
     const timer = setTimeout(finish, 6000);
     speechSynthesis.cancel();
     speechSynthesis.speak(utterance);
   });
+}
+
+const voicePlayer = createVoicePlayer({
+  manifest: VOICE_AUDIO,
+  makeAudio: src => new Audio(src),
+  fallback: speakWithDevice
+});
+
+function stopSpeaking() {
+  voicePlayer.stop();
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+
+function speakText(text) {
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  return voicePlayer.speak(text);
 }
 
 async function playBlob(blob) {
@@ -298,7 +319,7 @@ async function exportData() {
 
 async function action(button) {
   const type = button.dataset.action;
-  if (type === 'adventures') { adventure?.cancel(); adventure = null; activeMission = null; screen = 'adventure-list'; render(); return; }
+  if (type === 'adventures') { stopSpeaking(); adventure?.cancel(); adventure = null; activeMission = null; screen = 'adventure-list'; render(); return; }
   if (type === 'adventure-start' || type === 'adventure-replay') {
     adventure?.cancel();
     activeMission = type === 'adventure-replay' ? activeMission : ADVENTURES.find(item => item.id === button.dataset.mission);
@@ -311,7 +332,10 @@ async function action(button) {
     return;
   }
   if (type === 'adventure-choose') return adventure?.choose(Number(button.dataset.choice));
-  if (type === 'adventure-record') return adventure?.record();
+  if (type === 'adventure-record') {
+    stopSpeaking();
+    return adventure?.record();
+  }
   if (type === 'adventure-stop') return adventure?.stop();
   if (type === 'adventure-next') return adventure?.next();
   if (type === 'theme') {
@@ -322,7 +346,7 @@ async function action(button) {
     speakText(THEMES[theme].greet);
     return;
   }
-  if (type === 'home') { game?.cancel(); adventure?.cancel(); screen = screen === 'game' && gameSource != null ? 'pinyin' : 'home'; render(); return; }
+  if (type === 'home') { stopSpeaking(); game?.cancel(); adventure?.cancel(); screen = screen === 'game' && gameSource != null ? 'pinyin' : 'home'; render(); return; }
   if (type === 'start') {
     game?.cancel();
     gameSource = null;
@@ -337,7 +361,7 @@ async function action(button) {
   if (type === 'stop') return game.stop();
   if (type === 'retry') return game.retry();
   if (type === 'next') return game.next();
-  if (type === 'pinyin') { game?.cancel(); screen = 'pinyin'; pinyinPage = themePage(theme).items.length ? THEME_PAGE : 0; pySel = {}; render(); return; } // 主題資料缺注音時退回基礎頁
+  if (type === 'pinyin') { stopSpeaking(); game?.cancel(); screen = 'pinyin'; pinyinPage = themePage(theme).items.length ? THEME_PAGE : 0; pySel = {}; render(); return; } // 主題資料缺注音時退回基礎頁
   if (type === 'py-say') {
     const i = Number(button.dataset.i);
     if (pinyinPage === THEME_PAGE) {

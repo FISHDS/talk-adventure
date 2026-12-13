@@ -30,7 +30,8 @@ export function createGame({ theme, words, indexes, speak, capture, save, praise
       state.attempt = 2;
       state.phase = 'intro';
       changed();
-      await speak(`我們再一起說一次好不好？${state.target}！`);
+      await speak('我們再一起說一次好不好？');
+      await speak(state.target);
       state.phase = 'ready';
       changed();
     },
@@ -91,7 +92,12 @@ export function createGame({ theme, words, indexes, speak, capture, save, praise
           state.result = hit ? 'hit' : 'heard';
           state.phase = 'praise';
           changed();
-          await speak(hit ? `你說出${state.target}了！${praise()}` : '我聽到你的聲音了，謝謝你！');
+          if (hit) {
+            await speak(`你說出${state.target}了！`);
+            await speak(praise());
+          } else {
+            await speak('我聽到你的聲音了，謝謝你！');
+          }
         }
       } catch (error) { state.phase = 'ready'; changed(); throw error; } })();
       return stopPromise;

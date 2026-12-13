@@ -1,10 +1,11 @@
-const CACHE = 'talk-adventure-v3-71';
+importScripts('voice_assets.js');
+const CACHE = 'talk-adventure-v3-72';
 const themes = ['space', 'zoo', 'sweets', 'transport', 'home', 'market', 'body', 'kitchen', 'hospital', 'park', 'restaurant', 'school', 'birthday', 'weather', 'nightmarket', 'clothes', 'store', 'beach', 'bath', 'library', 'barber', 'metro', 'farm', 'newyear', 'restroom', 'laundry', 'breakfast', 'camping', 'bedtime', 'backpack', 'insects', 'dentist', 'after_school', 'tidy_room', 'dishes', 'fire', 'friends', 'elevator', 'plant'];
 const images = themes.flatMap(theme => [
   ...Array.from({ length: 15 }, (_, i) => `img/${theme}/c${String(i + 1).padStart(2, '0')}.webp`),
   `img/${theme}/mascot.webp`, `img/${theme}/bg.webp`, `img/${theme}/scene.webp`
 ]);
-const ASSETS = ['.', 'index.html', 'styles.css', 'app.js', 'core.js', 'game.js', 'adventure.js', 'adventure_data.js', 'adventure_library.js', 'adventure_store.js', 'adventure_park.js', 'adventure_market.js', 'adventure_rain.js', 'adventure_barber.js', 'adventure_restaurant.js', 'adventure_school.js', 'adventure_restroom.js', 'adventure_elevator.js', 'adventure_dentist.js', 'adventure_dishes.js', 'adventure_bedtime.js', 'adventure_tidy_room.js', 'adventure_laundry.js', 'adventure_bath.js', 'adventure_doctor.js', 'adventure_plant_water.js', 'adventure_recycling.js', 'adventure_family_snack.js', 'adventure_grandma_call.js', 'adventure_scene.js', 'storage.js', 'zip.js', 'pinyin.js',
+const ASSETS = ['.', 'index.html', 'styles.css', 'app.js', 'core.js', 'game.js', 'adventure.js', 'adventure_data.js', 'adventure_library.js', 'adventure_store.js', 'adventure_park.js', 'adventure_market.js', 'adventure_rain.js', 'adventure_barber.js', 'adventure_restaurant.js', 'adventure_school.js', 'adventure_restroom.js', 'adventure_elevator.js', 'adventure_dentist.js', 'adventure_dishes.js', 'adventure_bedtime.js', 'adventure_tidy_room.js', 'adventure_laundry.js', 'adventure_bath.js', 'adventure_doctor.js', 'adventure_plant_water.js', 'adventure_recycling.js', 'adventure_family_snack.js', 'adventure_grandma_call.js', 'adventure_teacher_help.js', 'adventure_scene.js', 'storage.js', 'zip.js', 'pinyin.js', 'voice_audio.js', 'voice_manifest.js', 'voice_assets.js',
   'img/family_snack/scene.webp', 'img/family_snack/scene_water.webp', 'img/family_snack/scene_milk.webp', 'img/family_snack/caregiver.webp', 'img/family_snack/caregiver_seated.webp', 'img/family_snack/banana.webp', 'img/family_snack/crackers.webp', 'img/family_snack/water.svg', 'img/family_snack/milk.svg',
   'img/grandma_call/scene_waiting.webp', 'img/grandma_call/grandma.png', 'img/grandma_call/grandma_listen.png', 'img/grandma_call/sun_drawing.svg', 'img/grandma_call/blocks.svg', 'img/grandma_call/morning.svg', 'img/grandma_call/noon.svg', 'img/grandma_call/phone_goodbye.svg', 'img/grandma_call/phone_night.svg',
   'img/adventure_actions/bath_bg.webp', 'img/adventure_actions/bath_scene.webp',
@@ -41,7 +42,7 @@ const ASSETS = ['.', 'index.html', 'styles.css', 'app.js', 'core.js', 'game.js',
   'img/recycling/bottle.svg', 'img/recycling/bag.svg', 'img/recycling/bin.svg', 'img/recycling/truck.svg', 'img/recycling/family.svg', 'img/recycling/holding_hands.svg',
   'img/bedtime/actions/brush.png', 'img/bedtime/actions/wash.png', 'img/bedtime/actions/pajamas.png', 'img/bedtime/actions/story.png', 'img/bedtime/actions/blanket.png', 'img/bedtime/actions/plush.png',
   'img/adventure_actions/laundry_basin.png', 'img/adventure_actions/laundry_folded_red.png', 'img/adventure_actions/laundry_folded_navy.png',
-  'data/talk_data.js', 'data/zhuyin.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', ...images];
+  'data/talk_data.js', 'data/zhuyin.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', ...images, ...self.HSIAOCHEN_PRECACHE];
 self.addEventListener('install', event => {
   // cache:'reload' 繞過瀏覽器暫存，確保更新版本時抓到的是最新檔案
   event.waitUntil((async () => {
@@ -59,5 +60,17 @@ self.addEventListener('activate', event => {
 });
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
-  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request)));
+  event.respondWith((async () => {
+    const isVoice = new URL(event.request.url).pathname.includes('/audio/hsiaochen/');
+    // 音訊播放器可能要求部分檔案；完整取得一次，才能可靠地保存供離線播放。
+    const request = isVoice ? new Request(event.request.url, { credentials: 'same-origin' }) : event.request;
+    const cache = await caches.open(CACHE);
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    const response = await fetch(request);
+    if (isVoice && response.status === 200) {
+      await cache.put(request, response.clone());
+    }
+    return response;
+  })());
 });

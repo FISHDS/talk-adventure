@@ -378,8 +378,13 @@ try {
   await evaluate("document.querySelector('[data-action=adventures]').click()");
   await evaluate("document.querySelector('[data-action=home]').click()");
   await until(() => evaluate("document.querySelector('[data-action=start]') != null"));
+  await until(() => evaluate('navigator.serviceWorker.controller != null'), 60000);
+  await evaluate('performance.clearResourceTimings()');
   await evaluate("document.querySelector('[data-action=start]').click()");
   await until(() => evaluate("document.querySelector('[data-action=record]') != null"), 12000);
+  const practiceVoiceUrl = await evaluate("performance.getEntriesByType('resource').find(item => item.name.includes('/audio/hsiaochen/') && item.responseEnd > 0)?.name");
+  assert.ok(practiceVoiceUrl, '跟讀示範也使用曉臻音檔');
+  await until(() => evaluate(`caches.open('talk-adventure-v3-72').then(cache => cache.match(${JSON.stringify(practiceVoiceUrl)}).then(Boolean))`), 30000);
   await evaluate("document.querySelector('[data-action=record]').click()");
   await until(() => evaluate("document.querySelector('[data-action=stop]') != null"));
   await wait(1100);

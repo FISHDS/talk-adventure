@@ -63,7 +63,8 @@ test('說對了：說出他講的詞再稱讚', async () => {
   assert.equal(game.state.phase, 'praise');
   assert.equal(game.state.result, 'hit');
   assert.equal(saved[0].hit, 1);
-  assert.ok(spoken.at(-1).includes('蘋果') && spoken.at(-1).includes('好棒喔！'));
+  assert.ok(spoken.includes('你說出蘋果了！'));
+  assert.equal(spoken.at(-1), '好棒喔！');
 });
 
 test('有出聲但沒聽懂：溫和回應，不說好棒', async () => {
