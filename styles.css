@@ -98,6 +98,11 @@ button.py-card:active{transform:translateY(3px);box-shadow:0 2px 0 var(--c)}
 .action-stage .adventure-stage-title{top:14px;bottom:auto;left:16px;background:#18395799;padding:6px 12px;border-radius:15px}
 .action-actor,.action-destination,.action-prop,.action-placed{position:absolute;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 7px 4px #3d3a2966)}
 .action-overlay{position:absolute;z-index:6;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 7px 4px #3d3a2966)}
+.action-stage[data-mission="teacher_help"] .action-actor{left:78%;top:68%;width:22%;height:60%}
+.action-stage[data-mission="teacher_help"] .action-destination{left:28%;top:70%;width:22%;height:55%}
+.action-stage[data-mission="teacher_help"] .action-prop,.action-stage[data-mission="teacher_help"] .action-placed{width:12%;height:20%}
+.action-stage[data-mission="teacher_help"] .action-overlay{width:15%;height:26%}
+.action-stage[data-mission="teacher_help"] .action-prop[src*="teacher_help_drawer"],.action-stage[data-mission="teacher_help"] .action-placed[data-key="help"][src*="teacher_help_drawer"],.action-stage[data-mission="teacher_help"] .action-overlay[src*="teacher_help_drawer"]{width:22%;height:60%}
 .action-actor{z-index:4;left:18%;top:68%;width:27%;height:63%}
 .action-stage[data-mission="grandma_call"] .action-actor{left:61%!important;top:51%!important;width:15%;height:29%;filter:none}
 .action-stage[data-mission="grandma_call"] .action-placed[data-key="shared"]{left:61%!important;top:54%!important;width:10%;height:16%;z-index:5}

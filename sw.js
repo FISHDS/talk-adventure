@@ -1,4 +1,4 @@
-const CACHE = 'talk-adventure-v3-70';
+const CACHE = 'talk-adventure-v3-71';
 const themes = ['space', 'zoo', 'sweets', 'transport', 'home', 'market', 'body', 'kitchen', 'hospital', 'park', 'restaurant', 'school', 'birthday', 'weather', 'nightmarket', 'clothes', 'store', 'beach', 'bath', 'library', 'barber', 'metro', 'farm', 'newyear', 'restroom', 'laundry', 'breakfast', 'camping', 'bedtime', 'backpack', 'insects', 'dentist', 'after_school', 'tidy_room', 'dishes', 'fire', 'friends', 'elevator', 'plant'];
 const images = themes.flatMap(theme => [
   ...Array.from({ length: 15 }, (_, i) => `img/${theme}/c${String(i + 1).padStart(2, '0')}.webp`),
@@ -29,6 +29,10 @@ const ASSETS = ['.', 'index.html', 'styles.css', 'app.js', 'core.js', 'game.js',
   'img/adventure_actions/elevator_open_cabin.png', 'img/adventure_actions/elevator_closed.png', 'img/adventure_actions/elevator_inside.png', 'img/adventure_actions/elevator_open_up.png', 'img/adventure_actions/elevator_open_down.png', 'img/adventure_actions/elevator_hand.png', 'img/adventure_actions/elevator_near.png', 'img/adventure_actions/elevator_up.svg', 'img/adventure_actions/elevator_down.svg',
   'img/adventure_actions/school_paper_blank.svg', 'img/adventure_actions/school_paper_sun.svg',
   'img/adventure_actions/school_paper_tree.svg', 'img/adventure_actions/school_pencil_box.svg',
+  'adventure_teacher_help.js', 'img/adventure_actions/teacher_help_classroom.png', 'img/adventure_actions/teacher_help_teacher.png', 'img/adventure_actions/teacher_help_child.png',
+  'img/adventure_actions/teacher_help_paper_torn.svg', 'img/adventure_actions/teacher_help_new_paper.svg', 'img/adventure_actions/teacher_help_paper_fixed.svg', 'img/adventure_actions/teacher_help_picture.svg',
+  'img/adventure_actions/teacher_help_drawer.svg', 'img/adventure_actions/teacher_help_drawer_open.svg', 'img/adventure_actions/teacher_help_drawer_tidy.svg',
+  'img/adventure_actions/teacher_help_drawer_closed.svg', 'img/adventure_actions/teacher_help_picture_fixed.svg',
   'img/adventure_actions/restroom_hallway.webp', 'img/adventure_actions/restroom_stalls.webp', 'img/adventure_actions/restroom_toilet_button.webp', 'img/adventure_actions/restroom_toilet_handle.webp', 'img/adventure_actions/restroom_flush_button.webp', 'img/adventure_actions/restroom_flush_handle.webp', 'img/adventure_actions/restroom_button_press.webp', 'img/adventure_actions/restroom_handle_pull.webp', 'img/adventure_actions/restroom_caregiver.webp',
   'img/adventure_actions/dentist_child_seated.png', 'img/adventure_actions/dentist_child_bib.png', 'img/adventure_actions/dentist_exam_light.png', 'img/adventure_actions/dentist_mirror_doctor.png',
   'img/adventure_actions/dishes_kitchen.png', 'img/adventure_actions/dishes_cleared.png', 'img/adventure_actions/dishes_clean.png', 'img/adventure_actions/dishes_towel.svg', 'img/adventure_actions/dishes_basket.svg',

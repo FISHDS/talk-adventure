@@ -20,6 +20,7 @@ import { PLANT_WATER_ADVENTURE } from './adventure_plant_water.js';
 import { RECYCLING_ADVENTURE } from './adventure_recycling.js';
 import { FAMILY_SNACK_ADVENTURE } from './adventure_family_snack.js';
 import { GRANDMA_CALL_ADVENTURE } from './adventure_grandma_call.js';
+import { TEACHER_HELP_ADVENTURE } from './adventure_teacher_help.js';
 const card = (theme, number) => `img/${theme}/c${String(number).padStart(2, '0')}.webp`;
 
 export const ADVENTURES = [
@@ -144,11 +145,14 @@ export const ADVENTURES = [
   PLANT_WATER_ADVENTURE,
   RECYCLING_ADVENTURE,
   FAMILY_SNACK_ADVENTURE,
-  GRANDMA_CALL_ADVENTURE
+  GRANDMA_CALL_ADVENTURE,
+  TEACHER_HELP_ADVENTURE
 ];
 
 export function getAdventureStep(mission, state, index = state.step) {
   if (index === 0) return mission.steps[0];
+  const continuation = mission.continuationSteps?.[state.choices?.[0]]?.[state.choices?.[1]];
+  if (index > 1 && continuation?.[index - 2]) return continuation[index - 2];
   const branch = mission.branchSteps?.[state.choices?.[0]];
   return branch?.[index - 1] || mission.steps[index];
 }
