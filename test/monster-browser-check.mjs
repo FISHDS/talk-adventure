@@ -1,0 +1,232 @@
+// 建立日期：2026-12-25。用真的 Chrome 玩小怪獸：假麥克風播放真的人聲，只有「轉成文字」用模擬的。
+// 分段互不相依，可以同時跑：node test/monster-browser-check.mjs basic｜copy｜party｜morph1｜morph2｜offline｜demo
+import assert from 'node:assert/strict';
+import { spawn, execFileSync } from 'node:child_process';
+import { createServer } from 'node:net';
+import { mkdtemp, rm, mkdir, writeFile } from 'node:fs/promises';
+import { resolve, join } from 'node:path';
+import { FOODS, MONSTER_IMAGES } from '../monster_data.js';
+import { VOICE_AUDIO } from '../voice_manifest.js';
+
+const part = process.argv[2];
+const PARTS = { basic: [], copy: [], offline: [], demo: [], party: ['chili', 'melon', 'ice'], morph1: ['cotton', 'soda', 'pudding'], morph2: ['noodle', 'grape'] };
+assert.ok(PARTS[part], `請指定要跑哪一段：${Object.keys(PARTS).join('、')}`);
+const root = resolve(import.meta.dirname, '..');
+const port = () => new Promise((ok, reject) => {
+  const server = createServer();
+  server.listen(0, '127.0.0.1', () => { const value = server.address().port; server.close(() => ok(value)); });
+  server.on('error', reject);
+});
+const wait = ms => new Promise(ok => setTimeout(ok, ms));
+async function until(fn, label, timeout = 30000) {
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    try { const result = await fn(); if (result) return result; } catch (_) { /* 等畫面 */ }
+    await wait(60);
+  }
+  throw new Error(`等待逾時：${label}`);
+}
+
+const webPort = await port();
+const debugPort = await port();
+const profile = await mkdtemp(join(import.meta.dirname, '.chrome-'));
+// 小小聲的「辣椒」（音量調低到三成），前後留安靜，循環播放
+const wav = join(profile, 'voice.wav');
+execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', join(root, VOICE_AUDIO['辣椒']),
+  '-af', 'volume=0.3,adelay=1500,apad=pad_dur=2.5', '-ar', '48000', '-ac', '1', wav]);
+const server = spawn('python', ['-m', 'http.server', String(webPort), '--bind', '127.0.0.1'], { cwd: root, windowsHide: true, stdio: 'ignore' });
+const chrome = spawn('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', ['--headless=new', '--no-first-run', '--no-default-browser-check',
+  '--disable-gpu', '--in-process-gpu', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-audio-capture=${wav}`,
+  '--autoplay-policy=no-user-gesture-required', `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`, 'about:blank'],
+  { windowsHide: true, stdio: 'ignore' });
+let ws;
+try {
+  const page = await until(async () => (await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json()).find(tab => tab.type === 'page'), 'Chrome');
+  ws = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((ok, reject) => { ws.onopen = ok; ws.onerror = reject; });
+  let nextId = 0;
+  const pending = new Map();
+  const errors = [];
+  ws.onmessage = event => {
+    const message = JSON.parse(event.data);
+    if (message.method === 'Runtime.exceptionThrown') errors.push(message.params.exceptionDetails.exception?.description || message.params.exceptionDetails.text);
+    if (!pending.has(message.id)) return;
+    const { ok, reject } = pending.get(message.id);
+    pending.delete(message.id);
+    message.error ? reject(new Error(message.error.message)) : ok(message.result);
+  };
+  const command = (method, params = {}) => new Promise((ok, reject) => { const id = ++nextId; pending.set(id, { ok, reject }); ws.send(JSON.stringify({ id, method, params })); });
+  const evaluate = async expression => {
+    const result = await command('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true, userGesture: true });
+    if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
+    return result.result.value;
+  };
+  const size = (width, height) => command('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+  const out = process.env.MONSTER_PREVIEW_DIR;
+  const shot = async name => {
+    if (!out) return;
+    await mkdir(out, { recursive: true });
+    const { data } = await command('Page.captureScreenshot', { format: 'png' });
+    await writeFile(join(out, `${name}.png`), Buffer.from(data, 'base64'));
+  };
+  const phase = name => until(() => evaluate(`document.querySelector('.monster-game')?.dataset.phase === '${name}'`), name);
+  const fits = async label => {
+    assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth + 1'), false, `${label}：不能左右溢出`);
+    assert.ok(await evaluate("[...document.querySelectorAll('.monster-food,.monster-modes button,.monster-bubble:not([hidden])')].every(node => { const r = node.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1; })"), `${label}：按鈕和食物都要完整看見`);
+  };
+  await command('Runtime.enable');
+  await command('Page.enable');
+  await command('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+  // 模擬語音轉文字：window.heard() 決定聽到什麼；空字串代表沒聽懂
+  await command('Page.addScriptToEvaluateOnNewDocument', { source: `
+    if (location.protocol === 'http:' && !localStorage.getItem('monster-album')) localStorage.setItem('monster-album', '${JSON.stringify(PARTS[part].length ? FOODS.map(item => item.id).filter(id => !PARTS[part].includes(id)) : [])}');
+    window.heard = () => ''; window.micOpens = 0; window.liveTracks = [];
+    window.SpeechRecognition = window.webkitSpeechRecognition = class {
+      start() {} abort() { this.onend?.(); }
+      stop() { const text = window.heard(); if (text) this.onresult?.({ results: [[{ transcript: text }]] }); this.onend?.(); }
+    };
+    const getMic = navigator.mediaDevices?.getUserMedia.bind(navigator.mediaDevices);
+    if (getMic) navigator.mediaDevices.getUserMedia = async options => { window.micOpens++; const stream = await getMic(options); window.liveTracks.push(...stream.getTracks()); return stream; };` });
+  await size(1280, 800);
+  await until(async () => (await fetch(`http://localhost:${webPort}/index.html`)).ok, '網頁伺服器');
+  await command('Page.navigate', { url: `http://localhost:${webPort}/` });
+  await until(() => evaluate("document.querySelector('[data-action=monster]') != null"), '首頁入口');
+  await wait(600);
+  await shot('01_首頁入口');
+  await evaluate("document.querySelector('[data-action=monster]').click()");
+  await phase('rest');
+  await wait(900);
+  await shot('02_開始');
+  assert.equal(await evaluate(`Promise.all(${JSON.stringify(MONSTER_IMAGES)}.map(src => fetch(src).then(r => r.ok))).then(all => all.every(Boolean))`), true, '圖片都要存在');
+
+  if (part === 'basic') {
+    const food = "[...document.querySelectorAll('.monster-food small')].map(node => node.textContent)";
+    await evaluate(`window.heard = () => ${food}.find(word => !window.done?.includes(word)) || ''; document.querySelector('.monster-start').click()`);
+    await phase('listen');
+    await wait(500);
+    await fits('橫式');
+    await shot('03_聽孩子說');
+    await until(() => evaluate("Number(document.querySelector('.monster-game').style.getPropertyValue('--level')) > .2"), '小小聲也要有反應');
+    await shot('04_出聲時嘴巴張開');
+    await phase('eat');
+    await wait(400);
+    await shot('05_食物飛進嘴巴');
+    await phase('change');
+    assert.equal(await evaluate("document.querySelectorAll('.monster-stamp.got').length"), 1, '變身要收進圖鑑');
+
+    // 聽不懂：先怪耳朵，再請他指；指了就吃
+    await evaluate("window.heard = () => '巴巴巴'");
+    await phase('ear');
+    await wait(250);
+    await fits('耳朵塞住');
+    await shot('06_怪獸耳朵塞住');
+    await phase('point');
+    await wait(300);
+    await size(800, 1280);
+    await wait(300);
+    await fits('直式');
+    await shot('07_直式_用手指');
+    await evaluate("document.querySelector('.monster-food').click()");
+    await phase('change');
+    await size(1280, 800);
+    assert.equal(await evaluate("document.querySelectorAll('.monster-stamp.got').length"), 2);
+
+  }
+  if (PARTS[part].length) {
+    // 每段從快收滿的圖鑑開始，把指定的變身餵出來並拍照
+    const names = Object.fromEntries(FOODS.map(item => [item.id, item.word]));
+    await evaluate(`window.heard = () => { const got = [...document.querySelectorAll('.monster-stamp.got')].map(node => node.dataset.stamp);
+      const button = [...document.querySelectorAll('.monster-food')].find(node => !got.includes(node.dataset.food)) || document.querySelector('.monster-food');
+      return button ? button.querySelector('small').textContent : '鞋子'; }`);
+    await evaluate("document.querySelector('.monster-start').click()");
+    let silly = false;
+    const seen = new Set();
+    let last = '';
+    let partied = false;
+    await until(async () => {
+      const now = await evaluate("({ phase: document.querySelector('.monster-game').dataset.phase, pose: document.querySelector('.monster-game').dataset.pose })");
+      if (now.phase === 'silly-listen' && !silly) { silly = true; await shot('08_怪獸耍笨'); }
+      if (now.phase === 'change' && now.pose !== last) { last = now.pose; seen.add(FOODS.find(item => item.pose === last).id); await wait(650); await shot(`09_變身_${names[FOODS.find(item => item.pose === last).id]}`); }
+      if (now.phase === 'party' && !partied) { partied = true; await wait(700); await shot('10_派對'); }
+      return partied && (part !== 'party' || silly);
+    }, '變身收滿後開派對，再耍笨', 90000);
+    assert.deepEqual([...seen].sort(), [...PARTS[part]].sort(), '指定的變身都要出現');
+
+  }
+  if (part === 'copy') {
+    // 學舌：同一支麥克風，真的把錄到的聲音變聲播出來
+    await evaluate("document.querySelector('.monster-start').click()");
+    await phase('listen');
+    await evaluate("document.querySelector('.monster-modes [data-mode=copy]').click()");
+    await phase('copy-play');
+    await wait(200);
+    await shot('11_學孩子說話');
+    await phase('copy-listen');
+    assert.equal(await evaluate('window.micOpens'), 1, '整場只要一次麥克風');
+
+    await size(390, 844);
+    await wait(250);
+    await fits('手機');
+    await size(1280, 800);
+    await evaluate("document.querySelector('.monster-home').click()");
+    await until(() => evaluate("document.querySelector('#parent-entry') != null"), '回首頁');
+    assert.ok(await evaluate("window.liveTracks.every(track => track.readyState === 'ended')"), '離開後麥克風要關掉');
+    // 錄音真的存進平板，內容聽得到聲音
+    const saved = await evaluate(`new Promise(ok => { const open = indexedDB.open('talk-adventure-v3'); open.onsuccess = () => { const tx = open.result.transaction(['records', 'audio']);
+      const records = tx.objectStore('records').getAll(); const audio = tx.objectStore('audio').getAll();
+      tx.oncomplete = () => ok({ count: records.result.length, games: [...new Set(records.result.map(r => r.game))], bytes: audio.result.map(a => a.blob.size) }); }; })`);
+    assert.ok(saved.count >= 1 && saved.bytes.length === saved.count && saved.bytes.every(bytes => bytes > 1000), JSON.stringify(saved));
+    assert.deepEqual(saved.games, ['monster']);
+    // 家長區看得到比較表
+    await evaluate("document.querySelector('#parent-entry').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))");
+    await until(() => evaluate("document.querySelector('.monster-numbers') != null"), '家長比較表');
+    await shot('12_家長區比較');
+
+  }
+  if (part === 'offline') {
+    // 離線重開：聽不出文字時仍能玩（說完用指的）
+    await until(() => evaluate('navigator.serviceWorker.ready.then(() => navigator.serviceWorker.controller != null || caches.keys().then(k => k.length > 0))'), '離線版安裝', 120000);
+    server.kill();
+    await wait(500);
+    await command('Page.reload');
+    await until(() => evaluate("document.querySelector('[data-action=monster]') != null"), '離線首頁');
+    await evaluate("document.querySelector('[data-action=monster]').click()");
+    await until(() => evaluate("document.querySelector('.monster-start') != null"), '離線怪獸');
+    await evaluate("document.querySelector('.monster-start').click()");
+    await phase('point');
+    await until(() => evaluate("document.querySelector('.monster-img').naturalWidth > 0"), '離線圖片');
+    await evaluate("document.querySelector('.monster-food').click()");
+    await phase('change');
+  }
+  if (part === 'demo') {
+    // 沒有麥克風的電腦：點食物代替說話，點怪獸代表「說了但沒聽懂」
+    await command('Page.navigate', { url: `http://localhost:${webPort}/?demo` });
+    await until(() => evaluate("document.querySelector('[data-action=monster]') != null"), '試玩首頁');
+    await evaluate("navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error('沒有麥克風')); document.querySelector('[data-action=monster]').click()");
+    await until(() => evaluate("document.querySelector('.monster-start') != null"), '試玩開始');
+    await wait(300);
+    await evaluate("document.querySelector('.monster-start').click()");
+    await phase('listen');
+    await evaluate("document.querySelector('.monster-body').click()");
+    await phase('ear');
+    await phase('listen');
+    await evaluate("document.querySelector('.monster-food').click()");
+    await phase('change');
+    await phase('ask');
+    await evaluate("document.querySelector('.monster-food').click()"); // 怪獸還在講話就點，也要吃下去
+    await phase('eat');
+    await evaluate("document.querySelector('.monster-modes [data-mode=copy]').click()");
+    await phase('copy-listen');
+    await evaluate("document.querySelector('.monster-body').click()");
+    await phase('copy-play');
+    await phase('copy-listen');
+  }
+  assert.deepEqual(errors, [], '不能有程式錯誤');
+  console.log(`小怪獸 Chrome 實測通過：${part}`);
+} finally {
+  ws?.close();
+  chrome.kill();
+  server.kill();
+  await wait(800);
+  await rm(profile, { recursive: true, force: true, maxRetries: 8, retryDelay: 300 }).catch(() => {});
+}

@@ -8,6 +8,10 @@ import { THEME_PAGE, findGameWord, gameKey, gameVisual, gameWords, parseName, pi
 import { createAdventure } from './adventure.js';
 import { ADVENTURES, getAdventureStep } from './adventure_data.js';
 import { adventureStageHtml, playAdventureAction } from './adventure_scene.js';
+import { createMonster } from './monster.js';
+import { createEar } from './monster_audio.js';
+import { mountMonster } from './monster_view.js';
+import { playSummary } from './play_stats.js';
 
 const THEMES = globalThis.TALK_THEMES;
 const app = document.querySelector('#app');
@@ -34,6 +38,9 @@ let demoFinishing = false;
 let game = null;
 let adventure = null;
 let activeMission = null;
+let monster = null;
+let monsterView = null;
+let demoEar = null; // 只有網址加 ?demo 才有
 let renderToken = 0;
 let urls = [];
 const praise = makePraise();
@@ -83,8 +90,21 @@ const voicePlayer = createVoicePlayer({
   fallback: speakWithDevice
 });
 
+// 怪獸的聲音：同一套曉臻語音放快、變高，跟示範念法的正常聲音分開
+const monsterVoice = createVoicePlayer({
+  manifest: VOICE_AUDIO,
+  makeAudio: src => {
+    const audio = new Audio(src);
+    audio.preservesPitch = false;
+    audio.playbackRate = 1.24;
+    return audio;
+  },
+  fallback: speakWithDevice
+});
+
 function stopSpeaking() {
   voicePlayer.stop();
+  monsterVoice.stop();
   if ('speechSynthesis' in window) speechSynthesis.cancel();
 }
 
@@ -115,7 +135,9 @@ async function speak(text, info) {
 
 function renderHome() {
   const current = THEMES[theme];
-  app.innerHTML = `<section class="card hero">
+  app.innerHTML = `<button class="monster-entry" data-action="monster"><img src="img/monster/idle.webp" alt="">
+    <span><b>小怪獸聽你的</b><small>說話餵牠，牠會變身！</small></span></button><div class="spacer"></div>
+    <section class="card hero">
     <img src="${image(theme, 'mascot')}" alt="${escapeHtml(current.name)}的吉祥物">
     <div><div class="eyebrow">說話小冒險</div><h1>${escapeHtml(who())}，今天一起說說話！</h1>
     <p class="lead">聽一聽、說一說，每一句都很棒。</p></div></section>
@@ -176,6 +198,40 @@ function renderAdventure() {
     <section class="adventure-panel">${bubble}${play}</section>`;
 }
 
+// 變身圖鑑只存在這台平板
+function monsterAlbum() {
+  let ids = [];
+  try { ids = JSON.parse(localStorage.getItem('monster-album') || '[]'); } catch (_) { /* 從空的圖鑑開始 */ }
+  const set = new Set(Array.isArray(ids) ? ids : []);
+  return {
+    has: id => set.has(id),
+    add(id) { set.add(id); try { localStorage.setItem('monster-album', JSON.stringify([...set])); } catch (_) { /* 只在這次使用 */ } },
+    get size() { return set.size; }
+  };
+}
+
+async function openMonster() {
+  const album = monsterAlbum();
+  const view = mountMonster(app, album);
+  let ear = createEar({ onLevel: value => view.level(value) });
+  demoEar = null;
+  if (/[?&]demo\b/.test(globalThis.location?.search || '')) {
+    ear = demoEar = (await import('./monster_demo.js')).createDemoEar(ear);
+  }
+  monsterView = view;
+  monster = createMonster({ ear, album, sfx: ear.sfx, onChange: view.update,
+    speak: (text, { clear = false } = {}) => clear ? speakText(text) : monsterVoice.speak(text),
+    save: (record, audio) => store.saveAttempt(record, audio) });
+}
+
+function closeMonster() {
+  if (!monster) return;
+  monster.cancel();
+  monsterView.destroy();
+  monster = null;
+  monsterView = null;
+}
+
 function renderGame() {
   const state = game?.state;
   if (!state) { screen = 'home'; renderHome(); return; }
@@ -211,6 +267,7 @@ function render() {
   renderToken++;
   releaseUrls();
   if (screen === 'home') renderHome();
+  else if (screen === 'monster') openMonster();
   else if (screen === 'game') renderGame();
   else if (screen === 'pinyin') app.innerHTML = pinyinScreen(pinyinPage, nameChars(), theme, pySel);
   else if (screen === 'adventure-list') renderAdventureList();
@@ -253,7 +310,9 @@ async function renderRecords(token) {
     return { record, demo, audio };
   }));
   if (token !== renderToken || screen !== 'parent' || parentTab !== 'records') return;
-  renderParentShell(`<p class="notice">「一樣／疑似不一樣」只根據轉出的文字，不能判斷發音。請以錄音為準；不清楚的音可標記給老師或治療師參考。</p>
+  const played = records.length ? `<section class="card"><h2>哪種玩法讓孩子說比較多？</h2><table class="monster-numbers"><tr><th>玩法</th><th>說了幾句</th><th>玩了幾回</th><th>每回幾句</th><th>聽得懂的不同詞</th></tr>${playSummary(records)
+    .map(item => `<tr><th>${item.name}</th><td>${item.count}</td><td>${item.rounds}</td><td>${item.perRound}</td><td>${item.game === 'adventure' ? '—' : item.words}</td></tr>`).join('')}</table></section><div class="spacer"></div>` : '';
+  renderParentShell(`${played}<p class="notice">「一樣／疑似不一樣」只根據轉出的文字，不能判斷發音。請以錄音為準；不清楚的音可標記給老師或治療師參考。</p>
     <div class="record-list">${cards.length ? cards.map(({ record: r, demo, audio }) => `<article class="record" data-id="${r.id}">
       <header><div><span class="label">${new Date(r.t).toLocaleString('zh-TW')} · 第 ${r.try || 1} 次</span><div class="word">${escapeHtml(r.target)}</div></div>
         <strong>${r.hit === 1 ? '文字相同' : r.hit === 0 ? '文字疑似不同' : '待家長確認'}</strong></header>
@@ -319,6 +378,14 @@ async function exportData() {
 
 async function action(button) {
   const type = button.dataset.action;
+  if (type === 'monster') { stopSpeaking(); closeMonster(); screen = 'monster'; render(); window.scrollTo?.({ top: 0 }); return; }
+  if (type === 'monster-play') { stopSpeaking(); return monster?.start(button.dataset.mode); }
+  if (type === 'monster-food') {
+    if (demoEar?.say(button.querySelector('small')?.textContent)) return;
+    monster?.tap(button.dataset.food);
+    return;
+  }
+  if (type === 'monster-wake') { if (!demoEar?.say('')) monster?.tap(); return; }
   if (type === 'adventures') { stopSpeaking(); adventure?.cancel(); adventure = null; activeMission = null; screen = 'adventure-list'; render(); return; }
   if (type === 'adventure-start' || type === 'adventure-replay') {
     adventure?.cancel();
@@ -346,7 +413,7 @@ async function action(button) {
     speakText(THEMES[theme].greet);
     return;
   }
-  if (type === 'home') { stopSpeaking(); game?.cancel(); adventure?.cancel(); screen = screen === 'game' && gameSource != null ? 'pinyin' : 'home'; render(); return; }
+  if (type === 'home') { stopSpeaking(); closeMonster(); game?.cancel(); adventure?.cancel(); screen = screen === 'game' && gameSource != null ? 'pinyin' : 'home'; render(); return; }
   if (type === 'start') {
     game?.cancel();
     gameSource = null;
@@ -451,6 +518,8 @@ app.addEventListener('pointerdown', event => {
   holdTimer = setTimeout(() => { screen = 'parent'; parentTab = 'records'; render(); }, 2000);
 });
 for (const name of ['pointerup','pointercancel','pointerleave']) app.addEventListener(name, () => { clearTimeout(holdTimer); holdTimer = null; });
+// 平板切到別的畫面時，怪獸不再偷聽
+document.addEventListener?.('visibilitychange', () => { if (document.hidden && monster) { stopSpeaking(); monster.cancel(); } });
 app.addEventListener('contextmenu', event => { if (event.target.id === 'parent-entry') event.preventDefault(); });
 
 try {

@@ -1,0 +1,84 @@
+/* 建立日期：2026-12-25。小怪獸聽你的。 */
+.monster-entry{position:relative;width:100%;display:grid;grid-template-columns:150px 1fr;align-items:center;gap:18px;min-height:150px;padding:10px 26px;border-radius:30px;background:#f0705f;box-shadow:0 8px 0 #b94435;color:#fff;text-align:left;overflow:hidden}
+.monster-entry img{width:150px;height:140px;object-fit:contain;animation:monster-breathe 2.2s ease-in-out infinite}
+.monster-entry b{display:block;font-size:clamp(28px,4.4vw,42px);line-height:1.25}.monster-entry small{font-size:19px;color:#fff3d6}
+.monster-game{--level:0;--boost:1;display:flex;flex-direction:column;gap:10px;height:calc(100dvh - 32px);min-height:520px}
+.monster-game [hidden]{display:none!important}
+.monster-top{display:flex;align-items:center;gap:12px}
+.monster-home{flex:none;font-size:26px;min-width:64px;min-height:60px;padding:6px}
+.monster-album{flex:1;display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-width:680px;margin:auto}
+.monster-stamp{display:grid;place-items:center;height:60px;border-radius:16px;background:#fff6dd;border:3px dashed #d8a42e}
+.monster-stamp img{width:100%;height:50px;object-fit:contain;filter:brightness(0);opacity:.2}
+.monster-stamp.got{background:#fff;border:3px solid #f0705f}.monster-stamp.got img{filter:none;opacity:1}
+.monster-stamp.new{animation:monster-stamp .7s ease 1.1s both}
+.monster-room{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:32px;border:5px solid #fffaf0;background:#bfe5df url(img/monster/bg.webp) center bottom/cover}
+.monster-foods{position:absolute;z-index:3;top:12px;left:0;right:0;display:flex;justify-content:center;gap:clamp(10px,3vw,30px)}
+.monster-food{width:min(29%,220px);display:flex;flex-direction:column;align-items:center;padding:8px 6px 10px;border-radius:26px;background:#fffdf6;color:#253454;border:4px solid #f8c84c;box-shadow:0 6px 0 #d8a42e;animation:monster-drop .45s ease backwards;animation-delay:calc(var(--i)*.1s)}
+.monster-food img{height:clamp(66px,13vh,120px);max-width:100%;object-fit:contain}
+.monster-food b,.monster-bubble b,.monster-start b,.monster-modes b{display:flex;flex-wrap:wrap;justify-content:center;gap:0 .4em;line-height:1.25;color:#1d4f91}
+.monster-food b{font-size:clamp(23px,3.4vw,34px)}
+.monster-game small{font-size:16px;font-weight:600;color:#76808f}
+.monster-food.talking{animation:monster-talk .5s ease infinite;border-color:#f0705f}
+.monster-food.taken img{visibility:hidden}
+.monster-game:is([data-phase=change],[data-phase=chew]) .monster-foods{opacity:0;transition:opacity .25s}
+.monster-game[data-phase=point] .monster-food{animation:monster-talk .8s ease infinite;animation-delay:calc(var(--i)*.15s);border-color:#f0705f}
+.monster-body{position:absolute;z-index:2;left:50%;bottom:1%;height:56%;aspect-ratio:1;transform:translateX(-50%) scale(calc(1 + var(--level)*.16));transform-origin:50% 100%;transition:transform .09s linear}
+.monster-img{position:relative;width:100%;height:100%;object-fit:contain;animation:monster-breathe 2.4s ease-in-out infinite;transform-origin:50% 100%}
+.monster-voice{position:absolute;inset:8%;border-radius:50%;background:#fff3a8;opacity:0;transform:scale(calc(.9 + var(--level)*.75))}
+.monster-game:is([data-phase=listen],[data-phase=copy-listen],[data-phase=silly-listen]) .monster-voice{opacity:.75}
+.monster-game[data-phase=change] .monster-body{height:calc(82% * min(var(--boost),1.15))}
+.monster-game:is([data-phase=party],[data-phase^=silly],[data-phase^=copy],[data-phase=sleep],[data-phase=wake],[data-phase=hello]) .monster-body{height:70%}
+.monster-game[data-phase=chew] .monster-img{animation:monster-chew .22s ease-in-out infinite}
+.monster-game[data-phase=change][data-pose=fire] .monster-img{animation:monster-shake .12s linear infinite}
+.monster-game[data-phase=change][data-pose=round] .monster-img{animation:monster-grow 1.1s cubic-bezier(.2,1.8,.4,1) both}
+.monster-game[data-phase=change][data-pose=frozen] .monster-img{animation:monster-shake .09s linear 12}
+.monster-game[data-phase=change][data-pose=float] .monster-img{animation:monster-float 3.2s ease-in-out infinite}
+.monster-game[data-phase=change][data-pose=bubbles] .monster-img{animation:monster-hop .5s ease-in-out infinite}
+.monster-game[data-phase=change][data-pose=jelly] .monster-img{animation:monster-jelly .42s ease-in-out infinite}
+.monster-game[data-phase=change][data-pose=long] .monster-img{animation:monster-stretch 1.2s cubic-bezier(.2,1.6,.4,1) both}
+.monster-game[data-phase=change][data-pose=mini] .monster-img{animation:monster-hop .42s ease-in-out infinite}
+.monster-game:is([data-phase=silly],[data-phase=silly-fix],[data-phase=wake],[data-phase=party]) .monster-img{animation:monster-hop .6s ease-in-out infinite}
+.monster-game[data-phase=ear] .monster-img{animation:monster-shake .16s linear 8}
+.monster-bubble{position:absolute;z-index:4;left:50%;top:43%;transform:translate(-50%,-100%);width:max-content;max-width:94%;padding:6px 20px 8px;border-radius:24px;background:#fff;box-shadow:0 5px 0 #0002;text-align:center;pointer-events:none}
+.monster-bubble b{font-size:clamp(22px,3.2vw,32px)}
+/* 有食物時泡泡放在怪獸腳邊，才不會蓋住食物和臉 */
+.monster-game:is([data-phase=ask],[data-phase=listen],[data-phase=model],[data-phase=ear],[data-phase=point],[data-phase=nudge]) .monster-bubble{top:auto;bottom:2%;transform:translateX(-50%)}
+.monster-game:not([data-phase=ask],[data-phase=listen],[data-phase=model],[data-phase=ear],[data-phase=point],[data-phase=nudge]) .monster-bubble{top:3%;transform:translateX(-50%)}
+.monster-game:is([data-phase=ask],[data-phase=listen],[data-phase=model],[data-phase=ear],[data-phase=point],[data-phase=nudge]) .monster-body{bottom:14%;height:46%}
+.monster-fly{position:absolute;z-index:5;width:130px;height:130px;object-fit:contain;pointer-events:none}
+.monster-start{position:absolute;z-index:6;inset:0;margin:auto;width:min(360px,80%);height:min(400px,94%);display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:40px;background:#fffdf6;border:6px solid #f0705f;box-shadow:0 10px 0 #b94435;color:#253454}
+.monster-start img{height:52%;animation:monster-breathe 1.6s ease-in-out infinite}.monster-start span{font-size:38px;line-height:1.1}.monster-start b{font-size:36px}
+.monster-game:is([data-phase=rest],[data-phase=nomic],[data-phase=opening]) .monster-body{visibility:hidden}
+.monster-game:is([data-phase=rest],[data-phase=nomic],[data-phase=opening]) .monster-bubble{visibility:hidden}
+.monster-help{position:absolute;z-index:7;left:0;right:0;bottom:8px;margin:auto;width:max-content;max-width:92%;padding:8px 16px;border-radius:16px;background:#253454;color:#fff;font-size:18px}
+.monster-modes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.monster-modes button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:66px;padding:6px 10px;border-radius:22px;background:#fffdf6;color:#253454;border:4px solid transparent;box-shadow:0 5px 0 #d8a42e}
+.monster-modes b{font-size:clamp(20px,2.8vw,27px)}.monster-modes span[aria-hidden]{font-size:28px}
+.monster-game[data-mode=feed] .monster-modes [data-mode=feed],.monster-game[data-mode=copy] .monster-modes [data-mode=copy]{border-color:#f0705f}
+.monster-confetti{position:absolute;inset:0;z-index:5;pointer-events:none;visibility:hidden}
+.monster-game[data-phase=party] .monster-confetti{visibility:visible}
+.monster-confetti i{position:absolute;left:calc(var(--x)*1%);top:-24px;width:14px;height:20px;border-radius:4px;background:hsl(calc(var(--i)*47) 85% 60%)}
+.monster-game[data-phase=party] .monster-confetti i{animation:monster-rain 2.2s linear infinite;animation-delay:calc(var(--i)*-.17s)}
+.monster-numbers{width:100%;border-collapse:collapse;font-size:18px}.monster-numbers th,.monster-numbers td{padding:8px;border-bottom:1px solid var(--line);text-align:center}.monster-numbers th:first-child{text-align:left}
+@keyframes monster-breathe{50%{transform:scale(1.03,.97)}}
+@keyframes monster-drop{from{transform:translateY(-140%)}}
+@keyframes monster-talk{50%{transform:translateY(-9px) scale(1.05)}}
+@keyframes monster-chew{50%{transform:scale(1.08,.92)}}
+@keyframes monster-shake{25%{transform:translateX(-7px) rotate(-1.5deg)}75%{transform:translateX(7px) rotate(1.5deg)}}
+@keyframes monster-grow{from{transform:scale(.35)}}
+@keyframes monster-float{0%,100%{transform:translate(-10%,0) rotate(-5deg)}50%{transform:translate(10%,-14%) rotate(5deg)}}
+@keyframes monster-hop{50%{transform:translateY(-7%)}}
+@keyframes monster-jelly{0%,100%{transform:skewX(-7deg) scaleY(.96)}50%{transform:skewX(7deg) scaleY(1.05)}}
+@keyframes monster-stretch{from{transform:scale(1.5,.25)}}
+@keyframes monster-stamp{0%{transform:scale(2.2) rotate(-20deg)}100%{transform:none}}
+@keyframes monster-rain{to{transform:translateY(110vh) rotate(540deg)}}
+@media(max-width:600px){.monster-entry{grid-template-columns:96px 1fr;padding:10px 14px;min-height:112px}.monster-entry img{width:96px;height:96px}.monster-album{gap:3px}.monster-stamp{height:44px;border-width:2px}.monster-stamp img{height:36px}.monster-modes small{display:none}}
+@media(prefers-reduced-motion:reduce){.monster-game *,.monster-entry img{animation-duration:3s!important}}
+/* 橫式平板：食物卡放寬讓注音排成一行，空出來的高度給怪獸 */
+@media(min-width:900px) and (orientation:landscape){
+.monster-food{width:min(30%,290px);padding:6px 6px 8px}.monster-food b{flex-wrap:nowrap;font-size:30px}.monster-food img{height:clamp(66px,12vh,110px)}
+.monster-game:is([data-phase=ask],[data-phase=listen],[data-phase=model],[data-phase=ear],[data-phase=point],[data-phase=nudge]) .monster-body{height:55%;bottom:13%}
+}
+/* 每個字的注音和聲調不拆開；三個字的詞縮小一點，仍排成一行 */
+.monster-food b>*{white-space:nowrap}
+@media(min-width:900px) and (orientation:landscape){.monster-food b:has(>:nth-child(3)){font-size:23px;gap:5px}}

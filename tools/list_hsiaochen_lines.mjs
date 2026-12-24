@@ -2,6 +2,7 @@
 import '../data/talk_data.js';
 import '../data/zhuyin.js';
 import { ADVENTURES } from '../adventure_data.js';
+import { MONSTER_LINES } from '../monster_data.js';
 import { PRAISE } from '../core.js';
 import { PINYIN_PAGES, THEME_PAGE, gameWords, sayText, themePage } from '../pinyin.js';
 
@@ -30,6 +31,9 @@ for (const mission of ADVENTURES) {
     }
   }
 }
+
+// 小怪獸的台詞跟生活冒險一樣，安裝時就存好供離線使用
+for (const line of MONSTER_LINES) add(line.text, 'adventure');
 
 for (const [key, theme] of Object.entries(globalThis.TALK_THEMES)) {
   add(theme.greet, 'practice');
