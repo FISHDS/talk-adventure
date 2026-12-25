@@ -1,26 +1,30 @@
 // 建立日期：2026-12-25。小怪獸的房間。畫面只建一次，之後原地更新，動畫才不會被打斷。
-import { FOODS, MONSTER_IMAGES, poseImage } from './monster_data.js';
+import { GAMES, MONSTER_IMAGES, poseImage } from './monster_data.js';
 
 const zhuyin = value => value.split(' ').map(part => `<span>${part}</span>`).join('');
-const album = has => FOODS.map(food => `<span class="monster-stamp ${has(food.id) ? 'got' : ''}" data-stamp="${food.id}">
+const album = (has, items) => items.map(food => `<span class="monster-stamp ${has(food.id) ? 'got' : ''}" data-stamp="${food.id}">
   <img src="${poseImage(food.pose)}" alt=""></span>`).join('');
 
 export function mountMonster(root, collection) {
   for (const src of MONSTER_IMAGES) { const image = new Image(); image.src = src; }
   root.innerHTML = `<section class="monster-game" data-phase="rest">
     <div class="monster-top"><button class="secondary small monster-home" data-action="home" aria-label="回首頁">🏠</button>
-      <div class="monster-album" aria-label="變身圖鑑">${album(collection.has)}</div></div>
+      <div class="monster-album" aria-label="變身圖鑑">${album(collection.has, GAMES.feed.items)}</div></div>
     <div class="monster-room">
       <div class="monster-foods"></div>
       <div class="monster-bubble" hidden></div>
       <div class="monster-body" data-action="monster-wake"><i class="monster-voice"></i><img class="monster-img" src="${poseImage('idle')}" alt="小怪獸"></div>
       <img class="monster-fly" alt="" hidden>
       <div class="monster-confetti" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--i:${i};--x:${(i * 37) % 100}"></i>`).join('')}</div>
-      <button class="monster-start" data-action="monster-play" data-mode="feed"><img src="${poseImage('listen')}" alt=""><span>🎤</span><b>${zhuyin('ㄍㄣ ㄨㄛˇ ㄨㄢˊ')}</b><small>跟我玩</small></button>
+      <div class="monster-starts">
+        <button class="monster-start" data-action="monster-play" data-mode="feed"><img src="${poseImage('fire')}" alt=""><b>${zhuyin('ㄨㄟˋ ㄨㄛˇ ㄔ')}</b><small>餵我吃</small></button>
+        <button class="monster-start" data-action="monster-play" data-mode="act"><img src="${poseImage('act_dance')}" alt=""><b>${zhuyin('ㄐㄧㄠˋ ㄨㄛˇ ㄗㄨㄛˋ')}</b><small>叫我做</small></button>
+      </div>
       <p class="monster-help" hidden>請大人幫忙開啟麥克風，再按一次。</p>
     </div>
     <div class="monster-modes">
       <button data-action="monster-play" data-mode="feed"><span aria-hidden="true">🍽️</span><b>${zhuyin('ㄨㄟˋ ㄨㄛˇ ㄔ')}</b><small>餵我吃</small></button>
+      <button data-action="monster-play" data-mode="act"><span aria-hidden="true">📣</span><b>${zhuyin('ㄐㄧㄠˋ ㄨㄛˇ ㄗㄨㄛˋ')}</b><small>叫我做</small></button>
       <button data-action="monster-play" data-mode="copy"><span aria-hidden="true">🦜</span><b>${zhuyin('ㄒㄩㄝˊ ㄋㄧˇ ㄕㄨㄛ')}</b><small>學你說</small></button>
     </div></section>`;
   const $ = selector => root.querySelector(selector);
@@ -33,6 +37,7 @@ export function mountMonster(root, collection) {
   let phase = '';
   let pose = 'idle';
   let partyTimer = null;
+  let items = GAMES.feed.items;
 
   function setPose(name) { if (pose !== name) { pose = name; image.src = poseImage(name); } }
 
@@ -43,6 +48,8 @@ export function mountMonster(root, collection) {
       game.dataset.phase = state.phase;
       game.dataset.mode = state.mode;
       game.dataset.pose = state.pose;
+      const next = GAMES[state.mode]?.items || items;
+      if (next !== items) { items = next; $('.monster-album').innerHTML = album(collection.has, items); }
       clearInterval(partyTimer);
       setPose(state.pose);
       const key = state.foods.map(food => food.id).join();
@@ -80,10 +87,10 @@ export function mountMonster(root, collection) {
       } else root.querySelector('.monster-stamp.new')?.classList.remove('new');
       if (state.phase === 'party') {
         let i = 0;
-        partyTimer = setInterval(() => setPose(FOODS[i++ % FOODS.length].pose), 520);
+        partyTimer = setInterval(() => setPose(items[i++ % items.length].pose), 520);
       }
       const resting = ['rest', 'nomic', 'opening', 'bye'].includes(state.phase);
-      $('.monster-start').hidden = !resting || state.phase === 'bye';
+      $('.monster-starts').hidden = !resting || state.phase === 'bye';
       $('.monster-help').hidden = state.phase !== 'nomic';
     },
     // 每 50 毫秒更新一次：聲音越大，嘴巴張越開、身體越大

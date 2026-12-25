@@ -1,12 +1,12 @@
 importScripts('voice_assets.js');
-const CACHE = 'talk-adventure-v3-75';
+const CACHE = 'talk-adventure-v3-80';
 const themes = ['space', 'zoo', 'sweets', 'transport', 'home', 'market', 'body', 'kitchen', 'hospital', 'park', 'restaurant', 'school', 'birthday', 'weather', 'nightmarket', 'clothes', 'store', 'beach', 'bath', 'library', 'barber', 'metro', 'farm', 'newyear', 'restroom', 'laundry', 'breakfast', 'camping', 'bedtime', 'backpack', 'insects', 'dentist', 'after_school', 'tidy_room', 'dishes', 'fire', 'friends', 'elevator', 'plant'];
 const images = themes.flatMap(theme => [
   ...Array.from({ length: 15 }, (_, i) => `img/${theme}/c${String(i + 1).padStart(2, '0')}.webp`),
   `img/${theme}/mascot.webp`, `img/${theme}/bg.webp`, `img/${theme}/scene.webp`
 ]);
 const ASSETS = ['.', 'index.html', 'styles.css', 'app.js', 'core.js', 'game.js', 'adventure.js', 'adventure_data.js', 'adventure_library.js', 'adventure_store.js', 'adventure_park.js', 'adventure_market.js', 'adventure_rain.js', 'adventure_barber.js', 'adventure_restaurant.js', 'adventure_school.js', 'adventure_restroom.js', 'adventure_elevator.js', 'adventure_dentist.js', 'adventure_dishes.js', 'adventure_bedtime.js', 'adventure_tidy_room.js', 'adventure_laundry.js', 'adventure_bath.js', 'adventure_doctor.js', 'adventure_plant_water.js', 'adventure_recycling.js', 'adventure_family_snack.js', 'adventure_grandma_call.js', 'adventure_teacher_help.js', 'adventure_scene.js', 'monster.js', 'monster_data.js', 'monster_audio.js', 'monster_view.js', 'monster.css', 'play_stats.js', 'storage.js', 'zip.js', 'pinyin.js', 'voice_audio.js', 'voice_manifest.js', 'voice_assets.js',
-  'img/monster/idle.webp', 'img/monster/listen.webp', 'img/monster/open.webp', 'img/monster/chew.webp', 'img/monster/laugh.webp', 'img/monster/sleep.webp', 'img/monster/ear.webp', 'img/monster/fire.webp', 'img/monster/round.webp', 'img/monster/frozen.webp', 'img/monster/float.webp', 'img/monster/bubbles.webp', 'img/monster/jelly.webp', 'img/monster/long.webp', 'img/monster/mini.webp', 'img/monster/shoe.webp', 'img/monster/pants.webp', 'img/monster/banana.webp', 'img/monster/food_chili.webp', 'img/monster/food_melon.webp', 'img/monster/food_ice.webp', 'img/monster/food_cotton.webp', 'img/monster/food_soda.webp', 'img/monster/food_pudding.webp', 'img/monster/food_noodle.webp', 'img/monster/food_grape.webp', 'img/monster/bg.webp',
+  'img/monster/idle.webp', 'img/monster/listen.webp', 'img/monster/open.webp', 'img/monster/chew.webp', 'img/monster/laugh.webp', 'img/monster/sleep.webp', 'img/monster/ear.webp', 'img/monster/fire.webp', 'img/monster/round.webp', 'img/monster/frozen.webp', 'img/monster/float.webp', 'img/monster/bubbles.webp', 'img/monster/jelly.webp', 'img/monster/long.webp', 'img/monster/mini.webp', 'img/monster/shoe.webp', 'img/monster/pants.webp', 'img/monster/banana.webp', 'img/monster/food_chili.webp', 'img/monster/food_melon.webp', 'img/monster/food_ice.webp', 'img/monster/food_cotton.webp', 'img/monster/food_soda.webp', 'img/monster/food_pudding.webp', 'img/monster/food_noodle.webp', 'img/monster/food_grape.webp', 'img/monster/bg.webp', 'img/monster/do_dance.webp', 'img/monster/act_dance.webp', 'img/monster/do_spin.webp', 'img/monster/act_spin.webp', 'img/monster/do_sleep.webp', 'img/monster/act_sleep.webp', 'img/monster/do_jump.webp', 'img/monster/act_jump.webp', 'img/monster/do_sneeze.webp', 'img/monster/act_sneeze.webp', 'img/monster/do_fart.webp', 'img/monster/act_fart.webp', 'img/monster/do_bath.webp', 'img/monster/act_bath.webp', 'img/monster/do_sing.webp', 'img/monster/act_sing.webp',
   'img/family_snack/scene.webp', 'img/family_snack/scene_water.webp', 'img/family_snack/scene_milk.webp', 'img/family_snack/caregiver.webp', 'img/family_snack/caregiver_seated.webp', 'img/family_snack/banana.webp', 'img/family_snack/crackers.webp', 'img/family_snack/water.svg', 'img/family_snack/milk.svg',
   'img/grandma_call/scene_waiting.webp', 'img/grandma_call/grandma.png', 'img/grandma_call/grandma_listen.png', 'img/grandma_call/sun_drawing.svg', 'img/grandma_call/blocks.svg', 'img/grandma_call/morning.svg', 'img/grandma_call/noon.svg', 'img/grandma_call/phone_goodbye.svg', 'img/grandma_call/phone_night.svg',
   'img/adventure_actions/bath_bg.webp', 'img/adventure_actions/bath_scene.webp',
@@ -50,7 +50,14 @@ self.addEventListener('install', event => {
     const cache = await caches.open(CACHE);
     for (let index = 0; index < ASSETS.length; index += 40) {
       const batch = ASSETS.slice(index, index + 40).map(url => new Request(url, { cache: 'reload' }));
-      await cache.addAll(batch);
+      // 網路偶爾斷一下就重試這一批，不要讓前面存好的全部白費
+      for (let attempt = 1; ; attempt++) {
+        try { await cache.addAll(batch); break; }
+        catch (error) {
+          if (attempt === 4) throw error;
+          await new Promise(resolve => setTimeout(resolve, attempt * 1000));
+        }
+      }
     }
     await self.skipWaiting();
   })());

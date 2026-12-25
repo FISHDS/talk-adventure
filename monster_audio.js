@@ -251,6 +251,14 @@ function playSfx(ctx, name) {
     bubbles: () => { tone(0, 160, 75, .35, .22, 'sawtooth'); for (let i = 0; i < 9; i++) tone(.35 + i * .1, 380 + Math.random() * 500, 1100, .09, .12); },
     wobble: () => { for (let i = 0; i < 6; i++) tone(i * .13, i % 2 ? 240 : 330, i % 2 ? 330 : 240, .13, .2, 'triangle'); },
     stretch: () => { tone(0, 180, 1300, .8, .16, 'triangle'); tone(.8, 1300, 700, .25, .12, 'triangle'); },
+    dance: () => [392, 523, 392, 587, 392, 659, 523, 784].forEach((f, i) => { tone(i * .16, f, f, .14, .15, 'triangle'); if (i % 2 === 0) noise(i * .16, .07, 140, .7); }),
+    spin: () => { for (let i = 0; i < 5; i++) tone(i * .22, 260 + i * 70, 620 + i * 90, .2, .12, 'triangle'); },
+    sleep: () => { noise(0, .8, 230, .8); tone(.1, 90, 130, .7, .12, 'sawtooth'); tone(1, 900, 420, .6, .07); },
+    jump: () => { for (let i = 0; i < 3; i++) tone(i * .36, 170, 880, .3, .2 - i * .04); },
+    sneeze: () => { tone(0, 380, 760, .5, .1, 'triangle'); noise(.55, .55, 1500, 1); tone(.55, 700, 120, .4, .16, 'sawtooth'); },
+    fart: () => { for (let i = 0; i < 7; i++) tone(i * .09, 135 - i * 6, 85 - i * 4, .1, .26, 'sawtooth'); tone(.7, 200, 1400, .7, .1); },
+    bath: () => { for (let i = 0; i < 14; i++) tone(i * .08, 420 + Math.random() * 700, 1300, .08, .1); },
+    sing: () => [523, 659, 784, 1047].forEach((f, i) => { tone(i * .24, f, f * 1.02, .3, .14, 'sawtooth'); tone(i * .24, f * 1.5, f * 1.5, .3, .05); }),
     party: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(i * .13, f, f, .35, .15, 'triangle'))
   };
   sounds[name]?.();

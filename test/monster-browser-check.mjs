@@ -1,15 +1,18 @@
 // 建立日期：2026-12-25。用真的 Chrome 玩小怪獸：假麥克風播放真的人聲，只有「轉成文字」用模擬的。
-// 分段互不相依，可以同時跑：node test/monster-browser-check.mjs basic｜copy｜party｜morph1｜morph2｜offline｜demo
+// 分段互不相依，可以同時跑：node test/monster-browser-check.mjs basic｜copy｜party｜morph1｜morph2｜offline｜demo｜act1｜act2｜act3
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import { mkdtemp, rm, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
-import { FOODS, MONSTER_IMAGES } from '../monster_data.js';
+import { GAMES, MONSTER_IMAGES } from '../monster_data.js';
 import { VOICE_AUDIO } from '../voice_manifest.js';
 
 const part = process.argv[2];
-const PARTS = { basic: [], copy: [], offline: [], demo: [], party: ['chili', 'melon', 'ice'], morph1: ['cotton', 'soda', 'pudding'], morph2: ['noodle', 'grape'] };
+const PARTS = { basic: [], copy: [], offline: [], demo: [], party: ['chili', 'melon', 'ice'], morph1: ['cotton', 'soda', 'pudding'], morph2: ['noodle', 'grape'],
+  act1: ['act_dance', 'act_spin', 'act_sleep'], act2: ['act_jump', 'act_sneeze', 'act_fart'], act3: ['act_bath', 'act_sing'] };
+const mode = part?.startsWith('act') ? 'act' : 'feed';
+const ITEMS = GAMES[mode].items;
 assert.ok(PARTS[part], `請指定要跑哪一段：${Object.keys(PARTS).join('、')}`);
 const root = resolve(import.meta.dirname, '..');
 const port = () => new Promise((ok, reject) => {
@@ -34,7 +37,8 @@ const profile = await mkdtemp(join(import.meta.dirname, '.chrome-'));
 const wav = join(profile, 'voice.wav');
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', join(root, VOICE_AUDIO['辣椒']),
   '-af', 'volume=0.3,adelay=1500,apad=pad_dur=2.5', '-ar', '48000', '-ac', '1', wav]);
-const server = spawn('python', ['-m', 'http.server', String(webPort), '--bind', '127.0.0.1'], { cwd: root, windowsHide: true, stdio: 'ignore' });
+// 預設連線只排 5 個，Chrome 同時要幾十個檔案會偶爾失敗，所以加大
+const server = spawn('python', ['-c', `import http.server as h; h.ThreadingHTTPServer.request_queue_size = 128; h.ThreadingHTTPServer(('127.0.0.1', ${webPort}), h.SimpleHTTPRequestHandler).serve_forever()`], { cwd: root, windowsHide: true, stdio: 'ignore' });
 const chrome = spawn('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', ['--headless=new', '--no-first-run', '--no-default-browser-check',
   '--disable-gpu', '--in-process-gpu', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-audio-capture=${wav}`,
   '--autoplay-policy=no-user-gesture-required', `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`, 'about:blank'],
@@ -79,7 +83,7 @@ try {
   await command('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
   // 模擬語音轉文字：window.heard() 決定聽到什麼；空字串代表沒聽懂
   await command('Page.addScriptToEvaluateOnNewDocument', { source: `
-    if (location.protocol === 'http:' && !localStorage.getItem('monster-album')) localStorage.setItem('monster-album', '${JSON.stringify(PARTS[part].length ? FOODS.map(item => item.id).filter(id => !PARTS[part].includes(id)) : [])}');
+    if (location.protocol === 'http:' && !localStorage.getItem('monster-album')) localStorage.setItem('monster-album', '${JSON.stringify(PARTS[part].length ? ITEMS.map(item => item.id).filter(id => !PARTS[part].includes(id)) : [])}');
     window.heard = () => ''; window.micOpens = 0; window.liveTracks = [];
     window.SpeechRecognition = window.webkitSpeechRecognition = class {
       start() {} abort() { this.onend?.(); }
@@ -97,6 +101,16 @@ try {
   await phase('rest');
   await wait(900);
   await shot('02_開始');
+  for (const [width, height] of [[1280, 800], [800, 1280], [390, 844]]) {
+    await size(width, height);
+    await wait(120);
+    assert.ok(await evaluate(`[...document.querySelectorAll('.monster-start b,.monster-modes b')].every(node => node.scrollWidth <= node.closest('button').clientWidth && node.getClientRects().length === 1 && node.offsetHeight < ${width < 600 ? 80 : 50})`), `${width} 寬：玩法按鈕的注音要在同一行`);
+    await fits(`開始畫面 ${width}`);
+    assert.ok(await evaluate(`innerWidth <= ${width} && [...document.querySelectorAll('.monster-start,.monster-modes button')].every(node => { const r = node.getBoundingClientRect(); return r.left >= 0 && r.right <= ${width}; })`), `${width} 寬：玩法按鈕不能被切掉`);
+    if (width === 390) await shot('02_開始_手機');
+    if (width === 800) await shot('02_開始_直式');
+  }
+  await size(1280, 800);
   assert.equal(await evaluate(`Promise.all(${JSON.stringify(MONSTER_IMAGES)}.map(src => fetch(src).then(r => r.ok))).then(all => all.every(Boolean))`), true, '圖片都要存在');
 
   if (part === 'basic') {
@@ -134,21 +148,23 @@ try {
   }
   if (PARTS[part].length) {
     // 每段從快收滿的圖鑑開始，把指定的變身餵出來並拍照
-    const names = Object.fromEntries(FOODS.map(item => [item.id, item.word]));
+    const names = Object.fromEntries(ITEMS.map(item => [item.id, item.word]));
     await evaluate(`window.heard = () => { const got = [...document.querySelectorAll('.monster-stamp.got')].map(node => node.dataset.stamp);
       const button = [...document.querySelectorAll('.monster-food')].find(node => !got.includes(node.dataset.food)) || document.querySelector('.monster-food');
       return button ? button.querySelector('small').textContent : '鞋子'; }`);
-    await evaluate("document.querySelector('.monster-start').click()");
+    await evaluate(`document.querySelector('.monster-start[data-mode=${mode}]').click()`);
     let silly = false;
+    let tricked = false;
     const seen = new Set();
     let last = '';
     let partied = false;
     await until(async () => {
       const now = await evaluate("({ phase: document.querySelector('.monster-game').dataset.phase, pose: document.querySelector('.monster-game').dataset.pose })");
       if (now.phase === 'silly-listen' && !silly) { silly = true; await shot('08_怪獸耍笨'); }
-      if (now.phase === 'change' && now.pose !== last) { last = now.pose; seen.add(FOODS.find(item => item.pose === last).id); await wait(650); await shot(`09_變身_${names[FOODS.find(item => item.pose === last).id]}`); }
-      if (now.phase === 'party' && !partied) { partied = true; await wait(700); await shot('10_派對'); }
-      return partied && (part !== 'party' || silly);
+      if (now.phase === 'trick-listen' && !tricked) { tricked = true; await wait(300); await fits('故意做成別的'); await shot('13_故意做成別的'); }
+      if (now.phase === 'change' && now.pose !== last) { last = now.pose; seen.add(ITEMS.find(item => item.pose === last).id); await wait(650); await shot(`${mode === 'act' ? '14_聽命令' : '09_變身'}_${names[ITEMS.find(item => item.pose === last).id]}`); }
+      if (now.phase === 'party' && !partied) { partied = true; await wait(700); await shot(mode === 'act' ? '15_聽命令派對' : '10_派對'); }
+      return partied && (part !== 'party' || silly) && (part !== 'act1' || tricked);
     }, '變身收滿後開派對，再耍笨', 90000);
     assert.deepEqual([...seen].sort(), [...PARTS[part]].sort(), '指定的變身都要出現');
 
@@ -185,7 +201,10 @@ try {
   }
   if (part === 'offline') {
     // 離線重開：聽不出文字時仍能玩（說完用指的）
-    await until(() => evaluate('navigator.serviceWorker.ready.then(() => navigator.serviceWorker.controller != null || caches.keys().then(k => k.length > 0))'), '離線版安裝', 120000);
+    // 不等 ready：安裝失敗時它永遠不會回應，看不出原因
+    const offlineState = () => evaluate("navigator.serviceWorker.getRegistration().then(async r => ({ installing: r?.installing?.state, waiting: r?.waiting?.state, active: r?.active?.state, files: await Promise.all((await caches.keys()).map(async k => k + ':' + (await (await caches.open(k)).keys()).length)) }))");
+    await until(async () => (await offlineState()).active === 'activated', '離線版安裝', 60000)
+      .catch(async error => { throw new Error(`${error.message} ${JSON.stringify(await offlineState())}`); });
     server.kill();
     await wait(500);
     await command('Page.reload');

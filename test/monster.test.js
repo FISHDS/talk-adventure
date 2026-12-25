@@ -1,7 +1,7 @@
 // 建立日期：2026-12-25。小怪獸的規則：聲音才會推動遊戲，聽不懂永遠是怪獸的問題。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FOODS, LINES, SILLY } from '../monster_data.js';
+import { ACTIONS, FOODS, GAMES, LINES, SILLY } from '../monster_data.js';
 import { createMonster, matchItem, pickFoods } from '../monster.js';
 
 const say = (heard, extra = {}) => ({ spoke: true, heard: heard ? [heard] : [], audio: { size: 9 }, ms: 800, peak: .2, ...extra });
@@ -156,4 +156,52 @@ test('玩到一半換成學舌，舊的那輪不會再繼續', async () => {
   await switched;
   assert.equal(log.echoed, 1);
   assert.equal(log.opened, 1, '換玩法不用重新要麥克風');
+});
+
+// 怪獸聽命令
+test('叫牠做動作：先照做，再變成誇張的樣子，收進自己的圖鑑', async () => {
+  let word;
+  const { game, log, album } = setup([g => { word = shownWord(g); return say(word); }]);
+  await game.start('act');
+  const item = ACTIONS.find(action => action.word === word);
+  assert.ok(log.phases.includes('ready') && log.phases.includes('change') && !log.phases.includes('chew'));
+  assert.ok(log.spoken.includes(item.react.text) && album.has(item.id));
+  assert.equal(log.saved[0].mode, 'act');
+});
+
+test('第三個命令怪獸會做成別的，孩子開口後牠說自己弄混了，再照做', async () => {
+  const act = g => say(shownWord(g));
+  let wanted, wrongPose, cards;
+  const { game, log, album } = setup([act, act, g => { wanted = g.state.foods[0]; return say(wanted.word); },
+    g => { wrongPose = g.state.pose; cards = g.state.foods.map(item => item.id); return say(''); }]);
+  await game.start('act');
+  assert.notEqual(wrongPose, wanted.card);
+  assert.deepEqual(cards, [wanted.id], '畫面要留著孩子剛剛說的那張');
+  assert.ok(log.spoken.includes(LINES.trick.text) && log.spoken.includes(LINES.mixed.text));
+  assert.equal(log.spoken.filter(text => text === wanted.react.text).length, 1);
+  assert.equal(album.size, 3);
+  assert.ok(log.spoken.every(text => !/錯|不對|不是/.test(text)));
+});
+
+test('怪獸做成別的時，孩子沒出聲牠也會自己發現', async () => {
+  const act = g => say(shownWord(g));
+  const { game, log, album } = setup([act, act, act, quiet]);
+  await game.start('act');
+  assert.ok(log.spoken.includes(LINES.mixed.text));
+  assert.equal(album.size, 3);
+});
+
+test('兩個主題的圖鑑分開算：食物收滿不影響動作，動作收滿才開派對', async () => {
+  const last = ACTIONS.at(-1);
+  const { game, log } = setup([g => say(g.state.foods.find(item => item.id === last.id).word)],
+    { album: [...FOODS, ...ACTIONS.slice(0, -1)].map(item => item.id) });
+  await game.start('act');
+  assert.ok(log.spoken.includes(GAMES.act.party.text));
+});
+
+test('動作的常見說法聽得懂，而且不會互相搞混', () => {
+  for (const [heard, word] of [['我要跳舞', '跳舞'], ['跳武', '跳舞'], ['跳', '跳高'], ['跳高高', '跳高'], ['水餃', '睡覺'], ['哈啾', '打噴嚏'], ['放皮', '放屁'], ['轉轉', '轉圈'], ['洗早', '洗澡'], ['唱個', '唱歌']]) {
+    assert.equal(matchItem([heard], ACTIONS)?.word, word, heard);
+  }
+  for (const item of ACTIONS) assert.equal(matchItem([item.word], ACTIONS).id, item.id);
 });

@@ -1,6 +1,6 @@
 // 建立日期：2026-12-25。「小怪獸聽你的」流程：孩子的聲音推動遊戲，麥克風開一次就好。
 // 原則：聽不懂永遠是怪獸耳朵塞住；最多再說一次，就改用指的，絕不讓孩子卡住。
-import { FOODS, LINES, SILLY } from './monster_data.js';
+import { FOODS, GAMES, LINES, SILLY } from './monster_data.js';
 
 const PLAY_LIMIT = 12 * 60 * 1000;
 const clean = text => String(text || '').replace(/[\s\p{P}\p{S}]/gu, '');
@@ -22,8 +22,8 @@ function shuffle(list, random) {
   return deck;
 }
 
-export function pickFoods(album, lastId, random = Math.random) {
-  const pool = shuffle(FOODS.filter(food => food.id !== lastId), random);
+export function pickFoods(album, lastId, random = Math.random, items = FOODS) {
+  const pool = shuffle(items.filter(food => food.id !== lastId), random);
   const fresh = pool.filter(food => !album.has(food.id));
   const known = pool.filter(food => album.has(food.id));
   // 有收過的就留一個熟悉的，其餘給新的
@@ -38,11 +38,12 @@ export function createMonster({ ear, speak, sfx, save, album, onChange, random =
   let micOpen = false;
   let startedAt = 0;
   let session = 0;
-  let feeds = 0;
+  let counts = {};       // 這次開麥克風後，每個主題各玩了幾次
+  let game = GAMES.feed;
   let sillyCount = 0;
   let effect = 0;
   let deaf = 0;          // 連續幾次有出聲卻沒有文字
-  let lastFood = null;
+  let lastItem = null;
   let onTap = null;
   let model = null;
 
@@ -72,15 +73,38 @@ export function createMonster({ ear, speak, sfx, save, album, onChange, random =
     return alive(id);
   }
 
-  async function eat(id, food, loud) {
-    lastFood = food.id;
-    show('eat', { food, pose: 'open', line: null, loud });
-    sfx('whoosh');
-    await wait(800);
+  // 故意做成別的動作，讓孩子有理由開口；說什麼或沒說，都是怪獸自己弄混
+  async function trick(id, item) {
+    const others = GAMES.act.items.filter(other => other.id !== item.id);
+    const wrong = others[Math.floor(random() * others.length)];
+    sfx('pop');
+    await tell('trick', LINES.trick, { foods: [item], food: null, pose: wrong.card, fresh: null });
     if (!alive(id)) return;
-    show('chew', { pose: 'chew' });
-    sfx('munch');
-    await wait(1000);
+    show('trick-listen');
+    const result = await ear.listen({ timeout: 8000, match: texts => Boolean(matchItem(texts, [item])) });
+    if (!alive(id)) return;
+    if (result.spoke) await keep(result, item.word, matchItem(result.heard, [item]) ? 1 : null, 'act');
+    if (!alive(id)) return;
+    await tell('trick-fix', LINES.mixed, { pose: 'laugh' });
+  }
+
+  async function perform(id, food, loud) {
+    lastItem = food.id;
+    if (state.mode === 'act') {
+      if (counts.act % 3 === 2) await trick(id, food);
+      if (!alive(id)) return;
+      show('ready', { food, pose: food.card, line: null, loud });
+      sfx('whoosh');
+      await wait(1100);
+    } else {
+      show('eat', { food, pose: 'open', line: null, loud });
+      sfx('whoosh');
+      await wait(800);
+      if (!alive(id)) return;
+      show('chew', { pose: 'chew' });
+      sfx('munch');
+      await wait(1000);
+    }
     if (!alive(id)) return;
     const fresh = !album.has(food.id);
     album.add(food.id);
@@ -89,10 +113,10 @@ export function createMonster({ ear, speak, sfx, save, album, onChange, random =
     if (!alive(id)) return;
     await wait(1600);
     if (!alive(id)) return;
-    feeds++;
-    if (fresh && album.size === FOODS.length) {
+    counts[state.mode]++;
+    if (fresh && game.items.every(item => album.has(item.id))) {
       sfx('party');
-      await tell('party', LINES.party, { pose: 'laugh', foods: [], fresh: null });
+      await tell('party', game.party, { pose: 'laugh', foods: [], fresh: null });
       await wait(3500);
     }
   }
@@ -110,21 +134,22 @@ export function createMonster({ ear, speak, sfx, save, album, onChange, random =
   }
 
   async function feedTurn(id) {
-    const foods = pickFoods(album, lastFood, random);
-    const line = feeds || lastFood ? LINES.ask[feeds % LINES.ask.length] : LINES.ask[0];
+    const { items } = game;
+    const foods = pickFoods(album, lastItem, random, items);
+    const line = game.ask[counts[state.mode] % game.ask.length];
     await tell('ask', line, { foods, food: null, pose: 'idle', fresh: null });
     let silent = 0;
     let missed = 0;
     while (alive(id)) {
       show('listen', { pose: 'listen' });
-      const result = await ear.listen({ timeout: 9000, match: texts => Boolean(matchItem(texts, FOODS)) });
+      const result = await ear.listen({ timeout: 9000, match: texts => Boolean(matchItem(texts, items)) });
       if (!alive(id)) return;
       if (model) {
         // 只點圖：怪獸示範怎麼念，換孩子說
         const food = model;
         model = null;
         show('model', { highlight: food.id });
-        await speak(food.word, { clear: true });
+        await speak(food.say || food.word, { clear: true });
         continue;
       }
       if (!result.spoke) {
@@ -134,16 +159,16 @@ export function createMonster({ ear, speak, sfx, save, album, onChange, random =
         for (const food of foods) {
           if (!alive(id)) return;
           show('model', { highlight: food.id, pose: 'idle' });
-          await speak(food.word, { clear: true });
+          await speak(food.say || food.word, { clear: true });
         }
         continue;
       }
       silent = 0;
-      const food = matchItem(result.heard, foods) || matchItem(result.heard, FOODS);
-      await keep(result, food?.word || '餵怪獸', food ? 1 : null, 'feed');
+      const food = matchItem(result.heard, foods) || matchItem(result.heard, items);
+      await keep(result, food?.word || (state.mode === 'act' ? '叫怪獸做' : '餵怪獸'), food ? 1 : null, state.mode);
       if (!alive(id)) return;
       deaf = result.heard.length ? 0 : deaf + 1;
-      if (food) return eat(id, food, result.peak);
+      if (food) return perform(id, food, result.peak);
       missed++;
       if (missed === 1 && deaf < 2) {
         sfx('pop');
@@ -155,8 +180,8 @@ export function createMonster({ ear, speak, sfx, save, album, onChange, random =
       const chosen = await pointAt(id);
       if (!alive(id)) return;
       if (!chosen) { await sleep(id); return; }
-      await speak(chosen.word, { clear: true });
-      if (alive(id)) await eat(id, chosen, result.peak);
+      await speak(chosen.say || chosen.word, { clear: true });
+      if (alive(id)) await perform(id, chosen, result.peak);
       return;
     }
   }
@@ -203,7 +228,7 @@ export function createMonster({ ear, speak, sfx, save, album, onChange, random =
 
   async function tired(id) {
     if (now() - startedAt < PLAY_LIMIT) return false;
-    await tell('bye', LINES.bye, { pose: 'sleep', foods: [], food: null, fresh: null });
+    await tell('bye', game.bye, { pose: 'sleep', foods: [], food: null, fresh: null });
     if (alive(id)) { turn++; shutMic(); }
     return true;
   }
@@ -224,15 +249,17 @@ export function createMonster({ ear, speak, sfx, save, album, onChange, random =
         micOpen = true;
         startedAt = now();
         session = startedAt;
-        feeds = 0;
+        counts = {};
       }
       if (mode === 'copy') return copyLoop(id);
-      if (!feeds) await tell('hello', LINES.hello, { pose: 'idle', foods: [], food: null });
+      game = GAMES[mode];
+      lastItem = null;
+      if (!counts[mode]) { counts[mode] = 0; await tell('hello', game.hello, { pose: 'idle', foods: [], food: null, fresh: null }); }
       let sillyAt = 3;
-      while (sillyAt <= feeds) sillyAt += 3;
+      while (sillyAt <= counts[mode]) sillyAt += 3;
       while (alive(id)) {
         if (await tired(id)) return;
-        if (feeds >= sillyAt) { sillyAt += 3; await sillyTurn(id); }
+        if (mode === 'feed' && counts.feed >= sillyAt) { sillyAt += 3; await sillyTurn(id); }
         else await feedTurn(id);
       }
     },

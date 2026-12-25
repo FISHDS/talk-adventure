@@ -3,7 +3,8 @@
 const pose = name => `img/monster/${name}.webp`;
 
 export const POSES = ['idle', 'listen', 'open', 'chew', 'laugh', 'sleep', 'ear', 'fire', 'round', 'frozen', 'float',
-  'bubbles', 'jelly', 'long', 'mini', 'shoe', 'pants', 'banana'];
+  'bubbles', 'jelly', 'long', 'mini', 'shoe', 'pants', 'banana',
+  ...['dance', 'spin', 'sleep', 'jump', 'sneeze', 'fart', 'bath', 'sing'].flatMap(name => [`do_${name}`, `act_${name}`])];
 export const poseImage = pose;
 
 const line = (text, zhuyin) => ({ text, zhuyin });
@@ -27,6 +28,27 @@ export const FOODS = [
     alias: ['葡', '不逃', '撲桃', '桃'], react: line('變出好多小怪獸！', 'ㄅㄧㄢˋ ㄔㄨ ㄏㄠˇ ㄉㄨㄛ ㄒㄧㄠˇ ㄍㄨㄞˋ ㄕㄡˋ') }
 ];
 
+// 怪獸聽命令：card 是普通的動作（也是卡片圖），pose 是說出來之後的誇張結果
+export const ACTIONS = [
+  { id: 'act_dance', word: '跳舞', zhuyin: 'ㄊㄧㄠˋ ㄨˇ', image: pose('do_dance'), card: 'do_dance', pose: 'act_dance', sound: 'dance',
+    alias: ['跳五', '跳武', '跳無', '舞'], react: line('我是跳舞大王！', 'ㄨㄛˇ ㄕˋ ㄊㄧㄠˋ ㄨˇ ㄉㄚˋ ㄨㄤˊ') },
+  { id: 'act_spin', word: '轉圈', say: '賺圈', zhuyin: 'ㄓㄨㄢˋ ㄑㄩㄢ', // 語音會把「轉」念成三聲，改用同音字念
+    image: pose('do_spin'), card: 'do_spin', pose: 'act_spin', sound: 'spin',
+    alias: ['轉', '圈', '賺圈', '賺錢'], react: line('我的頭好暈！', 'ㄨㄛˇ ˙ㄉㄜ ㄊㄡˊ ㄏㄠˇ ㄩㄣ') },
+  { id: 'act_sleep', word: '睡覺', zhuyin: 'ㄕㄨㄟˋ ㄐㄧㄠˋ', image: pose('do_sleep'), card: 'do_sleep', pose: 'act_sleep', sound: 'sleep',
+    alias: ['睡', '水餃', '水腳', '碎覺'], react: line('我要睡到明天！', 'ㄨㄛˇ ㄧㄠˋ ㄕㄨㄟˋ ㄉㄠˋ ㄇㄧㄥˊ ㄊㄧㄢ') },
+  { id: 'act_jump', word: '跳高', zhuyin: 'ㄊㄧㄠˋ ㄍㄠ', image: pose('do_jump'), card: 'do_jump', pose: 'act_jump', sound: 'jump',
+    alias: ['跳', '高高', '條高'], react: line('我碰到雲了！', 'ㄨㄛˇ ㄆㄥˋ ㄉㄠˋ ㄩㄣˊ ˙ㄌㄜ') },
+  { id: 'act_sneeze', word: '打噴嚏', zhuyin: 'ㄉㄚˇ ㄆㄣ ㄊㄧˋ', image: pose('do_sneeze'), card: 'do_sneeze', pose: 'act_sneeze', sound: 'sneeze',
+    alias: ['噴嚏', '噴', '哈啾', '打盆', '噴剃'], react: line('噴嚏飛得好遠！', 'ㄆㄣ ㄊㄧˋ ㄈㄟ ˙ㄉㄜ ㄏㄠˇ ㄩㄢˇ') },
+  { id: 'act_fart', word: '放屁', zhuyin: 'ㄈㄤˋ ㄆㄧˋ', image: pose('do_fart'), card: 'do_fart', pose: 'act_fart', sound: 'fart',
+    alias: ['屁', '放皮', '放批', '胖屁'], react: line('好臭！我飛走了！', 'ㄏㄠˇ ㄔㄡˋ ㄨㄛˇ ㄈㄟ ㄗㄡˇ ˙ㄌㄜ') },
+  { id: 'act_bath', word: '洗澡', zhuyin: 'ㄒㄧˇ ㄗㄠˇ', image: pose('do_bath'), card: 'do_bath', pose: 'act_bath', sound: 'bath',
+    alias: ['洗', '習早', '喜早'], react: line('我變成泡泡山了！', 'ㄨㄛˇ ㄅㄧㄢˋ ㄔㄥˊ ㄆㄠˋ ㄆㄠˋ ㄕㄢ ˙ㄌㄜ') },
+  { id: 'act_sing', word: '唱歌', zhuyin: 'ㄔㄤˋ ㄍㄜ', image: pose('do_sing'), card: 'do_sing', pose: 'act_sing', sound: 'sing',
+    alias: ['唱', '暢歌', '歌'], react: line('我唱得好大聲！', 'ㄨㄛˇ ㄔㄤˋ ˙ㄉㄜ ㄏㄠˇ ㄉㄚˋ ㄕㄥ') }
+];
+
 // 怪獸耍笨：孩子說什麼都會讓牠發現自己搞錯，搞錯的永遠是怪獸
 export const SILLY = [
   { id: 'shoe', word: '鞋子', pose: 'shoe', alias: ['鞋'], ask: line('看我的新帽子！', 'ㄎㄢˋ ㄨㄛˇ ˙ㄉㄜ ㄒㄧㄣ ㄇㄠˋ ˙ㄗ'),
@@ -48,6 +70,8 @@ export const LINES = {
   ear: line('我的耳朵塞住了！', 'ㄨㄛˇ ˙ㄉㄜ ㄦˇ ˙ㄉㄨㄛ ㄙㄞ ㄓㄨˋ ˙ㄌㄜ'),
   again: line('好了，再說給我聽！', 'ㄏㄠˇ ˙ㄌㄜ ㄗㄞˋ ㄕㄨㄛ ㄍㄟˇ ㄨㄛˇ ㄊㄧㄥ'),
   point: line('用手指給我看！', 'ㄩㄥˋ ㄕㄡˇ ㄓˇ ㄍㄟˇ ㄨㄛˇ ㄎㄢˋ'),
+  trick: line('我這樣做，對嗎？', 'ㄨㄛˇ ㄓㄜˋ ㄧㄤˋ ㄗㄨㄛˋ ㄉㄨㄟˋ ˙ㄇㄚ'),
+  mixed: line('哎呀，我弄混了！', 'ㄞ ㄧㄚ ㄨㄛˇ ㄋㄨㄥˋ ㄏㄨㄣˋ ˙ㄌㄜ'),
   copy: line('你說話，我學你！', 'ㄋㄧˇ ㄕㄨㄛ ㄏㄨㄚˋ ㄨㄛˇ ㄒㄩㄝˊ ㄋㄧˇ'),
   sleep: line('我睡著了，叫醒我！', 'ㄨㄛˇ ㄕㄨㄟˋ ㄓㄠˊ ˙ㄌㄜ ㄐㄧㄠˋ ㄒㄧㄥˇ ㄨㄛˇ'),
   wake: line('我聽到你的聲音了！', 'ㄨㄛˇ ㄊㄧㄥ ㄉㄠˋ ㄋㄧˇ ˙ㄉㄜ ㄕㄥ ㄧㄣ ˙ㄌㄜ'),
@@ -55,10 +79,24 @@ export const LINES = {
   bye: line('我吃飽了，明天再玩！', 'ㄨㄛˇ ㄔ ㄅㄠˇ ˙ㄌㄜ ㄇㄧㄥˊ ㄊㄧㄢ ㄗㄞˋ ㄨㄢˊ')
 };
 
+// 每個主題共用同一套聽話流程，只換東西、台詞和驚喜
+export const GAMES = {
+  feed: { items: FOODS, hello: LINES.hello, ask: LINES.ask, party: LINES.party, bye: LINES.bye },
+  act: { items: ACTIONS, party: line('全部學會！你好厲害！', 'ㄑㄩㄢˊ ㄅㄨˋ ㄒㄩㄝˊ ㄏㄨㄟˋ ㄋㄧˇ ㄏㄠˇ ㄌㄧˋ ㄏㄞˋ'),
+    hello: line('我會聽你的話！', 'ㄨㄛˇ ㄏㄨㄟˋ ㄊㄧㄥ ㄋㄧˇ ˙ㄉㄜ ㄏㄨㄚˋ'),
+    ask: [
+      line('你要我做什麼？', 'ㄋㄧˇ ㄧㄠˋ ㄨㄛˇ ㄗㄨㄛˋ ㄕㄣˊ ˙ㄇㄜ'),
+      line('再叫我做別的！', 'ㄗㄞˋ ㄐㄧㄠˋ ㄨㄛˇ ㄗㄨㄛˋ ㄅㄧㄝˊ ˙ㄉㄜ'),
+      line('快點叫我做事！', 'ㄎㄨㄞˋ ㄉㄧㄢˇ ㄐㄧㄠˋ ㄨㄛˇ ㄗㄨㄛˋ ㄕˋ')
+    ],
+    bye: line('我好累，明天再玩！', 'ㄨㄛˇ ㄏㄠˇ ㄌㄟˋ ㄇㄧㄥˊ ㄊㄧㄢ ㄗㄞˋ ㄨㄢˊ') }
+};
+
 // 所有會顯示注音或念出來的句子，供配音與注音檢查共用
 export const MONSTER_LINES = [
-  ...FOODS.flatMap(food => [line(food.word, food.zhuyin), food.react]),
+  ...[...FOODS, ...ACTIONS].flatMap(food => [line(food.say || food.word, food.zhuyin), food.react]),
   ...SILLY.flatMap(item => [item.ask, item.fix]),
-  ...Object.values(LINES).flat()
+  ...Object.values(LINES).flat(),
+  ...[GAMES.act].flatMap(game => [game.hello, ...game.ask, game.party, game.bye])
 ];
 export const MONSTER_IMAGES = [...POSES.map(pose), ...FOODS.map(food => food.image), 'img/monster/bg.webp'];
