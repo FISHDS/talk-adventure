@@ -1,7 +1,7 @@
 // 建立日期：2026-12-25。小怪獸的規則：聲音才會推動遊戲，聽不懂永遠是怪獸的問題。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ACTIONS, FOODS, GAMES, LINES, SILLY } from '../monster_data.js';
+import { ACTIONS, FOODS, GAMES, PLACES, LINES, SILLY } from '../monster_data.js';
 import { createMonster, matchItem, pickFoods } from '../monster.js';
 
 const say = (heard, extra = {}) => ({ spoke: true, heard: heard ? [heard] : [], audio: { size: 9 }, ms: 800, peak: .2, ...extra });
@@ -23,7 +23,7 @@ function setup(replies, options = {}) {
   };
   const album = new Set(options.album || []);
   game = createMonster({
-    ear, speak: async text => { log.spoken.push(text); }, sfx() {}, wait: async () => {}, random: () => 0,
+    ear, speak: async text => { log.spoken.push(text); }, sfx() {}, wait: async () => {}, random: options.random || (() => 0),
     now: options.now || (() => 0), save: async record => { log.saved.push(record); },
     album: { has: id => album.has(id), add: id => album.add(id), get size() { return album.size; } },
     onChange: state => { log.phases.push(state.phase); options.onChange?.(state, game); }
@@ -204,4 +204,67 @@ test('動作的常見說法聽得懂，而且不會互相搞混', () => {
     assert.equal(matchItem([heard], ACTIONS)?.word, word, heard);
   }
   for (const item of ACTIONS) assert.equal(matchItem([item.word], ACTIONS).id, item.id);
+});
+
+// 怪獸躲貓貓：random 固定 0.9 代表「沒猜中」，0 代表「猜中」
+const calls = word => g => say(word || shownWord(g));
+
+test('第一次找怪獸一定找得到，並收進躲貓貓的圖鑑', async () => {
+  let word;
+  const { game, log, album } = setup([g => { assert.equal(g.state.pose, 'hidden', '怪獸要先躲好'); word = shownWord(g); return say(word); }], { random: () => .9 });
+  await game.start('hide');
+  const place = PLACES.find(item => item.word === word);
+  assert.deepEqual(['search', 'change'].map(phase => log.phases.includes(phase)), [true, true]);
+  assert.ok(log.spoken.includes(place.react.text) && album.has(place.id));
+  assert.equal(log.saved[0].mode, 'hide');
+});
+
+test('沒猜中會跑出好吃的，怪獸露出角當提示；最多三次一定找得到', async () => {
+  const seen = [];
+  const look = g => { seen.push({ cards: g.state.foods.length, peek: g.state.peek }); return say(g.state.foods.find(item => item.id !== g.state.peek)?.word || shownWord(g)); };
+  const { game, log, album } = setup([calls(), look, look, look], { random: () => .9 });
+  await game.start('hide');
+  assert.deepEqual(seen.map(item => item.cards), [3, 2, 1]);
+  assert.equal(seen[0].peek, null);
+  assert.ok(seen[1].peek && seen[2].peek === seen[1].peek, '躲的地方不會偷偷換');
+  assert.equal(log.phases.filter(phase => phase === 'miss').length, 2);
+  assert.equal(album.size, 2, '跑出好吃的不算找到');
+  assert.ok(log.spoken.every(text => !/錯|不對|不是|沒有/.test(text)));
+});
+
+test('看到角就說那個地方，馬上找到', async () => {
+  let peek;
+  const { game, album } = setup([calls(), calls(), g => { peek = g.state.peek; return say(g.state.foods.find(item => item.id === peek).word); }], { random: () => .9 });
+  await game.start('hide');
+  assert.ok(album.has(peek));
+});
+
+test('用手指也能找，沒猜中會接著找', async () => {
+  const { game, log, album } = setup([calls(), say('啊巴巴'), say('啊巴巴'), g => say(g.state.foods.find(item => item.id === g.state.peek).word)], {
+    random: () => .9, onChange(state, g) { if (state.phase === 'point') queueMicrotask(() => g.tap(state.foods[0].id)); }
+  });
+  await game.start('hide');
+  assert.ok(log.phases.includes('miss'));
+  assert.equal(album.size, 2);
+});
+
+test('找到三次就換孩子躲，出聲就被找到；沒出聲也接得下去', async () => {
+  const turns = [calls(), calls(), calls()];
+  const { game, log } = setup([...turns, say('好了'), say('我在這裡'), ...turns, quiet, quiet, say('')]);
+  await game.start('hide');
+  assert.equal(log.spoken.filter(text => text === GAMES.hide.swap.ask.text).length, 2);
+  assert.equal(log.spoken.filter(text => text === GAMES.hide.swap.found.text).length, 2);
+  assert.ok(log.phases.includes('swap-listen'));
+  assert.equal(log.saved.filter(record => record.target === '換我躲').length, 2);
+});
+
+test('地方的常見說法聽得懂：只說名稱或只說上下裡後也算', () => {
+  for (const [heard, id] of [['床底下', 'bed'], ['在桌子底下', 'table'], ['冰箱', 'fridge'], ['箱子', 'box'], ['紙箱裡', 'box'], ['帽子', 'hat'], ['門', 'door'], ['大樹', 'tree'], ['雲', 'cloud']]) {
+    assert.equal(matchItem([heard], PLACES)?.id, `hide_${id}`, heard);
+  }
+  for (const item of PLACES) assert.equal(matchItem([item.word], PLACES).id, item.id);
+  const shown = ['hide_box', 'hide_door', 'hide_cloud'].map(id => PLACES.find(item => item.id === id));
+  assert.equal(matchItem(['後面'], shown).id, 'hide_door');
+  assert.equal(matchItem(['在裡面'], shown).id, 'hide_box');
+  assert.equal(matchItem(['我們要玩'], PLACES), null);
 });

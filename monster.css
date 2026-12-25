@@ -109,3 +109,49 @@
 @media(max-width:600px){.monster-start{border-width:4px;border-radius:28px}.monster-start b,.monster-modes b{flex-wrap:wrap;gap:0 .3em}.monster-start b{font-size:21px}.monster-modes b{font-size:17px}.monster-start b>*,.monster-modes b>*{white-space:nowrap}.monster-modes button{border-width:3px;padding:4px 2px}}
 /* 聽命令的結果圖頂端有小鴨、雲朵，要留在對話框下面 */
 @media(orientation:landscape){.monster-game[data-mode=act][data-phase=change] .monster-body{height:calc(72% * min(var(--boost),1.06))}}
+/* 怪獸躲貓貓：怪獸藏起來，地方的圖放大；三根角從卡片上緣露出來當提示 */
+.monster-game[data-pose=hidden] .monster-img{visibility:hidden}
+.monster-horns{display:none}
+.monster-food.peek{overflow:visible}
+.monster-food.peek .monster-horns{display:block;position:absolute;z-index:-1;left:0;right:0;top:-44px;height:48px;overflow:hidden;animation:monster-peek 1.1s ease-in-out infinite}
+.monster-horns img{height:150px;max-width:none;width:150px;object-fit:contain;object-position:top}
+.monster-game[data-mode=hide] .monster-food{position:relative;transform:scale(calc(1 + var(--level)*.08))}
+.monster-game[data-mode=hide][data-pose=hidden] .monster-foods{top:0;bottom:92px;align-items:center}
+.monster-game[data-mode=hide][data-pose=hidden] .monster-food img:not(.monster-horns img){height:clamp(90px,30vh,260px)}
+.monster-game[data-mode=hide][data-phase=ear] .monster-foods,.monster-game[data-mode=hide]:is([data-phase=sleep],[data-phase=wake]) .monster-foods{visibility:hidden}
+.monster-game[data-mode=hide]:is([data-phase=search],[data-phase=miss]) .monster-food:not(.taken){display:none}
+.monster-game[data-mode=hide] .monster-food.taken img{visibility:visible}
+.monster-game[data-mode=hide][data-phase=search] .monster-food.taken{animation:monster-shake .18s linear infinite;border-color:#f0705f}
+.monster-game[data-mode=hide]:is([data-phase=search],[data-phase=miss]) .monster-bubble{top:auto;bottom:2%}
+.monster-game[data-mode=hide] .monster-voice{inset:-6%}
+.monster-game[data-phase^=swap] .monster-body{height:70%}
+.monster-game[data-phase=swap-listen] .monster-voice{opacity:.75}
+.monster-game[data-phase=swap-found] .monster-img{animation:monster-hop .4s ease-in-out infinite}
+.monster-game[data-mode=hide] .monster-modes [data-mode=hide]{border-color:#f0705f}
+.monster-game[data-phase=change][data-pose=hide_bed] .monster-img{animation:monster-hop .5s ease-in-out infinite}
+.monster-game[data-phase=change][data-pose=hide_table] .monster-img{animation:monster-chew .24s ease-in-out infinite}
+.monster-game[data-phase=change][data-pose=hide_fridge] .monster-img{animation:monster-shake .1s linear infinite}
+.monster-game[data-phase=change][data-pose=hide_box] .monster-img{animation:monster-stretch .7s cubic-bezier(.2,1.8,.4,1) both,monster-jelly .5s ease-in-out .7s infinite}
+.monster-game[data-phase=change][data-pose=hide_hat] .monster-img{animation:monster-grow 1.1s cubic-bezier(.2,1.8,.4,1) both}
+.monster-game[data-phase=change][data-pose=hide_door] .monster-img{animation:monster-jelly .6s ease-in-out infinite}
+.monster-game[data-phase=change][data-pose=hide_tree] .monster-img{animation:monster-dance 1.2s ease-in-out infinite}
+.monster-game[data-phase=change][data-pose=hide_cloud] .monster-img{animation:monster-float 3.2s ease-in-out infinite}
+@keyframes monster-peek{0%,100%{transform:translateY(34%)}40%,70%{transform:none}}
+@media(orientation:landscape){.monster-game[data-mode=hide][data-phase=change] .monster-body{height:calc(74% * min(var(--boost),1.06))}}
+/* 三種主題、四個玩法 */
+.monster-starts{width:min(960px,96%);grid-template-columns:repeat(3,minmax(0,1fr))}.monster-modes{grid-template-columns:repeat(4,minmax(0,1fr))}
+.monster-start b{font-size:clamp(19px,2.3vw,28px)}
+@media(max-width:1000px){.monster-modes button{flex-direction:column;gap:0}}
+@media(max-width:600px){.monster-starts{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.monster-start b{font-size:20px}}
+.monster-modes small{display:none}
+.monster-modes button{flex-direction:column;gap:0;padding:4px 2px}.monster-modes span[aria-hidden]{font-size:24px;line-height:1.2}
+@media(min-width:601px){.monster-modes b{font-size:clamp(16px,1.75vw,22px)}.monster-start b{font-size:clamp(19px,1.95vw,25px)}}
+.monster-food.peek .monster-horns{top:-58px;height:62px}
+/* 手機直拿：地方排成直的一排，圖在左、注音在右 */
+@media(max-width:600px){
+.monster-game[data-mode=hide][data-pose=hidden] .monster-foods{flex-direction:column;justify-content:center;gap:26px;bottom:110px}
+.monster-game[data-mode=hide][data-pose=hidden] .monster-food{width:88%;flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:14px;padding:4px 8px}
+.monster-game[data-mode=hide][data-pose=hidden] .monster-food img:not(.monster-horns img){height:11vh;width:34%}
+.monster-game[data-mode=hide][data-pose=hidden] .monster-food b{font-size:22px;flex:1}.monster-game[data-mode=hide][data-pose=hidden] .monster-food small{display:none}
+}
+@media(min-width:900px) and (orientation:landscape){.monster-game[data-mode=hide] .monster-food{width:min(31%,320px)}.monster-game[data-mode=hide] .monster-food b:has(>:nth-child(4)){font-size:22px;gap:4px}}

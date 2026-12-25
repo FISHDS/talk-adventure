@@ -1,5 +1,5 @@
 // 建立日期：2026-12-25。用真的 Chrome 玩小怪獸：假麥克風播放真的人聲，只有「轉成文字」用模擬的。
-// 分段互不相依，可以同時跑：node test/monster-browser-check.mjs basic｜copy｜party｜morph1｜morph2｜offline｜demo｜act1｜act2｜act3
+// 分段互不相依，可以同時跑：node test/monster-browser-check.mjs basic｜copy｜party｜morph1｜morph2｜offline｜demo｜act1｜act2｜act3｜hide1｜hide2｜hide3｜hide4
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:net';
@@ -10,8 +10,10 @@ import { VOICE_AUDIO } from '../voice_manifest.js';
 
 const part = process.argv[2];
 const PARTS = { basic: [], copy: [], offline: [], demo: [], party: ['chili', 'melon', 'ice'], morph1: ['cotton', 'soda', 'pudding'], morph2: ['noodle', 'grape'],
-  act1: ['act_dance', 'act_spin', 'act_sleep'], act2: ['act_jump', 'act_sneeze', 'act_fart'], act3: ['act_bath', 'act_sing'] };
-const mode = part?.startsWith('act') ? 'act' : 'feed';
+  act1: ['act_dance', 'act_spin', 'act_sleep'], act2: ['act_jump', 'act_sneeze', 'act_fart'], act3: ['act_bath', 'act_sing'],
+  hide1: ['hide_bed'], hide2: ['hide_table', 'hide_fridge', 'hide_box'], hide3: ['hide_hat', 'hide_door'], hide4: ['hide_tree', 'hide_cloud'] };
+const mode = part?.match(/^(act|hide)/)?.[0] || 'feed';
+const [CHANGE_SHOT, PARTY_SHOT] = { feed: ['09_變身', '10_派對'], act: ['14_聽命令', '15_聽命令派對'], hide: ['16_躲貓貓', '17_躲貓貓派對'] }[mode];
 const ITEMS = GAMES[mode].items;
 assert.ok(PARTS[part], `請指定要跑哪一段：${Object.keys(PARTS).join('、')}`);
 const root = resolve(import.meta.dirname, '..');
@@ -84,6 +86,8 @@ try {
   // 模擬語音轉文字：window.heard() 決定聽到什麼；空字串代表沒聽懂
   await command('Page.addScriptToEvaluateOnNewDocument', { source: `
     if (location.protocol === 'http:' && !localStorage.getItem('monster-album')) localStorage.setItem('monster-album', '${JSON.stringify(PARTS[part].length ? ITEMS.map(item => item.id).filter(id => !PARTS[part].includes(id)) : [])}');
+    // 躲貓貓：第一段固定沒猜中（看露出角的提示），其他段固定猜中；要在遊戲載入前設定
+    ${mode === 'hide' ? `Math.random = () => ${part === 'hide1' ? .9 : 0};` : ''}
     window.heard = () => ''; window.micOpens = 0; window.liveTracks = [];
     window.SpeechRecognition = window.webkitSpeechRecognition = class {
       start() {} abort() { this.onend?.(); }
@@ -153,20 +157,46 @@ try {
       const button = [...document.querySelectorAll('.monster-food')].find(node => !got.includes(node.dataset.food)) || document.querySelector('.monster-food');
       return button ? button.querySelector('small').textContent : '鞋子'; }`);
     await evaluate(`document.querySelector('.monster-start[data-mode=${mode}]').click()`);
+    let trailSeen = '';
     let silly = false;
+    let looked = false;
+    let peeked = false;
+    let missed = false;
+    let swapped = false;
     let tricked = false;
     const seen = new Set();
     let last = '';
+    let trail = '';
     let partied = false;
     await until(async () => {
       const now = await evaluate("({ phase: document.querySelector('.monster-game').dataset.phase, pose: document.querySelector('.monster-game').dataset.pose })");
+      if (!trail.endsWith(now.phase)) trail += ` ${now.phase}`;
+      trailSeen = trail;
       if (now.phase === 'silly-listen' && !silly) { silly = true; await shot('08_怪獸耍笨'); }
       if (now.phase === 'trick-listen' && !tricked) { tricked = true; await wait(300); await fits('故意做成別的'); await shot('13_故意做成別的'); }
-      if (now.phase === 'change' && now.pose !== last) { last = now.pose; seen.add(ITEMS.find(item => item.pose === last).id); await wait(650); await shot(`${mode === 'act' ? '14_聽命令' : '09_變身'}_${names[ITEMS.find(item => item.pose === last).id]}`); }
-      if (now.phase === 'party' && !partied) { partied = true; await wait(700); await shot(mode === 'act' ? '15_聽命令派對' : '10_派對'); }
-      return partied && (part !== 'party' || silly) && (part !== 'act1' || tricked);
-    }, '變身收滿後開派對，再耍笨', 90000);
-    assert.deepEqual([...seen].sort(), [...PARTS[part]].sort(), '指定的變身都要出現');
+      if (mode === 'hide' && now.phase === 'listen' && now.pose === 'hidden') {
+        const peek = await evaluate("document.querySelector('.monster-food.peek') != null");
+        if (part === 'hide1' ? peek && !peeked : part === 'hide4' && !looked) {
+          // 停住這一回合，慢慢量三種畫面
+          await evaluate("window.keepHeard = window.heard; window.heard = () => ''");
+          if (peek) peeked = true; else looked = true;
+          assert.equal(await evaluate("getComputedStyle(document.querySelector('.monster-img')).visibility"), 'hidden', '躲起來時看不到怪獸');
+          for (const [width, height, label] of [[1280, 800, '橫式'], [800, 1280, '直式'], [390, 844, '手機']]) {
+            await size(width, height); await wait(150); await fits(`躲貓貓${label}`);
+            assert.ok(await evaluate("[...document.querySelectorAll('.monster-food b')].every(node => [...node.children].every(part => { const r = part.getBoundingClientRect(), box = node.closest('button').getBoundingClientRect(); return r.left >= box.left + 4 && r.right <= box.right - 4; }))"), `${label}：地名不能超出卡片`);
+            await shot(`18_${peek ? '露出角' : '在哪裡'}_${label}`);
+          }
+          await size(1280, 800);
+          await evaluate('window.heard = window.keepHeard');
+        }
+      }
+      if (now.phase === 'miss' && !missed) { missed = true; await wait(500); await shot('19_跑出好吃的'); }
+      if (now.phase === 'swap-listen' && !swapped) { swapped = true; await wait(200); await fits('換孩子躲'); await shot('20_換孩子躲'); }
+      if (now.phase === 'change' && now.pose !== last) { last = now.pose; seen.add(ITEMS.find(item => item.pose === last).id); await wait(650); await shot(`${CHANGE_SHOT}_${names[ITEMS.find(item => item.pose === last).id]}`); }
+      if (now.phase === 'party' && !partied) { partied = true; await wait(700); await shot(PARTY_SHOT); }
+      return partied && (part !== 'party' || silly) && (part !== 'act1' || tricked) && (part !== 'hide1' || (missed && peeked)) && (part !== 'hide2' || swapped);
+    }, '變身收滿後開派對，再耍笨', 90000).catch(error => { throw new Error(`${error.message}；經過：${trailSeen}`); });
+    assert.ok(PARTS[part].every(id => seen.has(id)), '指定的變身都要出現');
 
   }
   if (part === 'copy') {
@@ -239,6 +269,10 @@ try {
     await evaluate("document.querySelector('.monster-body').click()");
     await phase('copy-play');
     await phase('copy-listen');
+    await evaluate("document.querySelector('.monster-modes [data-mode=hide]').click()");
+    await phase('listen');
+    await evaluate("document.querySelector('.monster-food').click()");
+    await phase('change');
   }
   assert.deepEqual(errors, [], '不能有程式錯誤');
   console.log(`小怪獸 Chrome 實測通過：${part}`);
