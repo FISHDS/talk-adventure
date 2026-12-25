@@ -211,13 +211,15 @@ function monsterAlbum() {
 }
 
 async function openMonster() {
+  const token = renderToken;
+  // 試玩功能要先下載好才畫出卡片，不然太快按會沒反應；等的時候換了畫面就不再打開
+  const demo = /[?&]demo\b/.test(globalThis.location?.search || '') ? await import('./monster_demo.js') : null;
+  if (token !== renderToken || screen !== 'monster') return;
   const album = monsterAlbum();
   const view = mountMonster(app, album);
   let ear = createEar({ onLevel: value => view.level(value) });
   demoEar = null;
-  if (/[?&]demo\b/.test(globalThis.location?.search || '')) {
-    ear = demoEar = (await import('./monster_demo.js')).createDemoEar(ear);
-  }
+  if (demo) ear = demoEar = demo.createDemoEar(ear);
   monsterView = view;
   monster = createMonster({ ear, album, sfx: ear.sfx, onChange: view.update,
     speak: (text, { clear = false } = {}) => clear ? speakText(text) : monsterVoice.speak(text),

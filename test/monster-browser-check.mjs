@@ -1,5 +1,5 @@
 // 建立日期：2026-12-25。用真的 Chrome 玩小怪獸：假麥克風播放真的人聲，只有「轉成文字」用模擬的。
-// 分段互不相依，可以同時跑：node test/monster-browser-check.mjs basic｜copy｜party｜morph1｜morph2｜offline｜demo｜act1｜act2｜act3｜hide1｜hide2｜hide3｜hide4｜dress1｜dress2｜dress3｜dress4
+// 分段互不相依，可以同時跑：node test/monster-browser-check.mjs basic｜copy｜party｜morph1｜morph2｜offline｜demo｜demoslow｜act1｜act2｜act3｜hide1｜hide2｜hide3｜hide4｜dress1｜dress2｜dress3｜dress4
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:net';
@@ -9,7 +9,7 @@ import { GAMES, MONSTER_IMAGES } from '../monster_data.js';
 import { VOICE_AUDIO } from '../voice_manifest.js';
 
 const part = process.argv[2];
-const PARTS = { basic: [], copy: [], offline: [], demo: [], party: ['chili', 'melon', 'ice'], morph1: ['cotton', 'soda', 'pudding'], morph2: ['noodle', 'grape'],
+const PARTS = { basic: [], copy: [], offline: [], demo: [], demoslow: [], party: ['chili', 'melon', 'ice'], morph1: ['cotton', 'soda', 'pudding'], morph2: ['noodle', 'grape'],
   act1: ['act_dance', 'act_spin', 'act_sleep'], act2: ['act_jump', 'act_sneeze', 'act_fart'], act3: ['act_bath', 'act_sing'],
   hide1: ['hide_bed'], hide2: ['hide_table', 'hide_fridge', 'hide_box'], hide3: ['hide_hat', 'hide_door'], hide4: ['hide_tree', 'hide_cloud'],
   dress1: ['dress_hat', 'dress_glasses'], dress2: ['dress_scarf', 'dress_gloves'], dress3: ['dress_raincoat', 'dress_skirt'], dress4: ['dress_cape', 'dress_crown'] };
@@ -257,6 +257,30 @@ try {
     await until(() => evaluate("document.querySelector('.monster-img').naturalWidth > 0"), '離線圖片');
     await evaluate("document.querySelector('.monster-food').click()");
     await phase('change');
+  }
+  if (part === 'demoslow') {
+    // 網路慢：試玩功能晚 2.5 秒才下載完，卡片要等它準備好才出現，出現後一按就要開始
+    let asked = 0;
+    ws.addEventListener('message', event => {
+      const message = JSON.parse(event.data);
+      if (message.method !== 'Fetch.requestPaused') return;
+      asked++;
+      setTimeout(() => command('Fetch.continueRequest', { requestId: message.params.requestId }).catch(() => {}), 2500);
+    });
+    await command('Fetch.enable', { patterns: [{ urlPattern: '*monster_demo.js*' }] });
+    const home = () => command('Page.navigate', { url: `http://localhost:${webPort}/?demo` }).then(() => until(() => evaluate("document.readyState === 'complete' && Boolean(document.querySelector('[data-action=monster]'))"), '首頁'));
+    const card = "document.querySelector('.monster-start[data-mode=dress]')";
+    await home();
+    // 等不及連按兩下，也只能開出一個遊戲
+    await evaluate("document.querySelector('[data-action=monster]').click(); document.querySelector('[data-action=monster]')?.click()");
+    await wait(700);
+    assert.equal(await evaluate(`Boolean(${card})`), false, '試玩功能還沒好，卡片不能先出現');
+    await until(() => evaluate(`Boolean(${card})`), '開始卡片');
+    await evaluate(`${card}.click()`);
+    await until(() => evaluate("['hello', 'ask', 'listen'].includes(document.querySelector('.monster-game').dataset.phase)"), '一按就開始', 3000);
+    await until(() => evaluate("document.querySelector('.monster-game').dataset.phase === 'listen'"), '輪到孩子說');
+    assert.equal(await evaluate("document.querySelectorAll('.monster-game').length"), 1);
+    assert.ok(asked >= 1, '這段要真的延遲到試玩功能的下載');
   }
   if (part === 'demo') {
     // 沒有麥克風的電腦：點食物代替說話，點怪獸代表「說了但沒聽懂」
