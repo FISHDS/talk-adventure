@@ -1,7 +1,7 @@
 // 建立日期：2026-12-25。小怪獸的規則：聲音才會推動遊戲，聽不懂永遠是怪獸的問題。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ACTIONS, FOODS, GAMES, PLACES, LINES, SILLY } from '../monster_data.js';
+import { ACTIONS, CLOTHES, FOODS, GAMES, PLACES, LINES, SILLY } from '../monster_data.js';
 import { createMonster, matchItem, pickFoods } from '../monster.js';
 
 const say = (heard, extra = {}) => ({ spoke: true, heard: heard ? [heard] : [], audio: { size: 9 }, ms: 800, peak: .2, ...extra });
@@ -267,4 +267,47 @@ test('地方的常見說法聽得懂：只說名稱或只說上下裡後也算',
   assert.equal(matchItem(['後面'], shown).id, 'hide_door');
   assert.equal(matchItem(['在裡面'], shown).id, 'hide_box');
   assert.equal(matchItem(['我們要玩'], PLACES), null);
+});
+
+// 怪獸變裝秀：每一回開口兩次——說穿什麼、叫牠出來
+test('說衣服後布幕拉起來，孩子叫牠出來才揭曉，並收進變裝圖鑑', async () => {
+  let word, waiting;
+  const { game, log, album } = setup([g => { word = shownWord(g); return say(word); }, g => { waiting = g.state.phase; return say('出來'); }]);
+  await game.start('dress');
+  const item = CLOTHES.find(clothes => clothes.word === word);
+  assert.equal(waiting, 'curtain-listen');
+  assert.ok(log.phases.indexOf('curtain') < log.phases.indexOf('change'));
+  assert.ok(log.spoken.includes(GAMES.dress.call.text) && log.spoken.includes(item.react.text) && album.has(item.id));
+  assert.deepEqual(log.saved.map(record => [record.target, record.mode]), [[word, 'dress'], ['叫怪獸出來', 'dress']]);
+});
+
+test('孩子沒叫牠，怪獸也會自己走出來', async () => {
+  const { game, log, album } = setup([calls(), quiet]);
+  await game.start('dress');
+  assert.ok(log.phases.includes('change'));
+  assert.equal(album.size, 1);
+});
+
+test('叫得越大聲，出場越誇張', async () => {
+  const { game } = setup([g => say(shownWord(g), { peak: .05 }), say('出來', { peak: .28 }), g => { assert.equal(g.state.loud, .28); return { aborted: true }; }]);
+  await game.start('dress');
+});
+
+test('第三次會穿錯，孩子開口後怪獸說自己穿錯地方，再換上正確的', async () => {
+  const round = [calls(), say('出來')];
+  let pose, wanted;
+  const { game, log, album } = setup([...round, ...round, g => { wanted = shownWord(g); return say(wanted); }, say('出來'), g => { pose = g.state.pose; return say(''); }]);
+  await game.start('dress');
+  assert.equal(pose, 'pants');
+  assert.ok(log.spoken.includes(GAMES.dress.wrong.text) && log.spoken.includes(GAMES.dress.fix.text));
+  assert.ok(log.spoken.includes(CLOTHES.find(item => item.word === wanted).react.text));
+  assert.equal(album.size, 3);
+  assert.ok(log.spoken.every(text => !/錯|不對|不是/.test(text)));
+});
+
+test('衣物的常見說法聽得懂', () => {
+  for (const [heard, id] of [['我要戴帽子', 'hat'], ['眼睛', 'glasses'], ['圍巾', 'scarf'], ['手套', 'gloves'], ['魚衣', 'raincoat'], ['裙', 'skirt'], ['批風', 'cape'], ['王冠', 'crown']]) {
+    assert.equal(matchItem([heard], CLOTHES)?.id, `dress_${id}`, heard);
+  }
+  for (const item of CLOTHES) assert.equal(matchItem([item.word], CLOTHES).id, item.id);
 });

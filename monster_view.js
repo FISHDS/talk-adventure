@@ -14,12 +14,14 @@ export function mountMonster(root, collection) {
       <div class="monster-foods"></div>
       <div class="monster-bubble" hidden></div>
       <div class="monster-body" data-action="monster-wake"><i class="monster-voice"></i><img class="monster-img" src="${poseImage('idle')}" alt="小怪獸"></div>
+      <div class="monster-curtain" data-action="monster-wake" aria-hidden="true"><i></i><i></i></div>
       <img class="monster-fly" alt="" hidden>
       <div class="monster-confetti" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--i:${i};--x:${(i * 37) % 100}"></i>`).join('')}</div>
       <div class="monster-starts">
         <button class="monster-start" data-action="monster-play" data-mode="feed"><img src="${poseImage('fire')}" alt=""><b>${zhuyin('ㄨㄟˋ ㄨㄛˇ ㄔ')}</b><small>餵我吃</small></button>
         <button class="monster-start" data-action="monster-play" data-mode="act"><img src="${poseImage('act_dance')}" alt=""><b>${zhuyin('ㄐㄧㄠˋ ㄨㄛˇ ㄗㄨㄛˋ')}</b><small>叫我做</small></button>
         <button class="monster-start" data-action="monster-play" data-mode="hide"><img src="${poseImage('hide_box')}" alt=""><b>${zhuyin('ㄌㄞˊ ㄓㄠˇ ㄨㄛˇ')}</b><small>來找我</small></button>
+        <button class="monster-start" data-action="monster-play" data-mode="dress"><img src="${poseImage('dress_crown')}" alt=""><b>${zhuyin('ㄅㄤ ㄨㄛˇ ㄔㄨㄢ')}</b><small>幫我穿</small></button>
       </div>
       <p class="monster-help" hidden>請大人幫忙開啟麥克風，再按一次。</p>
     </div>
@@ -27,6 +29,7 @@ export function mountMonster(root, collection) {
       <button data-action="monster-play" data-mode="feed"><span aria-hidden="true">🍽️</span><b>${zhuyin('ㄨㄟˋ ㄨㄛˇ ㄔ')}</b><small>餵我吃</small></button>
       <button data-action="monster-play" data-mode="act"><span aria-hidden="true">📣</span><b>${zhuyin('ㄐㄧㄠˋ ㄨㄛˇ ㄗㄨㄛˋ')}</b><small>叫我做</small></button>
       <button data-action="monster-play" data-mode="hide"><span aria-hidden="true">🔍</span><b>${zhuyin('ㄌㄞˊ ㄓㄠˇ ㄨㄛˇ')}</b><small>來找我</small></button>
+      <button data-action="monster-play" data-mode="dress"><span aria-hidden="true">👑</span><b>${zhuyin('ㄅㄤ ㄨㄛˇ ㄔㄨㄢ')}</b><small>幫我穿</small></button>
       <button data-action="monster-play" data-mode="copy"><span aria-hidden="true">🦜</span><b>${zhuyin('ㄒㄩㄝˊ ㄋㄧˇ ㄕㄨㄛ')}</b><small>學你說</small></button>
     </div></section>`;
   const $ = selector => root.querySelector(selector);

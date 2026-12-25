@@ -133,9 +133,47 @@ export function createMonster({ ear, speak, sfx, save, album, onChange, random =
     await wait(900);
   }
 
+  // 布幕拉起來換裝，孩子出聲就出場；沒出聲也會自己走出來。回傳叫得多大聲
+  async function backstage(id, food, line) {
+    show('curtain', { food, foods: [], line: null });
+    sfx('whoosh');
+    await wait(900);
+    if (!alive(id)) return 0;
+    await tell('curtain', line);
+    if (!alive(id)) return 0;
+    show('curtain-listen');
+    const result = await ear.listen({ timeout: 8000 });
+    if (!alive(id)) return 0;
+    if (result.spoke) await keep(result, '叫怪獸出來', null, 'dress');
+    return result.peak || 0;
+  }
+
+  // 穿錯：把褲子戴在頭上，讓孩子有理由開口
+  async function wrongDress(id, food) {
+    sfx('pop');
+    await tell('trick', game.wrong, { foods: [food], food: null, pose: 'pants', fresh: null });
+    if (!alive(id)) return;
+    show('trick-listen');
+    const result = await ear.listen({ timeout: 8000, match: texts => Boolean(matchItem(texts, [food])) });
+    if (!alive(id)) return;
+    if (result.spoke) await keep(result, food.word, matchItem(result.heard, [food]) ? 1 : null, 'dress');
+    if (!alive(id)) return;
+    await tell('trick-fix', game.fix, { pose: 'laugh' });
+    if (!alive(id)) return;
+    show('curtain', { food, foods: [], line: null });
+    sfx('whoosh');
+    await wait(1100);
+  }
+
   async function perform(id, food, loud) {
     lastItem = food.id;
-    if (state.mode === 'hide') {
+    if (state.mode === 'dress') {
+      const called = await backstage(id, food, game.call);
+      if (!alive(id)) return;
+      if (counts.dress % 3 === 2) await wrongDress(id, food);
+      if (!alive(id)) return;
+      state.loud = Math.max(loud, called);
+    } else if (state.mode === 'hide') {
       state.loud = loud;
     } else if (state.mode === 'act') {
       if (counts.act % 3 === 2) await trick(id, food);
@@ -218,7 +256,7 @@ export function createMonster({ ear, speak, sfx, save, album, onChange, random =
       }
       silent = 0;
       const food = matchItem(result.heard, foods) || matchItem(result.heard, items);
-      await keep(result, food?.word || { act: '叫怪獸做', hide: '找怪獸' }[state.mode] || '餵怪獸', food ? 1 : null, state.mode);
+      await keep(result, food?.word || { act: '叫怪獸做', hide: '找怪獸', dress: '幫怪獸穿' }[state.mode] || '餵怪獸', food ? 1 : null, state.mode);
       if (!alive(id)) return;
       deaf = result.heard.length ? 0 : deaf + 1;
       if (food) { if (await answer(food, result.peak)) return; continue; }

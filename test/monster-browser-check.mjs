@@ -1,5 +1,5 @@
 // 建立日期：2026-12-25。用真的 Chrome 玩小怪獸：假麥克風播放真的人聲，只有「轉成文字」用模擬的。
-// 分段互不相依，可以同時跑：node test/monster-browser-check.mjs basic｜copy｜party｜morph1｜morph2｜offline｜demo｜act1｜act2｜act3｜hide1｜hide2｜hide3｜hide4
+// 分段互不相依，可以同時跑：node test/monster-browser-check.mjs basic｜copy｜party｜morph1｜morph2｜offline｜demo｜act1｜act2｜act3｜hide1｜hide2｜hide3｜hide4｜dress1｜dress2｜dress3｜dress4
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:net';
@@ -11,9 +11,10 @@ import { VOICE_AUDIO } from '../voice_manifest.js';
 const part = process.argv[2];
 const PARTS = { basic: [], copy: [], offline: [], demo: [], party: ['chili', 'melon', 'ice'], morph1: ['cotton', 'soda', 'pudding'], morph2: ['noodle', 'grape'],
   act1: ['act_dance', 'act_spin', 'act_sleep'], act2: ['act_jump', 'act_sneeze', 'act_fart'], act3: ['act_bath', 'act_sing'],
-  hide1: ['hide_bed'], hide2: ['hide_table', 'hide_fridge', 'hide_box'], hide3: ['hide_hat', 'hide_door'], hide4: ['hide_tree', 'hide_cloud'] };
-const mode = part?.match(/^(act|hide)/)?.[0] || 'feed';
-const [CHANGE_SHOT, PARTY_SHOT] = { feed: ['09_變身', '10_派對'], act: ['14_聽命令', '15_聽命令派對'], hide: ['16_躲貓貓', '17_躲貓貓派對'] }[mode];
+  hide1: ['hide_bed'], hide2: ['hide_table', 'hide_fridge', 'hide_box'], hide3: ['hide_hat', 'hide_door'], hide4: ['hide_tree', 'hide_cloud'],
+  dress1: ['dress_hat', 'dress_glasses'], dress2: ['dress_scarf', 'dress_gloves'], dress3: ['dress_raincoat', 'dress_skirt'], dress4: ['dress_cape', 'dress_crown'] };
+const mode = part?.match(/^(act|hide|dress)/)?.[0] || 'feed';
+const [CHANGE_SHOT, PARTY_SHOT] = { feed: ['09_變身', '10_派對'], act: ['14_聽命令', '15_聽命令派對'], hide: ['16_躲貓貓', '17_躲貓貓派對'], dress: ['21_變裝秀', '22_變裝秀派對'] }[mode];
 const ITEMS = GAMES[mode].items;
 assert.ok(PARTS[part], `請指定要跑哪一段：${Object.keys(PARTS).join('、')}`);
 const root = resolve(import.meta.dirname, '..');
@@ -163,6 +164,8 @@ try {
     let peeked = false;
     let missed = false;
     let swapped = false;
+    let curtained = false;
+    let dressed = false;
     let tricked = false;
     const seen = new Set();
     let last = '';
@@ -173,7 +176,7 @@ try {
       if (!trail.endsWith(now.phase)) trail += ` ${now.phase}`;
       trailSeen = trail;
       if (now.phase === 'silly-listen' && !silly) { silly = true; await shot('08_怪獸耍笨'); }
-      if (now.phase === 'trick-listen' && !tricked) { tricked = true; await wait(300); await fits('故意做成別的'); await shot('13_故意做成別的'); }
+      if (now.phase === 'trick-listen' && !tricked) { tricked = true; await wait(300); await fits('故意做成別的'); await shot(mode === 'dress' ? '25_穿錯了' : '13_故意做成別的'); }
       if (mode === 'hide' && now.phase === 'listen' && now.pose === 'hidden') {
         const peek = await evaluate("document.querySelector('.monster-food.peek') != null");
         if (part === 'hide1' ? peek && !peeked : part === 'hide4' && !looked) {
@@ -190,11 +193,19 @@ try {
           await evaluate('window.heard = window.keepHeard');
         }
       }
+      if (mode === 'dress' && now.phase === 'listen' && !dressed) { dressed = true; await fits('變裝秀'); await shot('23_要穿什麼'); }
+      if (now.phase === 'curtain-listen' && !curtained) {
+        curtained = true;
+        await wait(200);
+        await fits('布幕');
+        assert.ok(await evaluate("(() => { const room = document.querySelector('.monster-room').getBoundingClientRect(); return [.2, .5, .8].every(x => document.elementFromPoint(room.left + room.width * x, room.top + room.height * .7)?.closest('.monster-curtain')); })()"), '布幕要把怪獸完全遮住');
+        await shot('24_叫我出來');
+      }
       if (now.phase === 'miss' && !missed) { missed = true; await wait(500); await shot('19_跑出好吃的'); }
       if (now.phase === 'swap-listen' && !swapped) { swapped = true; await wait(200); await fits('換孩子躲'); await shot('20_換孩子躲'); }
       if (now.phase === 'change' && now.pose !== last) { last = now.pose; seen.add(ITEMS.find(item => item.pose === last).id); await wait(650); await shot(`${CHANGE_SHOT}_${names[ITEMS.find(item => item.pose === last).id]}`); }
       if (now.phase === 'party' && !partied) { partied = true; await wait(700); await shot(PARTY_SHOT); }
-      return partied && (part !== 'party' || silly) && (part !== 'act1' || tricked) && (part !== 'hide1' || (missed && peeked)) && (part !== 'hide2' || swapped);
+      return partied && (part !== 'party' || silly) && (!['act1', 'dress1'].includes(part) || tricked) && (part !== 'hide1' || (missed && peeked)) && (part !== 'hide2' || swapped);
     }, '變身收滿後開派對，再耍笨', 90000).catch(error => { throw new Error(`${error.message}；經過：${trailSeen}`); });
     assert.ok(PARTS[part].every(id => seen.has(id)), '指定的變身都要出現');
 
@@ -272,6 +283,12 @@ try {
     await evaluate("document.querySelector('.monster-modes [data-mode=hide]').click()");
     await phase('listen');
     await evaluate("document.querySelector('.monster-food').click()");
+    await phase('change');
+    await evaluate("document.querySelector('.monster-modes [data-mode=dress]').click()");
+    await phase('listen');
+    await evaluate("document.querySelector('.monster-food').click()");
+    await phase('curtain-listen');
+    await evaluate("document.querySelector('.monster-curtain').click()");
     await phase('change');
   }
   assert.deepEqual(errors, [], '不能有程式錯誤');

@@ -155,3 +155,32 @@
 .monster-game[data-mode=hide][data-pose=hidden] .monster-food b{font-size:22px;flex:1}.monster-game[data-mode=hide][data-pose=hidden] .monster-food small{display:none}
 }
 @media(min-width:900px) and (orientation:landscape){.monster-game[data-mode=hide] .monster-food{width:min(31%,320px)}.monster-game[data-mode=hide] .monster-food b:has(>:nth-child(4)){font-size:22px;gap:4px}}
+/* 怪獸變裝秀：左右兩片布幕，孩子出聲時會晃動，叫出來才打開 */
+.monster-curtain{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none;visibility:hidden}
+.monster-game[data-mode=dress] .monster-curtain{visibility:visible}
+.monster-curtain i{position:absolute;top:0;bottom:0;width:51%;background:repeating-linear-gradient(90deg,#c93a45 0 22px,#e4525c 22px 48px,#f06c72 48px 58px,#e4525c 58px 76px);border-bottom:12px solid #f8c84c;transition:transform .55s cubic-bezier(.5,0,.3,1)}
+.monster-curtain i:first-child{left:0;transform:translateX(-92%)}
+.monster-curtain i:last-child{right:0;transform:translateX(92%)}
+.monster-game[data-phase^=curtain] .monster-curtain{pointer-events:auto}
+.monster-game[data-phase^=curtain] .monster-curtain i{transform:scaleX(calc(1 + var(--level)*.12))}
+.monster-game[data-phase^=curtain] .monster-curtain i:first-child{transform-origin:0 50%}.monster-game[data-phase^=curtain] .monster-curtain i:last-child{transform-origin:100% 50%}
+.monster-game[data-phase=curtain-listen] .monster-curtain{animation:monster-shake .5s ease-in-out infinite}
+.monster-game[data-phase^=curtain] .monster-bubble{top:38%}
+.monster-game[data-phase=change][data-pose=dress_hat] .monster-img{animation:monster-dance 1.6s ease-in-out infinite}
+.monster-game[data-phase=change][data-pose=dress_glasses] .monster-img{animation:monster-grow .9s cubic-bezier(.2,1.8,.4,1) both}
+.monster-game[data-phase=change][data-pose=dress_scarf] .monster-img{animation:monster-jelly .7s ease-in-out infinite}
+.monster-game[data-phase=change][data-pose=dress_gloves] .monster-img{animation:monster-dance .7s ease-in-out infinite}
+.monster-game[data-phase=change][data-pose=dress_raincoat] .monster-img{animation:monster-jump 1s cubic-bezier(.3,0,.4,1) infinite}
+.monster-game[data-phase=change][data-pose=dress_skirt] .monster-img{animation:monster-dance 1s ease-in-out infinite}
+.monster-game[data-phase=change][data-pose=dress_cape] .monster-img{animation:monster-float 2.6s ease-in-out infinite}
+.monster-game[data-phase=change][data-pose=dress_crown] .monster-img{animation:monster-hop .8s ease-in-out infinite}
+.monster-game[data-mode=dress] .monster-modes [data-mode=dress]{border-color:#f0705f}
+@media(orientation:landscape){.monster-game[data-mode=dress][data-phase=change] .monster-body{height:calc(74% * min(var(--boost),1.06))}}
+/* 四種主題、五個玩法 */
+.monster-starts{grid-template-columns:repeat(4,minmax(0,1fr));width:min(1080px,97%)}.monster-modes{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(min-width:601px){.monster-start b{font-size:clamp(17px,1.75vw,22px)}.monster-modes b{font-size:clamp(15px,1.6vw,20px)}}
+@media(max-width:1000px){.monster-starts{grid-template-columns:repeat(2,minmax(0,1fr));height:min(640px,94%)}.monster-start b{font-size:26px}}
+@media(max-width:600px){.monster-start b{font-size:20px}.monster-modes{gap:5px}.monster-modes b{font-size:15px}}
+.monster-starts{gap:clamp(10px,1.3vw,18px)}
+@media(min-width:1001px){.monster-start b{font-size:clamp(17px,1.6vw,21px)}.monster-modes b{font-size:clamp(14px,1.4vw,18px)}}
+@media(min-width:601px) and (max-width:1000px){.monster-modes b{flex-wrap:wrap;font-size:17px}.monster-modes b>*{white-space:nowrap}}

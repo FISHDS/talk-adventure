@@ -5,7 +5,8 @@ const pose = name => `img/monster/${name}.webp`;
 export const POSES = ['idle', 'listen', 'open', 'chew', 'laugh', 'sleep', 'ear', 'fire', 'round', 'frozen', 'float',
   'bubbles', 'jelly', 'long', 'mini', 'shoe', 'pants', 'banana',
   ...['dance', 'spin', 'sleep', 'jump', 'sneeze', 'fart', 'bath', 'sing'].flatMap(name => [`do_${name}`, `act_${name}`]),
-  'seek', ...['bed', 'table', 'fridge', 'box', 'hat', 'door', 'tree', 'cloud'].map(name => `hide_${name}`)];
+  'seek', ...['bed', 'table', 'fridge', 'box', 'hat', 'door', 'tree', 'cloud'].map(name => `hide_${name}`),
+  ...['hat', 'glasses', 'scarf', 'gloves', 'raincoat', 'skirt', 'cape', 'crown'].map(name => `dress_${name}`)];
 export const poseImage = pose;
 
 const line = (text, zhuyin) => ({ text, zhuyin });
@@ -67,6 +68,18 @@ export const PLACES = [
   place('tree', '樹後面', 'ㄕㄨˋ ㄏㄡˋ ㄇㄧㄢˋ', 'pop', BEHIND, ['樹', '數後', '書後'], line('我假裝是大樹！', 'ㄨㄛˇ ㄐㄧㄚˇ ㄓㄨㄤ ㄕˋ ㄉㄚˋ ㄕㄨˋ')),
   place('cloud', '雲上面', 'ㄩㄣˊ ㄕㄤˋ ˙ㄇㄧㄢ', 'float', ON, ['雲', '勻上', '暈上'], line('我坐著雲飛走！', 'ㄨㄛˇ ㄗㄨㄛˋ ˙ㄓㄜ ㄩㄣˊ ㄈㄟ ㄗㄡˇ'))
 ];
+// 怪獸變裝秀：說出要穿什麼，再把怪獸從布幕後面叫出來
+const wear = (name, word, zhuyin, sound, alias, react) => ({ id: `dress_${name}`, word, zhuyin, image: pose(`wear_${name}`), pose: `dress_${name}`, sound, alias, react });
+export const CLOTHES = [
+  wear('hat', '帽子', 'ㄇㄠˋ ˙ㄗ', 'grow', ['帽', '冒子', '貓子'], line('帽子太大了！', 'ㄇㄠˋ ˙ㄗ ㄊㄞˋ ㄉㄚˋ ˙ㄌㄜ')),
+  wear('glasses', '眼鏡', 'ㄧㄢˇ ㄐㄧㄥˋ', 'pop', ['眼', '演進', '掩鏡'], line('我的眼睛好大！', 'ㄨㄛˇ ˙ㄉㄜ ㄧㄢˇ ㄐㄧㄥ ㄏㄠˇ ㄉㄚˋ')),
+  wear('scarf', '圍巾', 'ㄨㄟˊ ㄐㄧㄣ', 'stretch', ['圍', '維京', '唯今', '巾'], line('我變成春捲了！', 'ㄨㄛˇ ㄅㄧㄢˋ ㄔㄥˊ ㄔㄨㄣ ㄐㄩㄢˇ ˙ㄌㄜ')),
+  wear('gloves', '手套', 'ㄕㄡˇ ㄊㄠˋ', 'wobble', ['套', '手', '守套'], line('我的耳朵會招手！', 'ㄨㄛˇ ˙ㄉㄜ ㄦˇ ˙ㄉㄨㄛ ㄏㄨㄟˋ ㄓㄠ ㄕㄡˇ')),
+  wear('raincoat', '雨衣', 'ㄩˇ ㄧ', 'bubbles', ['雨', '魚衣', '語意', '羽衣'], line('我最愛下雨天！', 'ㄨㄛˇ ㄗㄨㄟˋ ㄞˋ ㄒㄧㄚˋ ㄩˇ ㄊㄧㄢ')),
+  wear('skirt', '裙子', 'ㄑㄩㄣˊ ˙ㄗ', 'dance', ['裙', '群子', '群組'], line('我的裙子開花了！', 'ㄨㄛˇ ˙ㄉㄜ ㄑㄩㄣˊ ˙ㄗ ㄎㄞ ㄏㄨㄚ ˙ㄌㄜ')),
+  wear('cape', '披風', 'ㄆㄧ ㄈㄥ', 'float', ['披', '批風', '皮蜂', '屁風'], line('我是超級怪獸！', 'ㄨㄛˇ ㄕˋ ㄔㄠ ㄐㄧˊ ㄍㄨㄞˋ ㄕㄡˋ')),
+  wear('crown', '皇冠', 'ㄏㄨㄤˊ ㄍㄨㄢ', 'sing', ['皇', '黃冠', '王冠', '黃光'], line('我是怪獸國王！', 'ㄨㄛˇ ㄕˋ ㄍㄨㄞˋ ㄕㄡˋ ㄍㄨㄛˊ ㄨㄤˊ'))
+];
 // 沒猜中時從那個地方跑出來的東西
 export const SNACKS = FOODS.map(food => ({ image: food.image, line: line(`這裡有${food.word}！`, `ㄓㄜˋ ㄌㄧˇ ㄧㄡˇ ${food.zhuyin}`) }));
 
@@ -123,15 +136,26 @@ export const GAMES = {
     swap: { ask: line('換你躲，躲好叫我！', 'ㄏㄨㄢˋ ㄋㄧˇ ㄉㄨㄛˇ ㄉㄨㄛˇ ㄏㄠˇ ㄐㄧㄠˋ ㄨㄛˇ'),
       where: line('你在哪裡？', 'ㄋㄧˇ ㄗㄞˋ ㄋㄚˇ ㄌㄧˇ'),
       found: line('我找到你了！', 'ㄨㄛˇ ㄓㄠˇ ㄉㄠˋ ㄋㄧˇ ˙ㄌㄜ') },
-    bye: line('我玩累了，明天再玩！', 'ㄨㄛˇ ㄨㄢˊ ㄌㄟˋ ˙ㄌㄜ ㄇㄧㄥˊ ㄊㄧㄢ ㄗㄞˋ ㄨㄢˊ') }
+    bye: line('我玩累了，明天再玩！', 'ㄨㄛˇ ㄨㄢˊ ㄌㄟˋ ˙ㄌㄜ ㄇㄧㄥˊ ㄊㄧㄢ ㄗㄞˋ ㄨㄢˊ') },
+  dress: { items: CLOTHES, party: line('全部穿過！你好厲害！', 'ㄑㄩㄢˊ ㄅㄨˋ ㄔㄨㄢ ㄍㄨㄛˋ ㄋㄧˇ ㄏㄠˇ ㄌㄧˋ ㄏㄞˋ'),
+    hello: line('變裝秀開始了！', 'ㄅㄧㄢˋ ㄓㄨㄤ ㄒㄧㄡˋ ㄎㄞ ㄕˇ ˙ㄌㄜ'),
+    ask: [
+      line('你要我穿什麼？', 'ㄋㄧˇ ㄧㄠˋ ㄨㄛˇ ㄔㄨㄢ ㄕㄣˊ ˙ㄇㄜ'),
+      line('再幫我換新的！', 'ㄗㄞˋ ㄅㄤ ㄨㄛˇ ㄏㄨㄢˋ ㄒㄧㄣ ˙ㄉㄜ'),
+      line('快點幫我打扮！', 'ㄎㄨㄞˋ ㄉㄧㄢˇ ㄅㄤ ㄨㄛˇ ㄉㄚˇ ㄅㄢˋ')
+    ],
+    call: line('我穿好了，叫我出來！', 'ㄨㄛˇ ㄔㄨㄢ ㄏㄠˇ ˙ㄌㄜ ㄐㄧㄠˋ ㄨㄛˇ ㄔㄨ ㄌㄞˊ'),
+    wrong: line('我這樣穿，對嗎？', 'ㄨㄛˇ ㄓㄜˋ ㄧㄤˋ ㄔㄨㄢ ㄉㄨㄟˋ ˙ㄇㄚ'),
+    fix: line('哎呀，我拿到褲子了！', 'ㄞ ㄧㄚ ㄨㄛˇ ㄋㄚˊ ㄉㄠˋ ㄎㄨˋ ˙ㄗ ˙ㄌㄜ'),
+    bye: line('表演結束，明天再玩！', 'ㄅㄧㄠˇ ㄧㄢˇ ㄐㄧㄝˊ ㄕㄨˋ ㄇㄧㄥˊ ㄊㄧㄢ ㄗㄞˋ ㄨㄢˊ') }
 };
 
 // 所有會顯示注音或念出來的句子，供配音與注音檢查共用
 export const MONSTER_LINES = [
-  ...[...FOODS, ...ACTIONS, ...PLACES].flatMap(food => [line(food.say || food.word, food.zhuyin), food.react]),
+  ...[...FOODS, ...ACTIONS, ...PLACES, ...CLOTHES].flatMap(food => [line(food.say || food.word, food.zhuyin), food.react]),
   ...SILLY.flatMap(item => [item.ask, item.fix]),
   ...Object.values(LINES).flat(),
-  ...SNACKS.map(snack => snack.line), GAMES.hide.peek, ...Object.values(GAMES.hide.swap),
-  ...[GAMES.act, GAMES.hide].flatMap(game => [game.hello, ...game.ask, game.party, game.bye])
+  ...SNACKS.map(snack => snack.line), GAMES.hide.peek, ...Object.values(GAMES.hide.swap), GAMES.dress.call, GAMES.dress.wrong, GAMES.dress.fix,
+  ...[GAMES.act, GAMES.hide, GAMES.dress].flatMap(game => [game.hello, ...game.ask, game.party, game.bye])
 ];
-export const MONSTER_IMAGES = [...POSES.map(pose), ...[...FOODS, ...PLACES].map(item => item.image), 'img/monster/bg.webp'];
+export const MONSTER_IMAGES = [...POSES.map(pose), ...[...FOODS, ...PLACES, ...CLOTHES].map(item => item.image), 'img/monster/bg.webp'];
